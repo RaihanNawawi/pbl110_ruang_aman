@@ -64,6 +64,45 @@ Contoh:
 - Simpan perubahan secara berkala.
 - Pastikan hasil pekerjaan sudah diuji sebelum melakukan commit.
 
+## 3. Coding dan Perubahan Codebase
+
+Mulailah mengerjakan task sesuai scope yang telah diberikan pada Issue atau tugas anggota tim. Pahami bagian codebase yang akan diubah sebelum menulis atau mengubah kode.
+
+### Arah Pengembangan
+
+- Gunakan struktur project yang sudah ada:
+  - halaman aplikasi PHP berada di `frontend/pages/`;
+  - konfigurasi dan logika backend berada di `backend/`;
+  - stylesheet utama berada di `frontend/css/style.css`;
+  - JavaScript reusable berada di `frontend/js/layout.js`;
+  - dokumentasi proyek berada di `docs/`.
+- Gunakan PHP, HTML, CSS, JavaScript, Bootstrap, dan Font Awesome sesuai pola implementasi yang sudah digunakan.
+- Ikuti struktur komponen dan styling halaman yang ada agar tampilan tetap konsisten.
+- Terapkan perubahan secara terbatas pada file yang berkaitan dengan task.
+- Hindari memperbaiki atau mengubah bagian codebase yang tidak menjadi scope pekerjaan.
+
+### Proses Coding
+
+1. Telusuri halaman atau komponen yang terkait dengan task.
+2. Tentukan file yang perlu ditambah atau diubah.
+3. Buat perubahan secara bertahap dan menjaga agar setiap langkah mudah dipahami.
+4. Perhatikan validasi, responsivitas, aksesibilitas, serta kompatibilitas browser.
+5. Jalankan aplikasi secara lokal dan pastikan perubahan bekerja sesuai kebutuhan.
+6. Lakukan pengujian pada alur yang terdampak, bukan hanya pada file yang diedit.
+
+### Pengujian Perubahan
+
+Minimal lakukan pengecekan berikut sebelum melanjutkan ke tahap commit:
+
+- Membuka halaman melalui XAMPP atau PHP local server.
+- Memastikan tidak ada error PHP atau JavaScript pada saat halaman dimuat.
+- Memeriksa tampilan pada ukuran desktop dan mobile.
+- Menguji seluruh interaksi yang berkaitan dengan perubahan.
+- Memastikan tautan, formulir, komponen, dan data contoh masih berfungsi.
+- Tidak memperkenalkan perubahan yang tidak diminta atau merusak perilaku halaman lain.
+
+Simpan perubahan secara berkala dan gunakan nama commit yang akan menjelaskan hasil kerja secara jelas pada tahap berikutnya.
+
 ## 4. Periksa Perubahan
 
 Periksa file yang mengalami perubahan sebelum menyimpannya ke Git.
