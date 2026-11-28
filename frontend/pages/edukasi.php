@@ -6,7 +6,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -37,7 +37,8 @@
 
       <div class="card-body">
 
-        <form action="edukasi.html" method="get">
+        <form method="get">
+          <input type="hidden" name="page" value="edukasi">
 
           <div class="row g-3">
 
@@ -161,7 +162,7 @@
 
             </div>
 
-            <a href="detail-edukasi.html"
+            <a href="?page=detail-edukasi"
                class="btn btn-primary">
 
               Baca Artikel
@@ -229,7 +230,7 @@
                 28 September 2026
               </div>
 
-              <a href="detail-edukasi.html"
+              <a href="?page=detail-edukasi"
                  class="link-primary fw-semibold small text-decoration-none mt-auto">
 
                 Baca Selengkapnya
@@ -273,7 +274,7 @@
                 25 September 2026
               </div>
 
-              <a href="detail-edukasi.html"
+              <a href="?page=detail-edukasi"
                  class="link-primary fw-semibold small text-decoration-none mt-auto">
 
                 Baca Selengkapnya
@@ -317,7 +318,7 @@
                 22 September 2026
               </div>
 
-              <a href="detail-edukasi.html"
+              <a href="?page=detail-edukasi"
                  class="link-primary fw-semibold small text-decoration-none mt-auto">
 
                 Baca Selengkapnya
@@ -361,7 +362,7 @@
                 18 September 2026
               </div>
 
-              <a href="detail-edukasi.html"
+              <a href="?page=detail-edukasi"
                  class="link-primary fw-semibold small text-decoration-none mt-auto">
 
                 Baca Selengkapnya
@@ -405,7 +406,7 @@
                 15 September 2026
               </div>
 
-              <a href="detail-edukasi.html"
+              <a href="?page=detail-edukasi"
                  class="link-primary fw-semibold small text-decoration-none mt-auto">
 
                 Baca Selengkapnya
@@ -449,7 +450,7 @@
                 12 September 2026
               </div>
 
-              <a href="detail-edukasi.html"
+              <a href="?page=detail-edukasi"
                  class="link-primary fw-semibold small text-decoration-none mt-auto">
 
                 Baca Selengkapnya
@@ -481,7 +482,7 @@
           silakan kunjungi halaman Kontak Darurat.
         </p>
 
-        <a href="kontak-darurat.html"
+        <a href="?page=kontak-darurat"
            class="alert-link">
 
           Lihat Kontak Darurat

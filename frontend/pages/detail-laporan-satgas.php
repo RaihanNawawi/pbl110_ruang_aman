@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Detail Laporan Satgas | RuangAman</title>
-  <script type="module" src="assets/js/layout.js"></script>
+  <script type="module" src="frontend/js/layout.js"></script>
 </head>
 <body class="bg-light">
   <div id="app-navbar"></div>
   <main class="container py-4">
     <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Satgas">
-      <a class="nav-link text-secondary bg-white shadow-sm" href="dashboard-satgas.html"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard</a>
+      <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-satgas"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard</a>
     </nav>
     <div class="mb-4">
-      <a href="dashboard-satgas.html#daftar-kasus" class="small text-secondary text-decoration-none"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Kembali ke Dashboard</a>
+      <a href="?page=dashboard-satgas#daftar-kasus" class="small text-secondary text-decoration-none"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Kembali ke Dashboard</a>
       <h1 class="h3 fw-bold mt-3 mb-1">Detail Laporan</h1>
       <p class="text-body-secondary mb-0">Periksa informasi dan bukti, lalu lakukan verifikasi serta tindak lanjut.</p>
     </div>
@@ -117,7 +117,8 @@
         <div class="tab-pane fade" id="verifikasi" role="tabpanel" aria-labelledby="verifikasi-tab" tabindex="0">
           <h2 class="h5 fw-bold mb-1">Verifikasi &amp; Penanganan</h2>
           <p class="small text-body-secondary mb-3">Tandai informasi yang telah ditinjau dan catat hasil pemeriksaan.</p>
-          <form action="hasil-verifikasi-laporan-satgas.html" method="get">
+          <form method="get">
+            <input type="hidden" name="page" value="hasil-verifikasi-laporan-satgas">
             <div class="list-group mb-4">
               <label class="list-group-item d-flex gap-3"><input class="form-check-input flex-shrink-0" type="checkbox" name="checks[]" value="informasi" required><span><strong>Informasi laporan lengkap</strong><span class="d-block small text-body-secondary">Kategori, tanggal, lokasi, dan kronologi telah diperiksa.</span></span></label>
               <label class="list-group-item d-flex gap-3"><input class="form-check-input flex-shrink-0" type="checkbox" name="checks[]" value="bukti" required><span><strong>Bukti pendukung telah diperiksa</strong><span class="d-block small text-body-secondary">Lampiran dapat diakses dan sesuai dengan keterangan.</span></span></label>

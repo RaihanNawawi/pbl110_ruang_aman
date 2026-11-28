@@ -6,7 +6,7 @@
   <title>Detail Percakapan - Satgas PPKS</title>
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -20,7 +20,7 @@
 
     <!-- Role Navigation -->
     <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Satgas PPKS">
-        <a class="nav-link text-secondary bg-white shadow-sm" href="dashboard-satgas.html">
+        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-satgas">
             <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>
             Dashboard
         </a>
@@ -28,7 +28,7 @@
 
     <!-- Page Heading -->
     <section class="mb-4">
-        <a href="dashboard-satgas.html#daftar-kasus" class="small text-secondary text-decoration-none d-inline-block mb-3">
+        <a href="?page=dashboard-satgas#daftar-kasus" class="small text-secondary text-decoration-none d-inline-block mb-3">
             <i class="fa-solid fa-arrow-left me-1"></i>
             Kembali ke Dashboard Satgas
         </a>
@@ -166,7 +166,7 @@
                     </div>
                 </div>
 
-                <a href="detail-laporan-satgas.html" class="btn btn-outline-primary btn-sm w-100">
+                <a href="?page=detail-laporan-satgas" class="btn btn-outline-primary btn-sm w-100">
                     <i class="fa-solid fa-file-lines me-1"></i>
                     Lihat Detail Laporan
                 </a>

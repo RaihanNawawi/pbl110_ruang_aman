@@ -12,7 +12,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     />
-    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="frontend/css/style.css" />
   </head>
 
   <body>
@@ -20,11 +20,11 @@
       <div class="container">
         <a
           class="navbar-brand d-flex align-items-center gap-2"
-          href="index.html"
+          href="?page=beranda"
         >
           <img
             class="brand-logo"
-            src="assets/img/ruang_aman_logo.jpeg"
+            src="frontend/images/ruang_aman_logo.jpeg"
             alt="Logo RuangAman"
             width="40"
             height="42"
@@ -71,13 +71,13 @@
         >
           <ul class="navbar-nav ms-auto">
             <li class="nav-item">
-              <a class="nav-link" href="index.html">Beranda</a>
+              <a class="nav-link" href="?page=beranda">Beranda</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="edukasi.html">Edukasi</a>
+              <a class="nav-link" href="?page=edukasi">Edukasi</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="kontak-darurat.html">Kontak</a>
+              <a class="nav-link" href="?page=kontak-darurat">Kontak</a>
             </li>
           </ul>
         </div>
@@ -115,7 +115,7 @@
         <div class="list-group list-group-flush">
           <!-- Notifikasi pesan baru -->
           <a
-            href="detail-laporan.html"
+            href="?page=detail-laporan"
             class="list-group-item list-group-item-action border-bottom p-3"
           >
             <div class="d-flex gap-3">
@@ -164,7 +164,7 @@
 
           <!-- Notifikasi perubahan status -->
           <a
-            href="detail-laporan.html"
+            href="?page=detail-laporan"
             class="list-group-item list-group-item-action border-bottom p-3"
           >
             <div class="d-flex gap-3">
@@ -200,7 +200,7 @@
 
           <!-- Notifikasi laporan selesai -->
           <a
-            href="detail-laporan.html"
+            href="?page=detail-laporan"
             class="list-group-item list-group-item-action p-3"
           >
             <div class="d-flex gap-3">
@@ -317,7 +317,7 @@
                 </p>
               </div>
               <div class="d-grid d-sm-flex">
-                <a href="data-diri.html" class="btn btn-primary flex-shrink-0">
+                <a href="?page=data-diri" class="btn btn-primary flex-shrink-0">
                   <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Buat
                   Laporan
                 </a>
@@ -326,7 +326,7 @@
 
             <div class="d-flex flex-column gap-3">
               <a
-                href="detail-laporan.html"
+                href="?page=detail-laporan"
                 class="card border-0 shadow-sm text-decoration-none"
               >
                 <div class="card-body p-3 p-md-4">
@@ -364,7 +364,7 @@
               </a>
 
               <a
-                href="detail-laporan.html"
+                href="?page=detail-laporan"
                 class="card border-0 shadow-sm text-decoration-none"
               >
                 <div class="card-body p-3 p-md-4">
@@ -402,7 +402,7 @@
               </a>
 
               <a
-                href="detail-laporan.html"
+                href="?page=detail-laporan"
                 class="card border-0 shadow-sm text-decoration-none"
               >
                 <div class="card-body p-3 p-md-4">
@@ -451,7 +451,7 @@
             <div class="footer-brand">
               <img
                 class="footer-brand-logo"
-                src="assets/img/ruang_aman_logo.jpeg"
+                src="frontend/images/ruang_aman_logo.jpeg"
                 alt="Logo RuangAman"
                 width="36"
                 height="38"
@@ -466,17 +466,17 @@
           <div class="col-6 col-md-3 col-lg-3">
             <h2 class="footer-heading">Navigasi</h2>
             <div class="footer-links">
-              <a href="index.html">Beranda</a>
-              <a href="data-diri.html">Buat Laporan</a>
-              <a href="lacak-laporan.html">Lacak Laporan</a>
-              <a href="edukasi.html">Informasi Edukasi</a>
+              <a href="?page=beranda">Beranda</a>
+              <a href="?page=data-diri">Buat Laporan</a>
+              <a href="?page=lacak-laporan">Lacak Laporan</a>
+              <a href="?page=edukasi">Informasi Edukasi</a>
             </div>
           </div>
           <div class="col-6 col-md-3 col-lg-4">
             <h2 class="footer-heading">Bantuan</h2>
             <div class="footer-links">
-              <a href="kontak-darurat.html">Kontak Darurat</a>
-              <a href="detail-edukasi.html">Panduan Pelaporan</a>
+              <a href="?page=kontak-darurat">Kontak Darurat</a>
+              <a href="?page=detail-edukasi">Panduan Pelaporan</a>
             </div>
           </div>
         </div>

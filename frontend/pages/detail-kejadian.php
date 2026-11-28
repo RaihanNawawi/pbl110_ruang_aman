@@ -6,7 +6,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -28,28 +28,29 @@
         <!-- Stepper -->
         <ol class="nav nav-pills nav-fill gap-2 mb-4 small text-center" aria-label="Tahapan pelaporan">
           <li class="nav-item">
-            <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="data-diri.html">
+            <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=data-diri">
               <span class="badge rounded-pill text-bg-success"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span>Data Diri</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link h-100 active d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="detail-kejadian.html" aria-current="step">
+            <a class="nav-link h-100 active d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=detail-kejadian" aria-current="step">
               <span class="badge rounded-pill bg-white text-primary">2</span><span>Detail Kejadian</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="pelaku-bukti.html">
+            <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=pelaku-bukti">
               <span class="badge rounded-pill text-bg-light">3</span><span>Pelaku &amp; Bukti</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="konfirmasi.html">
+            <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=konfirmasi">
               <span class="badge rounded-pill text-bg-light">4</span><span>Konfirmasi</span>
             </a>
           </li>
         </ol>
 
-        <form action="pelaku-bukti.html" method="get">
+        <form method="get">
+          <input type="hidden" name="page" value="pelaku-bukti">
 
           <section class="card border-0 shadow-sm">
             <div class="card-body p-4">
@@ -208,7 +209,7 @@
 
               <div class="d-flex justify-content-between gap-2 mt-4">
 
-                <a href="data-diri.html" class="btn btn-outline-secondary">
+                <a href="?page=data-diri" class="btn btn-outline-secondary">
                   <i class="fa-solid fa-arrow-left me-2"></i>
                   Kembali
                 </a>

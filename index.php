@@ -1,224 +1,137 @@
-<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<?php
 
-  <script
-    type="module"
-    src="assets/js/layout.js"
-  ></script>
-</head>
+// Menentukan halaman default
+$page = $_GET['page'] ?? 'login';
 
-<body>
-  <!-- Navbar reusable -->
-  <div id="app-navbar"></div>
+// Menentukan halaman yang dapat diakses
+switch ($page) {
+    // Autentikasi & Akses Masuk
+    case 'login':
+        require_once __DIR__ . '/frontend/pages/login.php';
+        break;
 
-  <!-- Konten khusus Beranda -->
-  <main class="container py-4">
+    case 'login-pelapor':
+        require_once __DIR__ . '/frontend/pages/login-pelapor.php';
+        break;
 
-    <!-- 2. HERO SECTION -->
-    <section class="bg-primary-subtle rounded-4 p-4 mb-4">
-      <div>
-        <span class="badge rounded-pill text-bg-primary mb-3">
-          <i class="fa-solid fa-location-dot me-1"></i>
-          Kampus Aman, Untuk Semua
-        </span>
+    case 'login-satgas':
+        require_once __DIR__ . '/frontend/pages/login-satgas.php';
+        break;
 
-        <h1 class="h3 fw-bold mb-3">
-          Laporkan Jika Anda Mengalami atau Mengetahui Kekerasan
-        </h1>
+    case 'login-admin':
+        require_once __DIR__ . '/frontend/pages/login-admin.php';
+        break;
 
-        <p class="text-body-secondary mb-4">
-          RuangAman adalah platform pelaporan kekerasan dan pelecehan di
-          lingkungan kampus yang aman, rahasia, dan terpercaya.
-        </p>
+    case 'magic-link':
+        require_once __DIR__ . '/frontend/pages/magic-link.php';
+        break;
 
-        <div class="d-flex flex-column gap-2">
-          <!-- Button Buat Laporan -->
-          <a
-            href="data-diri.html"
-            class="btn btn-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2"
-          >
-            <i class="fa-solid fa-plus"></i>
-            Buat Laporan Sekarang
-            <i class="fa-solid fa-arrow-right"></i>
-          </a>
+    // Halaman Publik & Informasi
+    case 'beranda':
+        require_once __DIR__ . '/frontend/pages/beranda.php';
+        break;
 
-          <!-- Button Lacak Laporan -->
-          <a
-            href="lacak-laporan.html"
-            class="btn btn-outline-primary w-100 py-2"
-          >
-            <i class="fa-solid fa-magnifying-glass me-2"></i>
-            Lacak Laporan Saya
-          </a>
-        </div>
-      </div>
-    </section>
+    case 'edukasi':
+        require_once __DIR__ . '/frontend/pages/edukasi.php';
+        break;
 
-    <!-- 4. KENAPA RUANGAMAN ? -->
-    <section class="mb-4">
-      <h2 class="h5 fw-bold mb-3"> Mengapa RuangAman?</h2>
+    case 'detail-edukasi':
+        require_once __DIR__ . '/frontend/pages/detail-edukasi.php';
+        break;
 
-      <div class="row g-3">
-        <div class="col-12 col-sm-6 col-lg-4">
-          <article class="card h-100 border-0 shadow-sm text-center">
-            <div class="card-body p-3 p-md-4">
-              <div class="d-inline-flex rounded-3 p-3 mb-3 bg-primary-subtle text-primary">
-                <i class="fa-solid fa-lock fa-fw fs-4"></i>
-              </div>
+    case 'kontak-darurat':
+        require_once __DIR__ . '/frontend/pages/kontak-darurat.php';
+        break;
 
-              <h3 class="h6 fw-semibold mb-2">Aman &amp; Rahasia</h3>
+    case 'detail-kontak':
+        require_once __DIR__ . '/frontend/pages/detail-kontak.php';
+        break;
 
-              <p class="small text-body-secondary mb-0">Privasi pelapor menjadi prioritas.</p>
-            </div>
-          </article>
-        </div>
+    case 'lacak-laporan':
+        require_once __DIR__ . '/frontend/pages/lacak-laporan.php';
+        break;
 
-        <div class="col-12 col-sm-6 col-lg-4">
-          <article class="card h-100 border-0 shadow-sm text-center">
-            <div class="card-body p-3 p-md-4">
-              <div class="d-inline-flex rounded-3 p-3 mb-3 bg-success-subtle text-success">
-                <i class="fa-solid fa-shield-halved fa-fw fs-4"></i>
-              </div>
+    // Alur Formulir Pelaporan & Pelapor
+    case 'data-diri':
+        require_once __DIR__ . '/frontend/pages/data-diri.php';
+        break;
 
-              <h3 class="h6 fw-semibold mb-2">Ditangani Satgas</h3>
+    case 'detail-kejadian':
+        require_once __DIR__ . '/frontend/pages/detail-kejadian.php';
+        break;
 
-              <p class="small text-body-secondary mb-0">Laporan ditangani petugas berwenang.</p>
-            </div>
-          </article>
-        </div>
+    case 'pelaku-bukti':
+        require_once __DIR__ . '/frontend/pages/pelaku-bukti.php';
+        break;
 
-        <div class="col-12 col-sm-6 col-lg-4">
-          <article class="card h-100 border-0 shadow-sm text-center">
-            <div class="card-body p-3 p-md-4">
-              <div class="d-inline-flex rounded-3 p-3 mb-3 bg-info-subtle text-info-emphasis">
-                <i class="fa-solid fa-file-circle-check fa-fw fs-4"></i>
-              </div>
+    case 'konfirmasi':
+        require_once __DIR__ . '/frontend/pages/konfirmasi.php';
+        break;
 
-              <h3 class="h6 fw-semibold mb-2">Dokumentasi</h3>
+    case 'berhasil':
+        require_once __DIR__ . '/frontend/pages/berhasil.php';
+        break;
 
-              <p class="small text-body-secondary mb-0">Pantau perkembangan laporan.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+    case 'berhasil-identitas':
+        require_once __DIR__ . '/frontend/pages/berhasil-identitas.php';
+        break;
 
-    <!-- 5. INFORMASI PELAPORAN -->
-    <section class="mb-4">
-      <div class="card border-0 bg-primary-subtle">
-        <div class="card-body d-flex gap-3">
-          <div class="text-primary fs-3 lh-1">
-            <i class="fa-solid fa-circle-info"></i>
-          </div>
+    case 'dashboard-pelapor':
+        require_once __DIR__ . '/frontend/pages/dashboard-pelapor.php';
+        break;
 
-          <div>
-            <h3 class="h6 fw-semibold">Apa saja yang bisa dilaporkan?</h3>
+    case 'detail-laporan':
+        require_once __DIR__ . '/frontend/pages/detail-laporan.php';
+        break;
 
-            <p class="small text-body-secondary mb-0">
-              Kekerasan verbal, nonverbal, cyberbullying, dan
-              bentuk kekerasan lainnya yang terjadi di lingkungan kampus.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+    // Halaman Satgas PPKS
+    case 'dashboard-satgas':
+        require_once __DIR__ . '/frontend/pages/dashboard-satgas.php';
+        break;
 
-    <!-- 6. INFORMASI EDUKASI -->
-    <section class="mb-4">
-      <div class="d-flex align-items-center justify-content-between mb-3">
-        <h2 class="h5 fw-bold mb-0">Informasi Edukasi</h2>
+    case 'detail-laporan-satgas':
+        require_once __DIR__ . '/frontend/pages/detail-laporan-satgas.php';
+        break;
 
-        <a href="edukasi.html" class="link-primary fw-semibold small text-decoration-none">
-          Lihat Semua
-          <i class="fa-solid fa-arrow-right ms-1"></i>
-        </a>
-      </div>
+    case 'verifikasi-laporan-satgas':
+        require_once __DIR__ . '/frontend/pages/verifikasi-laporan-satgas.php';
+        break;
 
-      <div class="row g-3">
-        <div class="col-12 col-md-6">
-          <article class="card h-100 border-0 shadow-sm">
-            <div class="card-body d-flex gap-3">
-              <div class="d-inline-flex rounded-3 p-3 bg-primary-subtle text-primary flex-shrink-0 align-self-start">
-                <i class="fa-solid fa-book-open fa-fw fs-4"></i>
-              </div>
+    case 'hasil-verifikasi-laporan-satgas':
+        require_once __DIR__ . '/frontend/pages/hasil-verifikasi-laporan-satgas.php';
+        break;
 
-              <div>
-                <h3 class="h6 fw-semibold">Mengenal Bentuk Kekerasan di Kampus</h3>
+    case 'chat-list':
+        require_once __DIR__ . '/frontend/pages/chat-list.php';
+        break;
 
-                <p class="small text-body-secondary">
-                  Pelajari bentuk kekerasan dan cara mengenali perilaku yang
-                  tidak pantas.
-                </p>
+    case 'chat-detail':
+        require_once __DIR__ . '/frontend/pages/chat-detail.php';
+        break;
 
-                <a href="detail-edukasi.html" class="link-primary fw-semibold small text-decoration-none">
-                  Baca Selengkapnya
-                  <i class="fa-solid fa-arrow-right ms-1"></i>
-                </a>
-              </div>
-            </div>
-          </article>
-        </div>
+    // Halaman Administrator
+    case 'dashboard-admin':
+        require_once __DIR__ . '/frontend/pages/dashboard-admin.php';
+        break;
 
-        <div class="col-12 col-md-6">
-          <article class="card h-100 border-0 shadow-sm">
-            <div class="card-body d-flex gap-3">
-              <div class="d-inline-flex rounded-3 p-3 bg-primary-subtle text-primary flex-shrink-0 align-self-start">
-                <i class="fa-solid fa-hand-holding-heart fa-fw fs-4"></i>
-              </div>
+    case 'detail-laporan-admin':
+        require_once __DIR__ . '/frontend/pages/detail-laporan-admin.php';
+        break;
 
-              <div>
-                <h3 class="h6 fw-semibold">Langkah Awal Mencari Bantuan</h3>
+    case 'pengguna-admin':
+        require_once __DIR__ . '/frontend/pages/pengguna-admin.php';
+        break;
 
-                <p class="small text-body-secondary">
-                  Ketahui langkah yang bisa dilakukan ketika mengalami atau
-                  menyaksikan kekerasan.
-                </p>
+    case 'detail-pengguna-admin':
+        require_once __DIR__ . '/frontend/pages/detail-pengguna-admin.php';
+        break;
 
-                <a href="detail-edukasi.html" class="link-primary fw-semibold small text-decoration-none">
-                  Baca Selengkapnya
-                  <i class="fa-solid fa-arrow-right ms-1"></i>
-                </a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+    case 'form-pengguna-admin':
+        require_once __DIR__ . '/frontend/pages/form-pengguna-admin.php';
+        break;
 
-    <!-- 7. KONTAK DARURAT -->
-    <section class="mb-4">
-      <h2 class="h5 fw-bold mb-3">Butuh Bantuan Segera?</h2>
-
-      <div class="card border-0 shadow-sm">
-        <div class="card-body d-flex align-items-center gap-3">
-          <div class="d-inline-flex rounded-3 p-3 bg-danger-subtle text-danger flex-shrink-0">
-            <i class="fa-solid fa-phone-volume fa-fw fs-4"></i>
-          </div>
-
-          <div class="flex-grow-1">
-            <h3 class="h6 fw-semibold">Kontak Darurat</h3>
-
-            <p class="small text-body-secondary mb-0">
-              Temukan kontak bantuan dan layanan darurat yang dapat dihubungi.
-            </p>
-          </div>
-
-          <a
-            href="kontak-darurat.html"
-            class="btn btn-outline-primary btn-sm flex-shrink-0"
-          >
-            Lihat
-          </a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Footer reusable -->
-  <div id="app-footer"></div>
-</body>
-</html>
+    default:
+        http_response_code(404);
+        echo "404 - Page Not Found";
+        break;
+}

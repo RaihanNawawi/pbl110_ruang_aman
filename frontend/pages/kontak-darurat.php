@@ -6,7 +6,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -97,7 +97,7 @@
 
                 <div class="flex-shrink-0">
 
-                  <a href="detail-kontak.html?layanan=satgas"
+                  <a href="?page=detail-kontak&layanan=satgas"
                      class="btn btn-outline-primary btn-sm">
 
                     Informasi Layanan
@@ -137,7 +137,7 @@
 
                 <div class="flex-shrink-0">
 
-                  <a href="detail-kontak.html?layanan=darurat"
+                  <a href="?page=detail-kontak&layanan=darurat"
                      class="btn btn-outline-primary btn-sm">
 
                     Lihat Informasi
@@ -177,7 +177,7 @@
 
                 <div class="flex-shrink-0">
 
-                  <a href="detail-kontak.html?layanan=kesehatan"
+                  <a href="?page=detail-kontak&layanan=kesehatan"
                      class="btn btn-outline-primary btn-sm">
 
                     Informasi Layanan
@@ -196,7 +196,7 @@
         <!-- Back to Home -->
         <div class="mt-4">
 
-          <a href="index.html"
+          <a href="?page=beranda"
              class="btn btn-outline-secondary">
 
             <i class="fa-solid fa-arrow-left me-2"></i>

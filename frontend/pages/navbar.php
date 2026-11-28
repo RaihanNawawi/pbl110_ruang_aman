@@ -3,7 +3,7 @@
       <div class="container">
         <a
           class="navbar-brand d-flex align-items-center gap-2"
-          href="index.html"
+          href="?page=beranda"
         >
           <img
             class="brand-logo"
@@ -34,25 +34,25 @@
         <div class="collapse navbar-collapse" id="navbarMenu">
           <ul class="navbar-nav ms-auto">
             <li class="nav-item">
-              <a class="nav-link active" href="index.html"> Beranda </a>
+              <a class="nav-link" href="?page=beranda"> Beranda </a>
             </li>
 
             <li class="nav-item">
-              <a class="nav-link" href="data-diri.html"> Buat Laporan </a>
+              <a class="nav-link" href="?page=data-diri"> Buat Laporan </a>
             </li>
 
             <li class="nav-item">
-              <a class="nav-link" href="edukasi.html"> Edukasi </a>
+              <a class="nav-link" href="?page=edukasi"> Edukasi </a>
             </li>
 
             <li class="nav-item">
-              <a class="nav-link" href="kontak-darurat.html"> Kontak </a>
+              <a class="nav-link" href="?page=kontak-darurat"> Kontak </a>
             </li>
 
             <li class="nav-item nav-login-item">
               <a
                 class="btn btn-outline-primary nav-login"
-                href="login.html">Masuk</a>
+                href="?page=login">Masuk</a>
             </li>
           </ul>
         </div>

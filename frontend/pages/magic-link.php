@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <script type="module" src="assets/js/layout.js"></script>
+    <script type="module" src="frontend/js/layout.js"></script>
   </head>
 
   <body>
@@ -80,7 +80,7 @@
               <button
                 type="button"
                 class="btn btn-primary w-100 py-2 mb-2"
-                onclick="window.location.href = 'dashboard-pelapor.html'"
+                onclick="window.location.href = '?page=dashboard-pelapor'"
               >
                 <i
                   class="fa-solid fa-arrow-right-to-bracket me-2"
@@ -110,7 +110,7 @@
               </p>
 
               <div class="text-center mt-4">
-                <a href="login-pelapor.html" class="small text-secondary">
+                <a href="?page=login-pelapor" class="small text-secondary">
                   <i class="fa-solid fa-arrow-left me-1"></i>
                   Kembali
                 </a>

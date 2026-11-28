@@ -12,7 +12,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -41,7 +41,8 @@
             </p>
         </div>
 
-        <form action="dashboard-satgas.html" method="get">
+        <form method="get">
+            <input type="hidden" name="page" value="dashboard-satgas">
 
             <!-- Email -->
             <div class="mb-3">
@@ -113,7 +114,7 @@
 
         <!-- Kembali ke pilihan role -->
         <div class="text-center">
-            <a href="login.html" class="small text-secondary text-decoration-none">
+            <a href="?page=login" class="small text-secondary text-decoration-none">
                 <i class="fa-solid fa-arrow-left me-1"></i>
                 Kembali ke Pilihan Role
             </a>

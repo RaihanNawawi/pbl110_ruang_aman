@@ -6,7 +6,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -46,7 +46,7 @@
               <div class="d-flex align-items-center gap-3 border-top pt-3 mt-3">
                 <img
                   class="img-fluid rounded border flex-shrink-0"
-                  src="assets/img/ruang_aman-qr-image.png"
+                  src="frontend/images/ruang_aman-qr-image.png"
                   alt="QR Code untuk membuka status laporan"
                   width="144"
                   height="144"
@@ -66,17 +66,17 @@
                 Unduh Bukti Laporan
               </button>
 
-              <a href="index.html" class="btn btn-outline-primary py-3">
+              <a href="?page=beranda" class="btn btn-outline-primary py-3">
                 <i class="fa-solid fa-house me-2"></i>
                 Kembali ke Beranda
               </a>
 
-              <a href="detail-laporan.html" class="btn btn-primary py-3">
+              <a href="?page=detail-laporan" class="btn btn-primary py-3">
                 <i class="fa-solid fa-file-lines me-2"></i>
                 Lacak Laporan Saya
               </a>
 
-              <a href="dashboard-pelapor.html" class="btn btn-outline-primary py-3">
+              <a href="?page=dashboard-pelapor" class="btn btn-outline-primary py-3">
                 <i class="fa-solid fa-list-check me-2"></i>
                 Buka Dashboard Pelapor
               </a>

@@ -6,7 +6,7 @@
   <title>Detail Pengguna - Admin RuangAman</title>
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -20,11 +20,11 @@
 
     <!-- Role Navigation -->
     <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Admin">
-        <a class="nav-link text-secondary bg-white shadow-sm" href="dashboard-admin.html">
+        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-admin">
             <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>
             Dashboard
         </a>
-        <a class="nav-link active shadow-sm" href="pengguna-admin.html" aria-current="page">
+        <a class="nav-link active shadow-sm" href="?page=pengguna-admin" aria-current="page">
             <i class="fa-solid fa-users me-1" aria-hidden="true"></i>
             Manajemen Pengguna
         </a>
@@ -32,7 +32,7 @@
 
     <!-- Heading -->
     <section class="mb-4">
-        <a href="pengguna-admin.html" class="small text-secondary text-decoration-none d-inline-block mb-3">
+        <a href="?page=pengguna-admin" class="small text-secondary text-decoration-none d-inline-block mb-3">
             <i class="fa-solid fa-arrow-left me-1"></i>
             Kembali ke Daftar Pengguna
         </a>
@@ -47,7 +47,7 @@
                 </p>
             </div>
 
-            <a href="form-pengguna-admin.html" class="btn btn-primary px-3">
+            <a href="?page=form-pengguna-admin" class="btn btn-primary px-3">
                 <i class="fa-solid fa-pen me-2"></i>
                 Edit Pengguna
             </a>

@@ -6,7 +6,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -24,11 +24,11 @@
           <ol class="breadcrumb small">
 
             <li class="breadcrumb-item">
-              <a href="index.html">Beranda</a>
+              <a href="?page=beranda">Beranda</a>
             </li>
 
             <li class="breadcrumb-item">
-              <a href="edukasi.html">Blog Edukasi</a>
+              <a href="?page=edukasi">Blog Edukasi</a>
             </li>
 
             <li class="breadcrumb-item active" aria-current="page">
@@ -200,7 +200,7 @@
             <div class="d-flex flex-column flex-sm-row
                         justify-content-between gap-3">
 
-              <a href="edukasi.html"
+              <a href="?page=edukasi"
                  class="btn btn-outline-secondary">
 
                 <i class="fa-solid fa-arrow-left me-2"></i>
@@ -208,7 +208,7 @@
 
               </a>
 
-              <a href="kontak-darurat.html"
+              <a href="?page=kontak-darurat"
                  class="btn btn-primary">
 
                 Kontak Darurat

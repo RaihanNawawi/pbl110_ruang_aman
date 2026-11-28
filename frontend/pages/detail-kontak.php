@@ -6,7 +6,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -24,11 +24,11 @@
           <ol class="breadcrumb small">
 
             <li class="breadcrumb-item">
-              <a href="index.html">Beranda</a>
+              <a href="?page=beranda">Beranda</a>
             </li>
 
             <li class="breadcrumb-item">
-              <a href="kontak-darurat.html">Kontak Darurat</a>
+              <a href="?page=kontak-darurat">Kontak Darurat</a>
             </li>
 
             <li class="breadcrumb-item active" aria-current="page">
@@ -252,7 +252,7 @@
         <!-- Actions -->
         <div class="d-flex flex-column flex-sm-row gap-2">
 
-          <a href="kontak-darurat.html"
+          <a href="?page=kontak-darurat"
              class="btn btn-outline-secondary">
 
             <i class="fa-solid fa-arrow-left me-2"></i>

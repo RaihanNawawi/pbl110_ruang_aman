@@ -12,7 +12,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -26,11 +26,11 @@
 
     <!-- Role Navigation -->
     <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Admin">
-        <a class="nav-link text-secondary bg-white shadow-sm" href="dashboard-admin.html">
+        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-admin">
             <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>
             Dashboard
         </a>
-        <a class="nav-link active shadow-sm" href="pengguna-admin.html" aria-current="page">
+        <a class="nav-link active shadow-sm" href="?page=pengguna-admin" aria-current="page">
             <i class="fa-solid fa-users me-1" aria-hidden="true"></i>
             Manajemen Pengguna
         </a>
@@ -48,7 +48,7 @@
                 </p>
             </div>
 
-            <a href="form-pengguna-admin.html" class="btn btn-primary px-3">
+            <a href="?page=form-pengguna-admin" class="btn btn-primary px-3">
                 <i class="fa-solid fa-user-plus me-2"></i>
                 Tambah Pengguna
             </a>
@@ -129,7 +129,8 @@
         </div>
 
         <!-- Search & Filters -->
-        <form action="pengguna-admin.html" method="get" class="mb-4">
+        <form method="get" class="mb-4">
+            <input type="hidden" name="page" value="pengguna-admin">
             <div class="row g-3">
 
                 <div class="col-12 col-lg-5">
@@ -229,12 +230,12 @@
                         </td>
                         <td>20 Sep 2026</td>
                         <td>
-                            <a href="detail-pengguna-admin.html"
+                            <a href="?page=detail-pengguna-admin"
                                class="btn btn-sm btn-outline-primary me-1"
                                aria-label="Detail Siti Rahma">
                                 <i class="fa-solid fa-eye"></i>
                             </a>
-                            <a href="form-pengguna-admin.html"
+                            <a href="?page=form-pengguna-admin"
                                class="btn btn-sm btn-outline-secondary"
                                aria-label="Edit Siti Rahma">
                                 <i class="fa-solid fa-pen"></i>
@@ -268,12 +269,12 @@
                         </td>
                         <td>15 Sep 2026</td>
                         <td>
-                            <a href="detail-pengguna-admin.html"
+                            <a href="?page=detail-pengguna-admin"
                                class="btn btn-sm btn-outline-primary me-1"
                                aria-label="Detail Admin Nur">
                                 <i class="fa-solid fa-eye"></i>
                             </a>
-                            <a href="form-pengguna-admin.html"
+                            <a href="?page=form-pengguna-admin"
                                class="btn btn-sm btn-outline-secondary"
                                aria-label="Edit Admin Nur">
                                 <i class="fa-solid fa-pen"></i>
@@ -307,12 +308,12 @@
                         </td>
                         <td>10 Sep 2026</td>
                         <td>
-                            <a href="detail-pengguna-admin.html"
+                            <a href="?page=detail-pengguna-admin"
                                class="btn btn-sm btn-outline-primary me-1"
                                aria-label="Detail Raihan Nawawi">
                                 <i class="fa-solid fa-eye"></i>
                             </a>
-                            <a href="form-pengguna-admin.html"
+                            <a href="?page=form-pengguna-admin"
                                class="btn btn-sm btn-outline-secondary"
                                aria-label="Edit Raihan Nawawi">
                                 <i class="fa-solid fa-pen"></i>
@@ -346,12 +347,12 @@
                         </td>
                         <td>05 Sep 2026</td>
                         <td>
-                            <a href="detail-pengguna-admin.html"
+                            <a href="?page=detail-pengguna-admin"
                                class="btn btn-sm btn-outline-primary me-1"
                                aria-label="Detail Muhammad Farhan">
                                 <i class="fa-solid fa-eye"></i>
                             </a>
-                            <a href="form-pengguna-admin.html"
+                            <a href="?page=form-pengguna-admin"
                                class="btn btn-sm btn-outline-secondary"
                                aria-label="Edit Muhammad Farhan">
                                 <i class="fa-solid fa-pen"></i>

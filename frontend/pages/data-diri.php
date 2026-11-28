@@ -6,7 +6,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -28,29 +28,30 @@
         <!-- Stepper -->
         <ol class="nav nav-pills nav-fill gap-2 mb-4 small text-center" aria-label="Tahapan pelaporan">
           <li class="nav-item">
-            <a class="nav-link h-100 active d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="data-diri.html" aria-current="step">
+            <a class="nav-link h-100 active d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=data-diri" aria-current="step">
               <span class="badge rounded-pill bg-white text-primary">1</span><span>Data Diri</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="detail-kejadian.html">
+            <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=detail-kejadian">
               <span class="badge rounded-pill text-bg-light">2</span><span>Detail Kejadian</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="pelaku-bukti.html">
+            <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=pelaku-bukti">
               <span class="badge rounded-pill text-bg-light">3</span><span>Pelaku &amp; Bukti</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="konfirmasi.html">
+            <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=konfirmasi">
               <span class="badge rounded-pill text-bg-light">4</span><span>Konfirmasi</span>
             </a>
           </li>
         </ol>
 
         <!-- Form -->
-        <form action="detail-kejadian.html" method="get">
+        <form method="get">
+          <input type="hidden" name="page" value="detail-kejadian">
 
           <section class="card border-0 shadow-sm">
             <div class="card-body p-4">

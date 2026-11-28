@@ -6,7 +6,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -39,7 +39,8 @@
 
             </div>
 
-            <form action="magic-link.html" method="get">
+            <form method="get">
+              <input type="hidden" name="page" value="magic-link">
 
               <div class="mb-4">
 
@@ -86,7 +87,7 @@
 
             <div class="text-center mt-4">
 
-              <a href="login.html" class="small text-secondary">
+              <a href="?page=login" class="small text-secondary">
                 <i class="fa-solid fa-arrow-left me-1"></i>
                 Kembali ke Pilihan Role
               </a>
