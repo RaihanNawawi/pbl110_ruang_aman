@@ -2,95 +2,132 @@ const ROOT_URL = new URL("../../", import.meta.url);
 
 
 const PAGE_CONFIG = {
-  "detail-laporan.html": {
-    title: "Detail Laporan | RuangAman",
-    description:
-      "Pantau perkembangan laporan dan komunikasi dengan Satgas."
-  },
-
-  "detail-laporan-satgas.html": {
-    title: "Detail Laporan Satgas | RuangAman",
-    description:
-      "Tinjau informasi, bukti, dan tindak lanjut laporan."
-  },
-
-  "detail-laporan-admin.html": {
-    title: "Detail Laporan Admin | RuangAman",
-    description:
-      "Kelola laporan, penugasan Satgas, dan perkembangan penanganan."
-  },
-
-  "dashboard-pelapor.html": {
-    title: "Dashboard Pelapor | RuangAman",
-    description:
-      "Pantau status laporan teridentifikasi yang Anda kirim melalui RuangAman."
-  },
-
-  "pages/index.html": {
+  "beranda": {
     title: "RuangAman - Beranda",
     description:
       "Portal informasi dan pengaduan kekerasan di lingkungan kampus."
   },
 
-  "pages/pelapor/formulir-pengaduan/berhasil.html": {
-    title: "Laporan Berhasil | RuangAman",
+  "login-pelapor": {
+    title: "Masuk sebagai Pelapor | RuangAman",
     description:
-      "Informasi tentang laporan yang berhasil dikirim."
+      "Masuk menggunakan email untuk mengakses laporan Anda."
   },
 
-  "pages/pelapor/formulir-pengaduan/data-diri.html": {
+  "magic-link": {
+    title: "Periksa Email Anda | RuangAman",
+    description:
+      "Instruksi akses tautan masuk ke dashboard pelapor RuangAman."
+  },
+
+  "edukasi": {
+    title: "Blog Edukasi | RuangAman",
+    description:
+      "Informasi edukasi mengenai bentuk kekerasan, pencegahan, dan hak pelapor."
+  },
+
+  "detail-edukasi": {
+    title: "Detail Edukasi | RuangAman",
+    description:
+      "Artikel edukasi mengenai bentuk kekerasan dan langkah mencari bantuan."
+  },
+
+  "kontak-darurat": {
+    title: "Kontak Darurat | RuangAman",
+    description:
+      "Daftar layanan bantuan dan kontak darurat yang dapat dihubungi."
+  },
+
+  "detail-kontak": {
+    title: "Informasi Layanan Kontak | RuangAman",
+    description:
+      "Informasi layanan pengaduan dan pendampingan di lingkungan kampus."
+  },
+
+  "data-diri": {
     title: "Data Diri Pelapor | RuangAman",
     description:
       "Formulir data diri untuk proses pengaduan."
   },
 
-  "pages/pelapor/formulir-pengaduan/detail-kejadian.html": {
+  "detail-kejadian": {
     title: "Detail Kejadian | RuangAman",
     description:
       "Formulir detail kejadian yang dilaporkan."
   },
 
-  "pages/pelapor/formulir-pengaduan/pelaku-bukti.html": {
+  "pelaku-bukti": {
     title: "Pelaku dan Bukti | RuangAman",
     description:
       "Formulir informasi pelaku dan bukti pengaduan."
   },
 
-  "pages/pelapor/formulir-pengaduan/konfirmasi.html": {
+  "konfirmasi": {
     title: "Konfirmasi Pengaduan | RuangAman",
     description:
       "Konfirmasi informasi pengaduan sebelum dikirim."
   },
 
-  "pages/pelapor/lacak-laporan/lacak-laporan.html": {
+  "berhasil": {
+    title: "Laporan Berhasil | RuangAman",
+    description:
+      "Informasi tentang laporan yang berhasil dikirim."
+  },
+
+  "berhasil-identitas": {
+    title: "Laporan Berhasil | RuangAman",
+    description:
+      "Informasi tentang laporan teridentifikasi yang berhasil dikirim."
+  },
+
+  "lacak-laporan": {
     title: "Lacak Laporan | RuangAman",
     description:
       "Informasi pelacakan status laporan RuangAman."
+  },
+
+  "detail-laporan": {
+    title: "Detail Laporan | RuangAman",
+    description:
+      "Pantau perkembangan laporan dan komunikasi dengan Satgas."
+  },
+
+  "detail-laporan-satgas": {
+    title: "Detail Laporan Satgas | RuangAman",
+    description:
+      "Tinjau informasi, bukti, dan tindak lanjut laporan."
+  },
+
+  "verifikasi-laporan-satgas": {
+    title: "Verifikasi Laporan Satgas | RuangAman",
+    description:
+      "Periksa kelengkapan informasi dan dokumentasikan hasil verifikasi laporan."
+  },
+
+  "detail-laporan-admin": {
+    title: "Detail Laporan Admin | RuangAman",
+    description:
+      "Kelola laporan, penugasan Satgas, dan perkembangan penanganan."
+  },
+
+  "dashboard-pelapor": {
+    title: "Dashboard Pelapor | RuangAman",
+    description:
+      "Pantau status laporan teridentifikasi yang Anda kirim melalui RuangAman."
   }
 };
 
 
 function getCurrentPage() {
-  const rootPath = new URL(".", ROOT_URL).pathname;
-  const currentPath = decodeURIComponent(location.pathname);
-
-  return currentPath
-    .startsWith(rootPath)
-    ? currentPath.slice(rootPath.length)
-    : currentPath.split("/").pop();
+  const params = new URLSearchParams(window.location.search);
+  return params.get("page") || "login";
 }
 
 function setMetadata() {
   const currentPage = getCurrentPage();
+  const page = PAGE_CONFIG[currentPage];
 
-  const page =
-    PAGE_CONFIG[currentPage] ||
-    {
-      title: "RuangAman",
-      description: "Platform pelaporan dan edukasi RuangAman."
-    };
-
-  document.title = page.title;
+  document.title = page?.title || document.title || "RuangAman";
 
   let description = document.querySelector(
     'meta[name="description"]'
@@ -102,7 +139,8 @@ function setMetadata() {
     document.head.appendChild(description);
   }
 
-  description.content = page.description;
+  description.content =
+    page?.description || "Platform pelaporan dan edukasi RuangAman.";
 }
 
 function loadStylesheet(href, integrity = "") {
@@ -129,7 +167,7 @@ function loadGlobalStyles() {
     "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
   );
 
-  loadStylesheet(new URL("assets/css/style.css", ROOT_URL).href);
+  loadStylesheet(new URL("frontend/css/style.css", ROOT_URL).href);
 }
 
 async function loadComponent(selector, path) {
@@ -152,8 +190,8 @@ async function loadComponent(selector, path) {
 function setActiveNavigation() {
   const currentPage = getCurrentPage();
 
-  document.querySelectorAll(".navbar-nav .nav-link").forEach((link) => {
-    const linkPage = new URL(link.href).pathname.split("/").pop();
+  document.querySelectorAll("#app-navbar .navbar-nav .nav-link").forEach((link) => {
+    const linkPage = new URL(link.href, window.location.href).searchParams.get("page");
 
     const isActive = linkPage === currentPage;
 
@@ -168,7 +206,7 @@ function setActiveNavigation() {
 }
 
 function setBrandLogos() {
-  const logoUrl = new URL("assets/img/ruang_aman_logo.jpeg", ROOT_URL).href;
+  const logoUrl = new URL("frontend/images/ruang_aman_logo.jpeg", ROOT_URL).href;
 
   document.querySelectorAll("[data-brand-logo]").forEach((logo) => {
     logo.src = logoUrl;
@@ -201,8 +239,8 @@ async function initLayout() {
 
   try {
     await Promise.all([
-      loadComponent("#app-navbar", "components/navbar.html"),
-      loadComponent("#app-footer", "components/footer.html")
+      loadComponent("#app-navbar", "frontend/pages/navbar.php"),
+      loadComponent("#app-footer", "frontend/pages/footer.php")
     ]);
 
     setBrandLogos();

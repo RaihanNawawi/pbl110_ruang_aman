@@ -7,7 +7,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -21,7 +21,7 @@
 
     <!-- Role Navigation -->
     <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Admin">
-        <a class="nav-link active shadow-sm" href="dashboard-admin.html" aria-current="page">
+        <a class="nav-link active shadow-sm" href="?page=dashboard-admin" aria-current="page">
             <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>
             Dashboard
         </a>
@@ -29,7 +29,7 @@
             <i class="fa-solid fa-file-lines me-1" aria-hidden="true"></i>
             Laporan
         </a>
-        <a class="nav-link text-secondary bg-white shadow-sm" href="pengguna-admin.html">
+        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=pengguna-admin">
             <i class="fa-solid fa-users me-1" aria-hidden="true"></i>
             Manajemen Pengguna
         </a>
@@ -148,7 +148,7 @@
                             </span>
                         </td>
                         <td>
-                            <a href="detail-laporan-admin.html" class="btn btn-primary btn-sm px-3">
+                            <a href="?page=detail-laporan-admin" class="btn btn-primary btn-sm px-3">
                                 Periksa
                             </a>
                         </td>
@@ -168,7 +168,7 @@
                             </span>
                         </td>
                         <td>
-                            <a href="detail-laporan-admin.html" class="btn btn-primary btn-sm px-3">
+                            <a href="?page=detail-laporan-admin" class="btn btn-primary btn-sm px-3">
                                 Periksa
                             </a>
                         </td>
@@ -188,7 +188,7 @@
                             </span>
                         </td>
                         <td>
-                            <a href="detail-laporan-admin.html" class="btn btn-primary btn-sm px-3">
+                            <a href="?page=detail-laporan-admin" class="btn btn-primary btn-sm px-3">
                                 Periksa
                             </a>
                         </td>
@@ -215,6 +215,7 @@
 
         <section class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4" aria-label="Filter rekapitulasi">
             <form action="#rekapitulasi" method="get">
+                <input type="hidden" name="page" value="dashboard-admin">
                 <div class="row g-3 align-items-end">
                     <div class="col-12 col-md-4">
                         <label for="periode-rekap" class="form-label small fw-semibold">Periode laporan</label>

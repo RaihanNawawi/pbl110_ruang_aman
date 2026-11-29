@@ -15,7 +15,7 @@
     rel="stylesheet"
   >
 
-  <script type="module" src="assets/js/layout.js"></script>
+  <script type="module" src="frontend/js/layout.js"></script>
 </head>
 
 <body>
@@ -33,22 +33,22 @@
         <!-- Stepper -->
         <ol class="nav nav-pills nav-fill gap-2 mb-4 small text-center" aria-label="Tahapan pelaporan">
           <li class="nav-item">
-            <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="data-diri.html">
+            <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=data-diri">
               <span class="badge rounded-pill text-bg-success"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span>Data Diri</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="detail-kejadian.html">
+            <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=detail-kejadian">
               <span class="badge rounded-pill text-bg-success"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span>Detail Kejadian</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="pelaku-bukti.html">
+            <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=pelaku-bukti">
               <span class="badge rounded-pill text-bg-success"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span>Pelaku &amp; Bukti</span>
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link h-100 active d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="konfirmasi.html" aria-current="step">
+            <a class="nav-link h-100 active d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=konfirmasi" aria-current="step">
               <span class="badge rounded-pill bg-white text-primary">4</span><span>Konfirmasi</span>
             </a>
           </li>
@@ -158,11 +158,11 @@
             </div>
 
             <div class="d-flex justify-content-between gap-2 mt-4">
-              <a href="pelaku-bukti.html" class="btn btn-outline-secondary">
+              <a href="?page=pelaku-bukti" class="btn btn-outline-secondary">
                 <i class="fa-solid fa-arrow-left me-2"></i>Kembali
               </a>
 
-              <a href="berhasil.html" class="btn btn-success">
+              <a href="?page=berhasil" class="btn btn-success">
                 <i class="fa-solid fa-paper-plane me-2"></i>Kirim Laporan
               </a>
             </div>

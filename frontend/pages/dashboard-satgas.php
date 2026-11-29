@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard Satgas | RuangAman</title>
-  <script type="module" src="assets/js/layout.js"></script>
+  <script type="module" src="frontend/js/layout.js"></script>
 </head>
 
 <body class="bg-light">
@@ -115,8 +115,8 @@
                 </div>
                 <p class="small text-body-secondary mb-3">Baik, saya akan mengirimkan informasi tambahan yang diperlukan.</p>
                 <div class="d-flex flex-wrap gap-2">
-                  <a href="detail-laporan-satgas.html" class="btn btn-sm btn-outline-primary">Lihat Kasus</a>
-                  <a href="chat-detail.html?ticket=RA-20260928-7F3K9" class="btn btn-sm btn-primary">Buka Percakapan</a>
+                  <a href="?page=detail-laporan-satgas" class="btn btn-sm btn-outline-primary">Lihat Kasus</a>
+                  <a href="?page=chat-detail&ticket=RA-20260928-7F3K9" class="btn btn-sm btn-primary">Buka Percakapan</a>
                 </div>
               </div>
             </div>
@@ -141,8 +141,8 @@
                 </div>
                 <p class="small text-body-secondary mb-3">Kejadian berlangsung sekitar waktu istirahat siang.</p>
                 <div class="d-flex flex-wrap gap-2">
-                  <a href="detail-laporan-satgas.html" class="btn btn-sm btn-outline-primary">Lihat Kasus</a>
-                  <a href="chat-detail.html?ticket=RA-20260927-9Q2M4" class="btn btn-sm btn-primary">Buka Percakapan</a>
+                  <a href="?page=detail-laporan-satgas" class="btn btn-sm btn-outline-primary">Lihat Kasus</a>
+                  <a href="?page=chat-detail&ticket=RA-20260927-9Q2M4" class="btn btn-sm btn-primary">Buka Percakapan</a>
                 </div>
               </div>
             </div>
@@ -167,8 +167,8 @@
                 </div>
                 <p class="small text-body-secondary mb-3">Terima kasih atas pembaruan informasi yang telah diberikan.</p>
                 <div class="d-flex flex-wrap gap-2">
-                  <a href="detail-laporan-satgas.html" class="btn btn-sm btn-outline-primary">Lihat Kasus</a>
-                  <a href="chat-detail.html?ticket=RA-20260926-1A8Q7" class="btn btn-sm btn-primary">Buka Percakapan</a>
+                  <a href="?page=detail-laporan-satgas" class="btn btn-sm btn-outline-primary">Lihat Kasus</a>
+                  <a href="?page=chat-detail&ticket=RA-20260926-1A8Q7" class="btn btn-sm btn-primary">Buka Percakapan</a>
                 </div>
               </div>
             </div>
@@ -193,8 +193,8 @@
                 </div>
                 <p class="small text-body-secondary mb-3">Baik, terima kasih atas informasi yang diberikan.</p>
                 <div class="d-flex flex-wrap gap-2">
-                  <a href="detail-laporan-satgas.html" class="btn btn-sm btn-outline-primary">Lihat Kasus</a>
-                  <a href="chat-detail.html?ticket=RA-20260925-5BC21" class="btn btn-sm btn-primary">Buka Percakapan</a>
+                  <a href="?page=detail-laporan-satgas" class="btn btn-sm btn-outline-primary">Lihat Kasus</a>
+                  <a href="?page=chat-detail&ticket=RA-20260925-5BC21" class="btn btn-sm btn-primary">Buka Percakapan</a>
                 </div>
               </div>
             </div>

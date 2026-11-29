@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Detail Laporan | RuangAman</title>
-  <script type="module" src="assets/js/layout.js"></script>
+  <script type="module" src="frontend/js/layout.js"></script>
 </head>
 <body class="bg-light">
   <div id="app-navbar"></div>

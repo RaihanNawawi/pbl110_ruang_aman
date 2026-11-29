@@ -16,7 +16,7 @@ require_once __DIR__ . '/../../backend/config/app.php';
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -59,7 +59,7 @@ require_once __DIR__ . '/../../backend/config/app.php';
               <div class="col-12 col-md-6 col-lg-4">
 
                 <div class="list-group h-100">
-                  <a href="login-pelapor.html"
+                  <a href="?page=login-pelapor"
                      class="list-group-item list-group-item-action flex-grow-1 d-flex align-items-center gap-3 p-3">
 
                     <div class="d-inline-flex rounded-3 p-3 bg-primary-subtle text-primary flex-shrink-0">
@@ -86,7 +86,7 @@ require_once __DIR__ . '/../../backend/config/app.php';
               <div class="col-12 col-md-6 col-lg-4">
 
                 <div class="list-group h-100">
-                  <a href="login-satgas.html"
+                  <a href="?page=login-satgas"
                      class="list-group-item list-group-item-action flex-grow-1 d-flex align-items-center gap-3 p-3">
 
                     <div class="d-inline-flex rounded-3 p-3 bg-success-subtle text-success flex-shrink-0">
@@ -113,7 +113,7 @@ require_once __DIR__ . '/../../backend/config/app.php';
               <div class="col-12 col-md-6 col-lg-4">
 
                 <div class="list-group h-100">
-                  <a href="login-admin.html"
+                  <a href="?page=login-admin"
                      class="list-group-item list-group-item-action flex-grow-1 d-flex align-items-center gap-3 p-3">
 
                     <div class="d-inline-flex rounded-3 p-3 bg-info-subtle text-info-emphasis flex-shrink-0">
@@ -140,7 +140,7 @@ require_once __DIR__ . '/../../backend/config/app.php';
 
             <div class="text-center mt-4">
 
-              <a href="index.html" class="small text-secondary">
+              <a href="?page=beranda" class="small text-secondary">
                 <i class="fa-solid fa-arrow-left me-1"></i>
                 Kembali ke Beranda
               </a>

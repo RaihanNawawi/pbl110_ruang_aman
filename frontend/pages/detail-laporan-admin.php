@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Detail Laporan Admin | RuangAman</title>
-  <script type="module" src="assets/js/layout.js"></script>
+  <script type="module" src="frontend/js/layout.js"></script>
 </head>
 <body class="bg-light">
   <div id="app-navbar"></div>
   <main class="container py-4">
     <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Admin">
-      <a class="nav-link text-secondary bg-white shadow-sm" href="dashboard-admin.html"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard</a>
-      <a class="nav-link text-secondary bg-white shadow-sm" href="pengguna-admin.html"><i class="fa-solid fa-users me-1" aria-hidden="true"></i>Manajemen Pengguna</a>
+      <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-admin"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard</a>
+      <a class="nav-link text-secondary bg-white shadow-sm" href="?page=pengguna-admin"><i class="fa-solid fa-users me-1" aria-hidden="true"></i>Manajemen Pengguna</a>
     </nav>
     <div class="mb-4">
-      <a href="dashboard-admin.html" class="small text-secondary text-decoration-none"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Kembali ke Dashboard</a>
+      <a href="?page=dashboard-admin" class="small text-secondary text-decoration-none"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Kembali ke Dashboard</a>
       <h1 class="h3 fw-bold mt-3 mb-1">Detail Laporan</h1>
       <p class="text-body-secondary mb-0">Tinjau laporan, kelola penugasan Satgas, dan pantau perkembangannya.</p>
     </div>
@@ -88,7 +88,8 @@
         <div class="tab-pane fade" id="kelola" role="tabpanel" aria-labelledby="kelola-tab" tabindex="0">
           <h2 class="h5 fw-bold mb-1">Pengelolaan Kasus</h2>
           <p class="small text-body-secondary mb-3">Atur penanggung jawab, status, prioritas, atau catatan internal.</p>
-          <form action="dashboard-admin.html" method="get">
+          <form method="get">
+            <input type="hidden" name="page" value="dashboard-admin">
             <div class="row g-3">
               <div class="col-12 col-md-6"><label class="form-label small fw-semibold" for="assigned-staff">Satgas penanggung jawab</label><select class="form-select" id="assigned-staff" name="satgas" required><option value="">Pilih petugas</option><option value="satgas-1">Siti Rahma</option><option value="satgas-2">Ahmad Fauzi</option><option value="satgas-3">Dewi Putri</option></select></div>
               <div class="col-12 col-md-6"><label class="form-label small fw-semibold" for="admin-status">Status laporan</label><select class="form-select" id="admin-status" name="status"><option>Dalam Penanganan</option><option>Menunggu Informasi</option><option>Selesai</option></select></div>
@@ -103,7 +104,7 @@
   </main>
   <div id="app-footer"></div>
   <div class="modal fade" id="archive-modal" tabindex="-1" aria-labelledby="archive-title" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="archive-title">Arsipkan laporan?</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body">Laporan ini akan dipindahkan dari daftar aktif. Tindakan ini hanya simulasi pada prototipe.</div><div class="modal-footer"><button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Batal</button><a class="btn btn-danger" href="dashboard-admin.html">Arsipkan</a></div></div></div>
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="archive-title">Arsipkan laporan?</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body">Laporan ini akan dipindahkan dari daftar aktif. Tindakan ini hanya simulasi pada prototipe.</div><div class="modal-footer"><button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Batal</button><a class="btn btn-danger" href="?page=dashboard-admin">Arsipkan</a></div></div></div>
   </div>
 </body>
 </html>

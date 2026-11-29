@@ -6,7 +6,7 @@
 
   <script
     type="module"
-    src="assets/js/layout.js"
+    src="frontend/js/layout.js"
   ></script>
 </head>
 
@@ -18,7 +18,7 @@
   <main class="container py-4">
 
     <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Satgas PPKS">
-      <a class="nav-link" href="dashboard-satgas.html">
+      <a class="nav-link" href="?page=dashboard-satgas">
         <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>
         Dashboard
       </a>
@@ -27,7 +27,7 @@
     <!-- Header -->
     <section class="mb-4">
 
-      <a href="detail-laporan-satgas.html"
+      <a href="?page=detail-laporan-satgas"
          class="small text-secondary text-decoration-none d-inline-block mb-3">
 
         <i class="fa-solid fa-arrow-left me-1"></i>
@@ -102,7 +102,8 @@
               Tandai setiap aspek yang telah diperiksa.
             </p>
 
-            <form action="hasil-verifikasi-laporan-satgas.html" method="get">
+            <form method="get">
+              <input type="hidden" name="page" value="hasil-verifikasi-laporan-satgas">
 
               <div class="list-group">
 

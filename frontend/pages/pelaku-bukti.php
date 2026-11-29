@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <script type="module" src="assets/js/layout.js"></script>
+    <script type="module" src="frontend/js/layout.js"></script>
   </head>
 
   <body>
@@ -24,28 +24,29 @@
           <!-- Stepper -->
           <ol class="nav nav-pills nav-fill gap-2 mb-4 small text-center" aria-label="Tahapan pelaporan">
             <li class="nav-item">
-              <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="data-diri.html">
+              <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=data-diri">
                 <span class="badge rounded-pill text-bg-success"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span>Data Diri</span>
               </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="detail-kejadian.html">
+              <a class="nav-link h-100 bg-success-subtle text-success-emphasis d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=detail-kejadian">
                 <span class="badge rounded-pill text-bg-success"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span>Detail Kejadian</span>
               </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link h-100 active d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="pelaku-bukti.html" aria-current="step">
+              <a class="nav-link h-100 active d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=pelaku-bukti" aria-current="step">
                 <span class="badge rounded-pill bg-white text-primary">3</span><span>Pelaku &amp; Bukti</span>
               </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="konfirmasi.html">
+              <a class="nav-link h-100 bg-body-tertiary text-body d-flex flex-column flex-sm-row align-items-center justify-content-center gap-1 gap-sm-2 px-1 px-sm-2" href="?page=konfirmasi">
                 <span class="badge rounded-pill text-bg-light">4</span><span>Konfirmasi</span>
               </a>
             </li>
           </ol>
 
-          <form action="konfirmasi.html" method="get">
+          <form method="get">
+            <input type="hidden" name="page" value="konfirmasi">
             <section class="card border-0 shadow-sm">
               <div class="card-body p-4">
                 <h2 class="h5 fw-bold mb-1">Pelaku dan Bukti Pendukung</h2>
@@ -290,7 +291,7 @@
 
                 <div class="d-flex justify-content-between gap-2 mt-4">
                   <a
-                    href="detail-kejadian.html"
+                    href="?page=detail-kejadian"
                     class="btn btn-outline-secondary"
                   >
                     <i class="fa-solid fa-arrow-left me-2"></i>
