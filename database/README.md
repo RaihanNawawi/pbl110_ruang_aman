@@ -1,172 +1,255 @@
-# Database Migration & Schema Guide — RuangAman
+# Database Setup & Migration Guide — RuangAman
 
-Panduan ini mengatur pengelolaan struktur database **RuangAman** menggunakan file SQL dan **phpMyAdmin**, agar struktur database seluruh anggota tim tetap sama dan konsisten.
+Dokumentasi ini menjelaskan cara mengatur, membuat, dan memperbarui database RuangAman menggunakan MySQL/MariaDB dan phpMyAdmin. Panduan ini dibuat agar seluruh anggota Tim Execution menggunakan struktur database yang sama selama proses pengembangan aplikasi.
+
+## Informasi Database
 
 | Item | Keterangan |
-| ------ | ------------ |
-| DBMS | MySQL / MariaDB (XAMPP) |
-| Alat | phpMyAdmin |
+|---|---|
+| DBMS | MySQL / MariaDB |
+| Tools | XAMPP dan phpMyAdmin |
 | Nama Database | `ruang_aman` |
 | Storage Engine | InnoDB |
-| Charset / Collation | `utf8mb4` / `utf8mb4_unicode_ci` |
-| Schema awal | 15 tabel dalam 5 modul (DB-01) |
+| Charset | `utf8mb4` |
+| Collation | `utf8mb4_unicode_ci` |
+| Jumlah Tabel | 15 tabel |
 
-## Panduan Singkat
+## 1. Persiapan Environment
 
-| Kondisi kamu | Yang dilakukan |
-| -------------- | ---------------- |
-| Belum punya database `ruang_aman` | Impor `schema.sql` (lihat bagian 2) |
-| Sudah punya database `ruang_aman` | Jalankan migration baru yang belum pernah kamu jalankan (lihat bagian 3) |
-| Ingin mengubah struktur database | Koordinasi dengan tim Planning, lalu buat migration baru (lihat bagian 4 dan 5) |
+Sebelum melakukan setup database, pastikan beberapa tools berikut sudah tersedia:
 
-## Struktur Folder
+- **XAMPP** untuk menjalankan Apache dan MySQL.
+- **MySQL/MariaDB** sebagai sistem pengelola database.
+- **phpMyAdmin** untuk mengelola database melalui browser.
+- **Git** untuk mengambil perubahan terbaru dari repository.
 
-```
+Pastikan Apache dan MySQL sudah aktif melalui XAMPP Control Panel.
+
+Setelah itu, buka phpMyAdmin melalui browser:
+
+`http://localhost/phpmyadmin`
+
+## 2. Struktur Folder Database
+
+Berikut struktur folder database pada project RuangAman:
+
+```text
 database/
-├── schema.sql       # Struktur database lengkap versi terbaru
-├── README.md        # Dokumen ini
-└── migrations/      # File SQL perubahan database
-    └── .gitkeep
+├── migrations/
+│   └── .gitkeep
+├── seeds/
+│   └── seed.sql
+├── README.md
+└── schema.sql
 ```
 
----
+Keterangan:
 
-## 1. Fungsi `schema.sql` dan Folder `migrations/`
+- `schema.sql`: Berisi struktur database lengkap, termasuk pembuatan 15 tabel.
+- `migrations/`: Menyimpan file SQL untuk perubahan struktur database secara bertahap.
+- `seeds/`: Menyimpan file SQL untuk memasukkan data awal ke dalam tabel.
+- `seed.sql`: Berisi data awal untuk tabel master.
+- `README.md`: Berisi panduan setup dan pengelolaan database.
 
-- **`database/schema.sql`**
-  Menyimpan struktur database lengkap **versi terbaru**, yaitu schema awal (15 tabel pada 5 modul) ditambah seluruh perubahan lanjutan yang sudah diterapkan. Dipakai untuk **instalasi database baru** dari awal.
+File `.gitkeep` digunakan agar folder migrations tetap tersimpan di repository meskipun belum memiliki file migration.
 
-- **`database/migrations/`**
-  Menyimpan riwayat perubahan struktur database secara bertahap (tabel baru, kolom, indeks, atau relasi) dalam file `.sql` terpisah. Dipakai oleh anggota tim yang **sudah memiliki database lokal** untuk menyamakan strukturnya.
+## 3. Fungsi Schema, Migration, dan Seed Data
 
-- **`.gitkeep`**
-  File kosong agar folder `migrations/` tetap tersimpan di GitHub saat belum ada file migration. File ini **bukan** file migration dan **tidak perlu** dijalankan di phpMyAdmin. Jika file migration SQL sudah ada, `.gitkeep` tidak wajib dan boleh dihapus.
+Ketiga bagian tersebut memiliki fungsi yang berbeda:
 
-| | `schema.sql` | File migration |
-| --- | --- | --- |
-| Isi | Struktur lengkap versi terbaru | Satu perubahan saja |
-| Untuk siapa | Developer baru | Developer yang sudah punya database |
-| Dijalankan | Sekali, saat instalasi baru | Sekali per file, sesuai urutan |
+**A. Schema**
 
-Modul pada schema awal:
+File `schema.sql` digunakan untuk membuat struktur database, seperti tabel, kolom, Primary Key, Foreign Key, dan aturan lainnya.
 
-| Modul | Tabel |
-| ------- | ------- |
-| 1. Account & Authentication | `roles`, `users`, `magic_links` |
-| 2. Master Data Pelaporan | `categories`, `locations` |
-| 3. Reporting, Case Management, Communication & Notifications | `reports`, `evidences`, `assignments`, `report_verifications`, `status_histories`, `messages`, `notifications` |
-| 4. Education | `education_categories`, `education_contents` |
-| 5. Emergency Services | `emergency_contacts` |
+File ini digunakan ketika anggota tim melakukan instalasi database baru.
 
----
+**B. Migration**
 
-## 2. Cara Mengimpor `schema.sql` (Instalasi Database Baru)
+Folder `migrations/` digunakan untuk menyimpan perubahan struktur database dalam file SQL terpisah.
 
-Gunakan langkah ini untuk setup awal, atau jika database `ruang_aman` belum ada di komputer kamu.
+Contohnya adalah penambahan kolom, pembuatan tabel baru, atau perubahan relasi antar tabel.
 
-1. Nyalakan **Apache** dan **MySQL** di XAMPP Control Panel, lalu buka `http://localhost/phpmyadmin`.
-2. Pastikan database `ruang_aman` belum ada. Jika sudah ada dan ingin mengulang dari awal, hapus dulu (**hati-hati: seluruh data akan hilang**).
-3. Buka tab **Import**.
-4. Klik **Choose File**, pilih `database/schema.sql`, dan pastikan **Character set of the file** bernilai `utf8`.
-5. Klik **Import** (atau **Go**) di bagian bawah halaman.
-6. Pastikan database `ruang_aman` beserta seluruh tabelnya terbentuk tanpa error.
+Migration digunakan oleh anggota tim yang sudah memiliki database lokal dan ingin memperbarui strukturnya.
 
-> `schema.sql` sudah berisi `CREATE DATABASE IF NOT EXISTS ruang_aman` dan `USE ruang_aman;`, jadi tidak perlu membuat database secara manual.
+**C. Seed Data**
 
-> **Penting:** `schema.sql` sudah memuat seluruh perubahan dari migration yang ada. Setelah mengimpor `schema.sql`, **jangan** menjalankan file migration yang sudah ada di folder `migrations/`. Cukup jalankan migration baru yang ditambahkan setelahnya.
+Folder `seeds/` digunakan untuk menyimpan data awal yang dibutuhkan aplikasi.
 
-**Jika terjadi error:**
+Pada project RuangAman, file `seed.sql` berisi data awal untuk empat tabel master, yaitu:
 
-| Masalah | Penyebab Umum | Solusi |
-| --------- | --------------- | -------- |
-| `Table already exists` | Database sudah pernah diimpor | Hapus database `ruang_aman`, lalu impor ulang |
-| Import timeout | Batas upload/eksekusi PHP terlalu kecil | Naikkan `upload_max_filesize` dan `max_execution_time` di `php.ini` |
-| Error foreign key | Baris `SET FOREIGN_KEY_CHECKS = 0;` terhapus | Kembalikan baris tersebut seperti semula |
-| Karakter rusak | Charset file salah | Pilih charset file `utf8` saat import |
+| Tabel | Jumlah Data |
+|---|---:|
+| roles | 3 |
+| categories | 3 |
+| education_categories | 4 |
+| locations | 8 |
+| **Total** | **18** |
 
----
+Data tersebut digunakan sebagai data awal untuk kebutuhan pengelolaan akun, kategori pelaporan, kategori edukasi, dan lokasi kejadian.
 
-## 3. Cara Menjalankan File Migration melalui phpMyAdmin
+## 4. Cara Membuat Database dan Mengimpor Schema
 
-Gunakan langkah ini jika kamu **sudah memiliki database `ruang_aman`** dan ingin menerapkan perubahan terbaru.
+Bagian ini digunakan oleh anggota tim yang belum memiliki database lokal RuangAman.
 
-1. Jalankan `git pull` untuk mengambil perubahan terbaru dari repository.
-2. Periksa file `.sql` baru di `database/migrations/` yang **belum pernah** dijalankan di database lokalmu.
-3. Buka phpMyAdmin dan pilih database **`ruang_aman`** (wajib dipilih terlebih dahulu).
-4. Jalankan migration dengan salah satu cara:
-   - Tab **Import**: pilih file `.sql`, lalu klik **Import** (atau **Go**), atau
-   - Tab **SQL**: salin isi file ke kotak query, lalu klik **Go**.
-5. Pastikan muncul pesan sukses, lalu cek hasilnya di tab **Structure**.
-6. Ulangi untuk file migration berikutnya, **sesuai urutan nomor**.
+Langkah-langkah:
 
-> **Tips:** Karena tidak ada tabel versioning, kamu perlu tahu sendiri migration mana yang sudah dijalankan. Sebelum menjalankan sebuah file, cek di tab **Structure** apakah tabel atau kolom dari migration tersebut sudah ada. Disarankan juga mencatat nomor migration terakhir yang sudah kamu jalankan.
+1. Buka XAMPP Control Panel.
+2. Aktifkan Apache dan MySQL.
+3. Buka browser dan akses `http://localhost/phpmyadmin`.
+4. Pilih menu **Import** pada halaman phpMyAdmin.
+5. Klik **Choose File**.
+6. Pilih file `database/schema.sql` dari folder project.
+7. Pastikan pengaturan karakter file sesuai dengan UTF-8/utf8mb4 yang digunakan pada file SQL.
+8. Klik **Import** atau **Go**.
+9. Tunggu sampai proses import selesai.
 
-> Migration dijalankan **manual** lewat phpMyAdmin. Tidak ada migration runner PHP, tabel `database_version`, atau sistem versioning tambahan.
+File `schema.sql` sudah memiliki perintah `CREATE DATABASE IF NOT EXISTS ruang_aman` dan `USE ruang_aman`, sehingga database akan dibuat secara otomatis apabila belum tersedia.
 
----
+Setelah proses berhasil, pilih database `ruang_aman` dan buka tab **Structure** untuk memeriksa tabel yang sudah dibuat.
 
-## 4. Aturan Menjalankan Migration Secara Berurutan
+Pastikan seluruh 15 tabel berhasil terbentuk.
 
-1. **Penamaan file:** nomor urut 3 digit + nama perubahan dalam `snake_case` + `.sql`.
+**Catatan:** Jika database sudah pernah dibuat dan ingin melakukan instalasi ulang dari awal, pastikan data penting sudah dicadangkan. Menghapus database akan menghilangkan seluruh data di dalamnya.
 
-   ```
-   001_add_phone_to_users.sql
-   002_add_report_status.sql
-   003_create_new_table.sql
-   ```
+## 5. Cara Memasukkan Seed Data
 
-2. **Urutan:** jalankan dari nomor terkecil ke terbesar. Jangan melompati nomor.
-3. **Sekali per database:** jangan menjalankan file migration yang sama dua kali.
-4. **Satu file per perubahan:** setiap perubahan struktur database disimpan dalam file migration baru, memakai nomor setelah nomor terakhir di folder `migrations/`.
-5. **Jangan ubah file lama:** file migration yang sudah diterapkan dan digabungkan (merge) ke repository tidak boleh diubah. Jika ada kesalahan, buat migration baru untuk memperbaikinya.
-6. **Koordinasi:** setiap perubahan database harus dikoordinasikan dan disetujui tim **Planning** sebelum diterapkan oleh anggota tim.
-7. **Backup:** cadangkan data penting (menu **Export** di phpMyAdmin) sebelum menjalankan migration berisiko seperti `DROP`, `DELETE`, atau perubahan tipe data kolom.
-8. **Jika gagal di tengah jalan:** jangan lanjut ke nomor berikutnya. Perbaiki masalahnya dulu, atau kembalikan dari backup.
+Setelah struktur database berhasil dibuat, langkah berikutnya adalah memasukkan data awal.
 
-**Template file migration:**
+Langkah-langkah:
+
+1. Buka phpMyAdmin.
+2. Pilih database `ruang_aman`.
+3. Klik tab **Import**.
+4. Klik **Choose File**.
+5. Pilih file `database/seeds/seed.sql`.
+6. Pastikan file menggunakan karakter UTF-8.
+7. Klik **Import** atau **Go**.
+8. Tunggu sampai proses selesai.
+9. Periksa tabel `roles`, `categories`, `education_categories`, dan `locations`.
+
+Seed data menggunakan `ON DUPLICATE KEY UPDATE` sehingga data dengan ID yang sama tidak dimasukkan ulang sebagai data baru.
+
+Untuk memastikan data berhasil dimasukkan, buka tab SQL dan jalankan:
 
 ```sql
--- =============================================================================
--- Migration : 001_add_phone_to_users
--- Tanggal   : YYYY-MM-DD
--- Penulis   : Nama
--- Deskripsi : Menambahkan kolom nomor telepon pada tabel users
--- =============================================================================
-
-USE `ruang_aman`;
-
-ALTER TABLE `users`
-    ADD COLUMN `phone_number` VARCHAR(20) NULL AFTER `email`;
+SELECT * FROM roles;
+SELECT * FROM categories;
+SELECT * FROM education_categories;
+SELECT * FROM locations;
 ```
+
+Pastikan data awal sudah muncul pada masing-masing tabel.
+
+## 6. Cara Menjalankan File Migration
+
+Migration digunakan ketika terdapat perubahan struktur database setelah instalasi awal.
+
+Langkah-langkah:
+
+1. Ambil perubahan terbaru dari repository menggunakan `git pull`.
+2. Buka folder `database/migrations/`.
+3. Periksa apakah terdapat file migration SQL baru.
+4. Pastikan file tersebut belum pernah dijalankan pada database lokal.
+5. Buka phpMyAdmin dan pilih database `ruang_aman`.
+6. Klik tab **Import**.
+7. Pilih file migration dengan ekstensi `.sql`.
+8. Klik **Import** atau **Go**.
+9. Periksa hasil perubahan melalui tab **Structure**.
+
+Migration juga dapat dijalankan melalui tab **SQL** dengan menyalin isi file SQL ke dalam kotak query, kemudian menekan tombol **Go**.
+
+Jalankan migration sesuai urutan nomor file.
+
+**Penting:**
+
+- Migration dijalankan secara manual melalui phpMyAdmin.
+- Setiap migration hanya dijalankan satu kali pada setiap database.
+- Jangan menjalankan migration yang sudah pernah diterapkan.
+- Jika terjadi error, selesaikan masalah terlebih dahulu sebelum menjalankan migration berikutnya.
+- Koordinasikan perubahan struktur database dengan tim Planning.
+
+Saat ini folder `migrations/` belum memiliki file migration SQL dan baru berisi `.gitkeep`. Panduan ini digunakan ketika file migration sudah tersedia.
+
+## 7. Aturan Pembuatan Migration
+
+Setiap perubahan struktur database harus disimpan dalam file migration baru.
+
+Format penamaan file:
+
+`nomor_nama_perubahan.sql`
+
+Contoh:
+
+```text
+001_add_phone_to_users.sql
+002_add_report_status.sql
+003_create_new_table.sql
+```
+
+Ketentuan:
+
+1. Menggunakan nomor urut tiga digit.
+2. Nama perubahan menggunakan `snake_case`.
+3. Migration dijalankan berdasarkan urutan nomor.
+4. Jangan mengubah file migration lama yang sudah diterapkan.
+5. Buat file migration baru apabila terdapat perubahan tambahan.
+6. Lakukan koordinasi dengan tim Planning sebelum mengubah struktur database.
+
+## 8. Aturan Memperbarui Schema
+
+Setelah migration berhasil diterapkan, file `schema.sql` perlu diperbarui agar tetap menggambarkan struktur database terbaru.
+
+Langkah-langkah:
+
+1. Perbarui `schema.sql` sesuai perubahan database.
+2. Pastikan seluruh tabel dan relasi sudah sesuai.
+3. Lakukan pengujian dengan mengimpor schema ke database kosong.
+4. Bandingkan hasilnya dengan database yang sudah diperbarui melalui migration.
+5. Pastikan kedua database memiliki struktur yang sama.
+6. Sertakan file migration dan schema terbaru dalam commit yang sama.
+
+File `schema.sql` hanya digunakan untuk menyimpan struktur database, bukan data awal.
+
+## 9. Urutan Setup Database untuk Anggota Baru
+
+Berikut urutan yang perlu dilakukan anggota Tim Execution ketika pertama kali menggunakan database RuangAman:
+
+1. Clone repository atau ambil perubahan terbaru menggunakan Git.
+2. Pastikan XAMPP sudah terpasang.
+3. Aktifkan Apache dan MySQL.
+4. Buka phpMyAdmin melalui browser.
+5. Import `database/schema.sql`.
+6. Pilih database `ruang_aman`.
+7. Import `database/seeds/seed.sql`.
+8. Periksa seluruh tabel melalui menu Structure.
+9. Periksa data awal melalui masing-masing tabel master.
+10. Pastikan database lokal berhasil dibuat dan siap digunakan.
+
+Jika sudah memiliki database lokal, anggota tim cukup mengambil perubahan terbaru dan menjalankan migration yang belum diterapkan sesuai kebutuhan.
+
+## 10. Referensi
+
+- DB-01 — Implementasi Database Schema Awal (15 Tabel).
+- DB-02 — Membuat Database Migration Structure & Documentation.
+- DB-03 — Membuat Seed Data untuk Master Tables.
+- DB-04 — Membuat Dokumentasi Database Setup & Migration.
+- EERD & Database Schema RuangAman.
+- Repository: https://github.com/RaihanNawawi/pbl110_ruang_aman
 
 ---
 
-## 5. Aturan Memperbarui `schema.sql`
+**Catatan:** Setiap perubahan struktur database harus dikoordinasikan dengan tim Planning dan diikuti dengan pembaruan dokumentasi agar seluruh anggota Tim Execution menggunakan struktur database yang konsisten.
 
-Setelah migration diterapkan dan dipastikan berhasil:
+## 11. Bukti Pengujian Database
 
-1. Perbarui `database/schema.sql` agar **selalu mencerminkan struktur database lengkap versi terbaru**, termasuk seluruh perubahan dari migration.
-2. Jika migration membuat tabel baru, tambahkan blok `CREATE TABLE` pada modul yang sesuai. Perbarui juga komentar header (misalnya **Total Tabel**) bila jumlah tabel berubah.
-3. Uji dengan mengimpor `schema.sql` ke database kosong, lalu bandingkan strukturnya dengan database yang sudah dimigrasi (tab **Structure**). Keduanya harus sama.
-4. `schema.sql` hanya berisi **struktur**, tanpa perintah `INSERT`.
-5. Sertakan file migration baru **dan** `schema.sql` yang sudah diperbarui dalam commit / Pull Request yang sama.
+Pengujian dilakukan melalui phpMyAdmin untuk memastikan proses setup database berhasil.
 
-**Alur kerja perubahan database:**
+Hasil pengujian menunjukkan bahwa:
+- Database `ruang_aman` berhasil dibuat.
+- Sebanyak 15 tabel berhasil dibuat sesuai file `schema.sql`.
+- Data awal dari `seed.sql` berhasil dimasukkan ke 4 tabel master.
+- Total terdapat 18 data awal yang berhasil dimasukkan.
 
-```
-1. Perubahan dikoordinasikan dan disetujui tim Planning
-2. Buat file migration baru di database/migrations/ (nomor berikutnya)
-3. Jalankan migration di database lokal melalui phpMyAdmin
-4. Perbarui database/schema.sql sesuai hasil akhir
-5. Uji impor schema.sql pada database kosong
-6. Commit migration + schema.sql, lalu push dan buat Pull Request
-7. Anggota tim lain: git pull, lalu jalankan migration yang belum diterapkan
-```
+### Screenshot Hasil Pengujian
 
----
-
-## Referensi
-
-- DB-01: Implementasi Database Schema Awal (15 Tabel)
-- EERD & Database Schema RuangAman (`Database-Schema.drawio.png`)
-- Dokumentasi database: `docs/ruangaman-database/README.md`
+![Bukti Pengujian Database](../docs/bukti_database_ruang_aman.png)
