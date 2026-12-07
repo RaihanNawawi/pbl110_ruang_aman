@@ -69,7 +69,7 @@ ruang-aman/
 ├── backend/
 │   ├── README.md             # Panduan struktur dan tanggung jawab backend
 │   ├── config/               # Konfigurasi aplikasi dan database
-│   ├── includes/             # Loader dan kerangka komponen backend
+│   ├── includes/             # Loader dan komponen backend bersama
 │   ├── processes/            # Kerangka pemrosesan, termasuk autentikasi
 │   └── tests/                # Tempat pengujian backend
 ├── frontend/
@@ -83,7 +83,7 @@ ruang-aman/
     └── workflow/             # Panduan alur kerja repository
 ```
 
-Catatan: berkas backend disediakan sebagai kerangka struktur. Implementasi fitur akan dilakukan melalui issue masing-masing; lihat [backend/README.md](backend/README.md) untuk tanggung jawab setiap berkas.
+Catatan: koneksi database PDO tersedia melalui `backend/includes/database.php`; komponen backend lainnya masih dikerjakan melalui issue masing-masing. Lihat [backend/README.md](backend/README.md) untuk konfigurasi lokal dan tanggung jawab setiap berkas.
 
 ## Persyaratan
 
