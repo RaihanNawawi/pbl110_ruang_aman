@@ -13,13 +13,13 @@ Direktori ini menyediakan struktur bersama untuk pengerjaan Backend Core & Secur
 | `includes/includes.php` | Loader komponen backend. |
 | `includes/database.php` | Helper `getDBConnection()` untuk mendapatkan koneksi PDO bersama. |
 | `includes/request.php` | Pemrosesan dan validasi request. |
-| `includes/session.php` | Pengelolaan session. |
+| `includes/session.php` | Menyediakan `start_session()` untuk konfigurasi keamanan/cookie dan inisialisasi session secara eksplisit. |
 | `includes/authorization.php` | Autentikasi akses dan role-based access control (RBAC); implementasi menjadi lingkup issue terkait (BE-06). |
 | `includes/csrf.php` | Perlindungan Cross-Site Request Forgery (CSRF); implementasi menjadi lingkup issue terkait (BE-07). |
 | `processes/` | Proses yang menangani alur aplikasi. |
 | `processes/auth.php` | Pemrosesan login dan logout. |
 | `processes/processes.php` | Berkas proses yang telah tersedia sebelumnya; dipertahankan dan tidak digantikan oleh kerangka baru. |
-| `tests/` | Skrip pengujian backend, termasuk `test-db.php` untuk memeriksa koneksi database. |
+| `tests/` | Skrip pengujian backend, termasuk `test-db.php` untuk database dan `session_test.php` untuk operasi session lokal. |
 
 ## Menggunakan koneksi database dari file PHP
 
@@ -51,4 +51,29 @@ Pengaturan koneksi berada di `config/database.php`. File tersebut harus mengemba
 
 Untuk memeriksa koneksi lokal, jalankan `backend/tests/test-db.php` melalui server PHP/XAMPP setelah MySQL aktif dan database sudah tersedia.
 
-File lain yang masih berupa kerangka belum mengimplementasikan validasi request, session, autentikasi, authorization, maupun CSRF. Jika diperlukan berkas tambahan, koordinasikan terlebih dahulu dengan Tim Planning.
+## Menggunakan session PHP
+
+`includes/session.php` menyediakan satu fungsi `start_session()`. Memuat file dengan `require_once` tidak otomatis memulai session; panggil fungsi secara eksplisit sebelum mengirim output HTML atau header.
+
+Saat dipanggil, fungsi akan:
+
+1. Memeriksa `session_status()` dan kembali tanpa memulai ulang jika session sudah aktif.
+2. Mengaktifkan `session.use_strict_mode` dan `session.use_only_cookies`.
+3. Mengatur cookie session dengan path `/`, `HttpOnly`, dan `SameSite=Lax`. Atribut `Secure` aktif jika request menggunakan HTTPS.
+4. Memanggil `session_start()`. Jika konfigurasi atau inisialisasi gagal, fungsi melempar `RuntimeException`.
+
+Contoh penggunaan dari file di `backend/processes/` atau `backend/tests/`:
+
+```php
+require_once __DIR__ . '/../includes/session.php';
+
+start_session();
+
+$_SESSION['example'] = 'Nilai session';
+$value = $_SESSION['example'];
+unset($_SESSION['example']);
+```
+
+`$_SESSION` adalah array PHP untuk menyimpan dan membaca data di antara request dengan cookie Session ID yang sama. Jangan menyimpan data sensitif yang tidak diperlukan. Halaman uji tersedia di `backend/tests/session_test.php` dan dapat dibuka melalui XAMPP di `http://localhost/ruang-aman/backend/tests/session_test.php`.
+
+Komponen lain yang masih berupa kerangka meliputi validasi request, autentikasi, authorization, dan CSRF.
