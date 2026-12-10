@@ -67,9 +67,11 @@ Bootstrap, Font Awesome, dan aset eksternal terkait dimuat melalui CDN. Belum ad
 ruang-aman/
 ├── index.php                 # Titik masuk utama
 ├── backend/
-│   ├── config/app.php        # Konfigurasi nama aplikasi dan environment
-│   ├── includes/             # Berkas implementasi helper
-│   └── processes/            # Berkas alur pemrosesan
+│   ├── README.md             # Panduan struktur dan tanggung jawab backend
+│   ├── config/               # Konfigurasi aplikasi dan database
+│   ├── includes/             # Loader dan kerangka komponen backend
+│   ├── processes/            # Kerangka pemrosesan, termasuk autentikasi
+│   └── tests/                # Tempat pengujian backend
 ├── frontend/
 │   ├── css/style.css         # Gaya utama aplikasi
 │   ├── js/layout.js          # Metadata dan pemuatan layout reusable
@@ -81,7 +83,7 @@ ruang-aman/
     └── workflow/             # Panduan alur kerja repository
 ```
 
-Catatan: direktori `backend/includes/` dan `backend/processes/` saat ini masih berupa kerangka implementasi.
+Catatan: berkas backend disediakan sebagai kerangka struktur. Implementasi fitur akan dilakukan melalui issue masing-masing; lihat [backend/README.md](backend/README.md) untuk tanggung jawab setiap berkas.
 
 ## Persyaratan
 
