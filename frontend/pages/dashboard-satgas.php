@@ -45,6 +45,10 @@ if (!$profile || strcasecmp((string) $profile['role_name'], 'Satgas') !== 0) {
 }
 
 $registeredAt = date('d M Y', strtotime((string) $profile['created_at']));
+if (!defined('RUANG_AMAN_ENTRY')) {
+    require_once __DIR__ . '/../../backend/includes/authorization.php';
+    require_role('Satgas', '../../?page=login-satgas');
+}
 ?>
 <!doctype html>
 <html lang="id">

@@ -1,3 +1,9 @@
+<?php
+if (!defined('RUANG_AMAN_ENTRY')) {
+    require_once __DIR__ . '/../../backend/includes/authorization.php';
+    require_role('Admin', '../../?page=login-admin');
+}
+?>
 <!doctype html>
 <html lang="id">
 <head>
