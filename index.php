@@ -1,7 +1,16 @@
 <?php
 
+define('RUANG_AMAN_ENTRY', true);
+
+require_once __DIR__ . '/backend/includes/authorization.php';
+
 // Menentukan halaman default
 $page = $_GET['page'] ?? 'login';
+
+// Pemeriksaan authorization (RBAC) terpusat sebelum halaman yang dilindungi dimuat
+if (is_string($page)) {
+    authorize_route($page);
+}
 
 // Menentukan halaman yang dapat diakses
 switch ($page) {

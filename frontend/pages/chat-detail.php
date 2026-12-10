@@ -1,3 +1,9 @@
+<?php
+if (!defined('RUANG_AMAN_ENTRY')) {
+    require_once __DIR__ . '/../../backend/includes/authorization.php';
+    require_role('Satgas', '../../?page=login-satgas');
+}
+?>
 <!doctype html>
 <html lang="id">
 <head>
