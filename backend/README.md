@@ -15,11 +15,11 @@ Direktori ini menyediakan struktur bersama untuk pengerjaan Backend Core & Secur
 | `includes/request.php` | Pemrosesan dan validasi request. |
 | `includes/session.php` | Menyediakan `start_session()` untuk konfigurasi keamanan/cookie dan inisialisasi session secara eksplisit. |
 | `includes/authorization.php` | Autentikasi akses dan role-based access control (RBAC); implementasi menjadi lingkup issue terkait (BE-06). |
-| `includes/csrf.php` | Perlindungan Cross-Site Request Forgery (CSRF); implementasi menjadi lingkup issue terkait (BE-07). |
+| `includes/csrf.php` | Menyediakan helper CSRF untuk membuat, mengambil, dan memverifikasi token menggunakan PHP Session. |
 | `processes/` | Proses yang menangani alur aplikasi. |
 | `processes/auth.php` | Pemrosesan login dan logout. |
 | `processes/processes.php` | Berkas proses yang telah tersedia sebelumnya; dipertahankan dan tidak digantikan oleh kerangka baru. |
-| `tests/` | Skrip pengujian backend, termasuk `test-db.php` untuk database dan `session_test.php` untuk operasi session lokal. |
+| `tests/` | Skrip pengujian backend, termasuk pengujian database, session, dan CSRF. |
 
 ## Menggunakan koneksi database dari file PHP
 
@@ -76,4 +76,74 @@ unset($_SESSION['example']);
 
 `$_SESSION` adalah array PHP untuk menyimpan dan membaca data di antara request dengan cookie Session ID yang sama. Jangan menyimpan data sensitif yang tidak diperlukan. Halaman uji tersedia di `backend/tests/session_test.php` dan dapat dibuka melalui XAMPP di `http://localhost/ruang-aman/backend/tests/session_test.php`.
 
-Komponen lain yang masih berupa kerangka meliputi validasi request, autentikasi, authorization, dan CSRF.
+
+## Menggunakan CSRF Protection
+
+`includes/csrf.php` menyediakan helper untuk melindungi request POST dari serangan Cross-Site Request Forgery (CSRF).
+
+Helper ini menggunakan PHP Session untuk menyimpan token CSRF. Token dibuat menggunakan `random_bytes(32)` dan diverifikasi menggunakan `hash_equals()`.
+
+### Fungsi yang tersedia
+
+| Fungsi | Kegunaan |
+| --- | --- |
+| `csrf_ensure_session()` | Memastikan PHP Session aktif. |
+| `csrf_token()` | Membuat atau mengambil token CSRF aktif. |
+| `csrf_verify($token)` | Memverifikasi token yang diberikan. |
+| `csrf_verify_request()` | Memverifikasi token dari request POST. |
+| `csrf_field()` | Menghasilkan hidden input token untuk form HTML. |
+| `csrf_require_valid_request()` | Menolak request jika token tidak valid dengan HTTP 403. |
+
+### Menggunakan CSRF pada form
+
+Untuk menggunakan token pada form HTML, panggil helper berikut:
+
+```php
+<?php
+require_once __DIR__ . '/../includes/csrf.php';
+?>
+
+<form method="POST">
+    <?= csrf_field() ?>
+
+    <button type="submit">Kirim</button>
+</form>
+```
+
+### Memverifikasi CSRF pada handler
+
+Pada handler yang menerima request POST, lakukan pemeriksaan token sebelum menjalankan proses perubahan data:
+
+```php
+require_once __DIR__ . '/../includes/csrf.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Method Not Allowed');
+}
+
+csrf_require_valid_request();
+
+// Lanjutkan proses perubahan data setelah token valid.
+```
+
+Jika token tidak tersedia atau tidak sesuai dengan token pada session aktif, request akan dihentikan dengan HTTP 403 Forbidden.
+
+### Pengujian CSRF
+
+Skrip pengujian tersedia pada:
+
+`backend/tests/test_csrf.php`
+
+Jalankan melalui XAMPP:
+
+`http://localhost/pbl110_ruang_aman/backend/tests/test_csrf.php`
+
+Skenario pengujian meliputi:
+
+1. Request POST menggunakan token valid.
+2. Request POST menggunakan token tidak valid.
+3. Request POST tanpa token.
+4. Request POST menggunakan token dari session berbeda.
+
+Request dengan token valid diterima, sedangkan request yang gagal melewati pemeriksaan CSRF ditolak dengan HTTP 403.
