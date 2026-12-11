@@ -1,4 +1,50 @@
 <?php
+require_once __DIR__ . '/../../backend/includes/database.php';
+require_once __DIR__ . '/../../backend/includes/session.php';
+start_session();
+
+$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+$marker = '/frontend/pages/';
+$position = strpos($scriptName, $marker);
+$projectBase = $position !== false
+    ? substr($scriptName, 0, $position)
+    : rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+$authUrl = ($projectBase ?: '') . '/backend/processes/auth.php';
+$loginUrl = ($projectBase ?: '') . '/index.php?page=login-admin';
+$auth = $_SESSION['auth'] ?? [];
+
+if (($auth['role'] ?? '') !== 'Admin' || empty($auth['id_user'])) {
+    header('Location: ' . $loginUrl);
+    exit;
+}
+
+try {
+    $statement = getDBConnection()->prepare(
+        'SELECT u.name, u.email, u.created_at, r.role_name
+         FROM users u
+         INNER JOIN roles r ON r.id_role = u.id_role
+         WHERE u.id_user = :id_user
+           AND u.account_status = :account_status
+         LIMIT 1'
+    );
+    $statement->execute([
+        'id_user' => (int) $auth['id_user'],
+        'account_status' => 'active',
+    ]);
+    $profile = $statement->fetch();
+} catch (RuntimeException | PDOException $exception) {
+    error_log('Unable to load Admin profile: ' . $exception->getMessage());
+    http_response_code(503);
+    exit('Profil akun tidak dapat dimuat saat ini.');
+}
+
+if (!$profile || strcasecmp((string) $profile['role_name'], 'Admin') !== 0) {
+    unset($_SESSION['auth']);
+    header('Location: ' . $loginUrl);
+    exit;
+}
+
+$registeredAt = date('d M Y', strtotime((string) $profile['created_at']));
 if (!defined('RUANG_AMAN_ENTRY')) {
     require_once __DIR__ . '/../../backend/includes/authorization.php';
     require_role('Admin', '../../?page=login-admin');
@@ -43,6 +89,13 @@ if (!defined('RUANG_AMAN_ENTRY')) {
             <i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>
             Rekapitulasi
         </a>
+        <form action="<?= htmlspecialchars($authUrl, ENT_QUOTES, 'UTF-8') ?>" method="post" class="ms-lg-auto">
+            <input type="hidden" name="action" value="logout">
+            <button type="submit" class="nav-link text-secondary bg-white shadow-sm border-0">
+                <i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i>
+                Logout
+            </button>
+        </form>
     </nav>
 
     <!-- Heading -->
@@ -51,6 +104,30 @@ if (!defined('RUANG_AMAN_ENTRY')) {
         <p class="text-muted mb-0">
             Kelola laporan, tetapkan Satgas, dan pantau perkembangan penanganan kasus RuangAman.
         </p>
+    </section>
+
+    <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="profil-admin">
+        <div class="card-body p-3 p-md-4">
+            <h2 class="h5 fw-bold mb-3" id="profil-admin">Profil Admin</h2>
+            <dl class="row g-3 mb-0 small">
+                <div class="col-12 col-md-4">
+                    <dt class="text-body-secondary fw-normal mb-1">Nama</dt>
+                    <dd class="mb-0 fw-semibold"><?= htmlspecialchars((string) $profile['name'], ENT_QUOTES, 'UTF-8') ?></dd>
+                </div>
+                <div class="col-12 col-md-4">
+                    <dt class="text-body-secondary fw-normal mb-1">Email</dt>
+                    <dd class="mb-0 fw-semibold text-break"><?= htmlspecialchars((string) $profile['email'], ENT_QUOTES, 'UTF-8') ?></dd>
+                </div>
+                <div class="col-12 col-md-4">
+                    <dt class="text-body-secondary fw-normal mb-1">Terdaftar sejak</dt>
+                    <dd class="mb-0 fw-semibold"><?= htmlspecialchars($registeredAt, ENT_QUOTES, 'UTF-8') ?></dd>
+                </div>
+                <div class="col-12 col-md-4">
+                    <dt class="text-body-secondary fw-normal mb-1">IP</dt>
+                    <dd class="mb-0 fw-semibold" aria-label="IP belum tersedia">—</dd>
+                </div>
+            </dl>
+        </div>
     </section>
 
     <!-- Statistik -->

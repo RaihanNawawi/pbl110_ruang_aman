@@ -1,4 +1,50 @@
 <?php
+require_once __DIR__ . '/../../backend/includes/database.php';
+require_once __DIR__ . '/../../backend/includes/session.php';
+start_session();
+
+$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+$marker = '/frontend/pages/';
+$position = strpos($scriptName, $marker);
+$projectBase = $position !== false
+    ? substr($scriptName, 0, $position)
+    : rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+$authUrl = ($projectBase ?: '') . '/backend/processes/auth.php';
+$loginUrl = ($projectBase ?: '') . '/index.php?page=login-satgas';
+$auth = $_SESSION['auth'] ?? [];
+
+if (($auth['role'] ?? '') !== 'Satgas' || empty($auth['id_user'])) {
+    header('Location: ' . $loginUrl);
+    exit;
+}
+
+try {
+    $statement = getDBConnection()->prepare(
+        'SELECT u.name, u.email, u.created_at, r.role_name
+         FROM users u
+         INNER JOIN roles r ON r.id_role = u.id_role
+         WHERE u.id_user = :id_user
+           AND u.account_status = :account_status
+         LIMIT 1'
+    );
+    $statement->execute([
+        'id_user' => (int) $auth['id_user'],
+        'account_status' => 'active',
+    ]);
+    $profile = $statement->fetch();
+} catch (RuntimeException | PDOException $exception) {
+    error_log('Unable to load Satgas profile: ' . $exception->getMessage());
+    http_response_code(503);
+    exit('Profil akun tidak dapat dimuat saat ini.');
+}
+
+if (!$profile || strcasecmp((string) $profile['role_name'], 'Satgas') !== 0) {
+    unset($_SESSION['auth']);
+    header('Location: ' . $loginUrl);
+    exit;
+}
+
+$registeredAt = date('d M Y', strtotime((string) $profile['created_at']));
 if (!defined('RUANG_AMAN_ENTRY')) {
     require_once __DIR__ . '/../../backend/includes/authorization.php';
     require_role('Satgas', '../../?page=login-satgas');
@@ -17,9 +63,18 @@ if (!defined('RUANG_AMAN_ENTRY')) {
   <div id="app-navbar"></div>
 
   <main class="container py-4">
-    <header class="mb-4">
-      <h1 class="h3 fw-bold mb-1">Dashboard Satgas</h1>
-      <p class="text-body-secondary mb-0">Pantau kasus yang ditugaskan dan tindak lanjuti pesan pelapor dari satu halaman.</p>
+    <header class="mb-4 d-flex flex-column flex-md-row justify-content-md-between gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Dashboard Satgas</h1>
+        <p class="text-body-secondary mb-0">Pantau kasus yang ditugaskan dan tindak lanjuti pesan pelapor dari satu halaman.</p>
+      </div>
+      <form action="<?= htmlspecialchars($authUrl, ENT_QUOTES, 'UTF-8') ?>" method="post">
+        <input type="hidden" name="action" value="logout">
+        <button type="submit" class="btn btn-outline-secondary">
+          <i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i>
+          Logout
+        </button>
+      </form>
     </header>
 
     <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="profil-satgas">
@@ -28,23 +83,19 @@ if (!defined('RUANG_AMAN_ENTRY')) {
         <dl class="row g-3 mb-0 small">
           <div class="col-12 col-md-6">
             <dt class="text-body-secondary fw-normal mb-1">Nama</dt>
-            <dd class="mb-0 fw-semibold">Siti Rahma</dd>
-          </div>
-          <div class="col-6 col-md-3">
-            <dt class="text-body-secondary fw-normal mb-1">NIP</dt>
-            <dd class="mb-0 fw-semibold">198705122010122004</dd>
+            <dd class="mb-0 fw-semibold"><?= htmlspecialchars((string) $profile['name'], ENT_QUOTES, 'UTF-8') ?></dd>
           </div>
           <div class="col-12 col-md-6">
             <dt class="text-body-secondary fw-normal mb-1">Email</dt>
-            <dd class="mb-0 fw-semibold text-break">siti.rahma@polibatam.ac.id</dd>
+            <dd class="mb-0 fw-semibold text-break"><?= htmlspecialchars((string) $profile['email'], ENT_QUOTES, 'UTF-8') ?></dd>
           </div>
-          <div class="col-6 col-md-3">
-            <dt class="text-body-secondary fw-normal mb-1">Password</dt>
-            <dd class="mb-0 fw-semibold" aria-label="Password disembunyikan">••••••••</dd>
+          <div class="col-12 col-md-6">
+            <dt class="text-body-secondary fw-normal mb-1">Terdaftar sejak</dt>
+            <dd class="mb-0 fw-semibold"><?= htmlspecialchars($registeredAt, ENT_QUOTES, 'UTF-8') ?></dd>
           </div>
           <div class="col-12 col-md-3">
-            <dt class="text-body-secondary fw-normal mb-1">Terdaftar sejak</dt>
-            <dd class="mb-0 fw-semibold">12 September 2024</dd>
+            <dt class="text-body-secondary fw-normal mb-1">IP</dt>
+            <dd class="mb-0 fw-semibold" aria-label="IP belum tersedia">—</dd>
           </div>
         </dl>
       </div>
