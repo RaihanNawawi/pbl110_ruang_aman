@@ -18,6 +18,15 @@
 
 <body class="bg-light d-flex flex-column min-vh-100">
 
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<?php if (isset($_GET['error'])): ?>
+    <div class="alert alert-danger text-center mx-auto mt-3"
+         style="max-width: 480px;">
+        Email atau password salah. Silakan periksa kembali.
+    </div>
+<?php endif; ?>
+
   <!-- Navbar reusable -->
   <div id="app-navbar"></div>
 
@@ -41,8 +50,8 @@
             </p>
         </div>
 
-        <form method="get">
-            <input type="hidden" name="page" value="dashboard-satgas">
+        <form action="backend/processes/auth.php" method="POST">
+            <input type="hidden" name="login_type" value="Satgas">
 
             <!-- Email -->
             <div class="mb-3">

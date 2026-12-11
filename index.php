@@ -1,7 +1,63 @@
 <?php
 
+require_once __DIR__ . '/backend/includes/session.php';
+
+start_session();
+
 // Menentukan halaman default
 $page = $_GET['page'] ?? 'login';
+
+// Daftar halaman khusus Admin
+$adminPages = [
+    'dashboard-admin',
+    'detail-laporan-admin',
+    'pengguna-admin',
+    'detail-pengguna-admin',
+    'form-pengguna-admin'
+];
+
+// Daftar halaman khusus Satgas
+$satgasPages = [
+    'dashboard-satgas',
+    'detail-laporan-satgas',
+    'verifikasi-laporan-satgas',
+    'hasil-verifikasi-laporan-satgas',
+    'chat-list',
+    'chat-detail'
+];
+
+// Mengambil role pengguna dari session
+$userRole = $_SESSION['auth']['role'] ?? null;
+
+// Memeriksa akses halaman Admin
+if (in_array($page, $adminPages, true)) {
+
+    if ($userRole !== 'Admin') {
+
+        if ($userRole === 'Satgas') {
+            header('Location: index.php?page=dashboard-satgas');
+        } else {
+            header('Location: index.php?page=login-admin');
+        }
+
+        exit;
+    }
+}
+
+// Memeriksa akses halaman Satgas
+if (in_array($page, $satgasPages, true)) {
+
+    if ($userRole !== 'Satgas') {
+
+        if ($userRole === 'Admin') {
+            header('Location: index.php?page=dashboard-admin');
+        } else {
+            header('Location: index.php?page=login-satgas');
+        }
+
+        exit;
+    }
+}
 
 // Menentukan halaman yang dapat diakses
 switch ($page) {
