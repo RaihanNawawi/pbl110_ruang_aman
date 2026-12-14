@@ -1,3 +1,23 @@
+<?php
+
+require_once __DIR__ . '/../../backend/includes/session.php';
+require_once __DIR__ . '/../../backend/includes/helpers.php';
+
+start_session();
+
+$submission = $_SESSION['report_submission_result'] ?? null;
+$hasSubmission = is_array($submission) && ($submission['report_mode'] ?? '') === 'anonymous';
+
+$ticketCode = $hasSubmission && is_string($submission['ticket_code'] ?? null)
+    ? $submission['ticket_code']
+    : 'RA-DEMO-0001';
+$accessCode = $hasSubmission && is_string($submission['access_code'] ?? null)
+    ? $submission['access_code']
+    : 'RAman2026';
+$qrToken = $hasSubmission && is_string($submission['qr_token'] ?? null)
+    ? $submission['qr_token']
+    : '';
+?>
 <!doctype html>
 <html lang="id">
 <head>
@@ -39,13 +59,19 @@
               <div class="row g-3">
                 <div class="col-12 col-md-6">
                   <div class="small text-body-secondary">Kode Tiket</div>
-                  <div class="fs-4 fw-bold font-monospace text-primary">RA-DEMO-0001</div>
+                  <div class="fs-4 fw-bold font-monospace text-primary"><?= escape_html($ticketCode) ?></div>
                 </div>
 
                 <div class="col-12 col-md-6">
                   <div class="small text-body-secondary">Kode Akses Tiket</div>
-                  <div class="fs-4 fw-bold font-monospace">RAman2026</div>
-                  <div class="form-text mt-2">Contoh kode akses (minimal 8 karakter). Simpan dengan aman.</div>
+                  <div class="fs-4 fw-bold font-monospace"><?= escape_html($accessCode) ?></div>
+                  <div class="form-text mt-2">
+                    <?php if ($hasSubmission): ?>
+                      Simpan kode akses ini dengan aman. Demi keamanan, kode akses tidak disimpan dalam bentuk plaintext dan tidak dapat dilihat kembali di kemudian hari.
+                    <?php else: ?>
+                      Contoh kode akses (minimal 8 karakter). Simpan dengan aman.
+                    <?php endif; ?>
+                  </div>
                 </div>
               </div>
 
@@ -62,6 +88,11 @@
                   <p class="small text-body-secondary mb-0">
                     Pindai QR untuk langsung membuka status laporan Anda.
                   </p>
+                  <?php if ($qrToken !== ''): ?>
+                    <p class="small text-body-secondary font-monospace text-break mt-2 mb-0">
+                      Token QR: <?= escape_html($qrToken) ?>
+                    </p>
+                  <?php endif; ?>
                 </div>
               </div>
             </div>
