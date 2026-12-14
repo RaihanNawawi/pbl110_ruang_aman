@@ -23,7 +23,7 @@ RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkun
 Antarmuka saat ini menyediakan halaman untuk:
 
 - Informasi publik, edukasi, dan kontak darurat.
-- Formulir pelaporan anonim atau teridentifikasi beserta halaman konfirmasi.
+- Formulir pelaporan multi-step anonim atau teridentifikasi dengan ringkasan konfirmasi dalam satu halaman.
 - Pelacakan laporan dan dashboard pelapor.
 - Login Admin dan Satgas, dashboard pengelolaan, verifikasi, serta percakapan.
 - Pengelolaan pengguna oleh Admin.
@@ -70,9 +70,11 @@ ruang-aman/
 ├── frontend/
 │   ├── css/style.css               # Gaya utama
 │   ├── js/layout.js                # Metadata, aset CDN, navbar/footer
+│   ├── js/report-form.js           # Navigasi dan validasi formulir multi-step
 │   ├── images/                     # Logo dan QR
 │   ├── pdf/                        # Contoh bukti laporan
-│   └── pages/                      # Halaman PHP dan komponen layout
+│   ├── pages/                      # Halaman PHP dan komponen layout
+│   └── README.md                   # Dokumentasi frontend dan formulir pelaporan
 └── docs/
     ├── mockups/                    # Mockup antarmuka
     ├── ruangaman-database/         # Dokumentasi dan diagram database
@@ -125,12 +127,12 @@ Route utama ditangani oleh `index.php` melalui parameter `page`. Beberapa contoh
 | --- | --- |
 | Login dan akses | `login`, `login-pelapor`, `login-satgas`, `login-admin`, `magic-link` |
 | Informasi publik | `beranda`, `edukasi`, `detail-edukasi`, `kontak-darurat`, `detail-kontak` |
-| Pelaporan dan pelacakan | `data-diri`, `detail-kejadian`, `pelaku-bukti`, `konfirmasi`, `berhasil`, `berhasil-identitas`, `lacak-laporan` |
+| Pelaporan dan pelacakan | `report-form`, `berhasil`, `berhasil-identitas`, `lacak-laporan` |
 | Pelapor | `dashboard-pelapor`, `detail-laporan` |
 | Satgas | `dashboard-satgas`, `detail-laporan-satgas`, `verifikasi-laporan-satgas`, `hasil-verifikasi-laporan-satgas`, `chat-list`, `chat-detail` |
 | Admin | `dashboard-admin`, `detail-laporan-admin`, `pengguna-admin`, `detail-pengguna-admin`, `form-pengguna-admin` |
 
-Contoh: `http://localhost/ruang-aman/index.php?page=edukasi`. Daftar ini mengikuti route yang saat ini didaftarkan di `index.php`; file di `frontend/pages/` juga mencakup komponen layout yang bukan route mandiri.
+Contoh: `http://localhost/ruang-aman/index.php?page=report-form`. Tahap data diri, detail kejadian, pelaku & bukti, dan konfirmasi berada pada satu formulir. Route lama `data-diri`, `detail-kejadian`, `pelaku-bukti`, dan `konfirmasi` mengarahkan ke formulir gabungan. Daftar route lainnya mengikuti `index.php`; file di `frontend/pages/` juga mencakup komponen layout yang bukan route mandiri. Lihat [frontend/README.md](frontend/README.md) untuk dokumentasi alur formulir.
 
 ## Pengujian Backend
 

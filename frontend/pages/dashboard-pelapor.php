@@ -317,7 +317,7 @@
                 </p>
               </div>
               <div class="d-grid d-sm-flex">
-                <a href="?page=data-diri" class="btn btn-primary flex-shrink-0">
+                <a href="?page=report-form" class="btn btn-primary flex-shrink-0">
                   <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Buat
                   Laporan
                 </a>
@@ -467,7 +467,7 @@
             <h2 class="footer-heading">Navigasi</h2>
             <div class="footer-links">
               <a href="?page=beranda">Beranda</a>
-              <a href="?page=data-diri">Buat Laporan</a>
+              <a href="?page=report-form">Buat Laporan</a>
               <a href="?page=lacak-laporan">Lacak Laporan</a>
               <a href="?page=edukasi">Informasi Edukasi</a>
             </div>

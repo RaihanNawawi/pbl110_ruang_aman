@@ -29,7 +29,7 @@
             <div class="footer-links">
               <a href="?page=beranda"> Beranda </a>
 
-              <a href="?page=data-diri"> Buat Laporan </a>
+              <a href="?page=report-form"> Buat Laporan </a>
 
               <a href="?page=lacak-laporan"> Lacak Laporan </a>
 

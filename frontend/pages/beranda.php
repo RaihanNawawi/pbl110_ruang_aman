@@ -37,7 +37,7 @@
         <div class="d-flex flex-column gap-2">
           <!-- Button Buat Laporan -->
           <a
-            href="?page=data-diri"
+            href="?page=report-form"
             class="btn btn-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2"
           >
             <i class="fa-solid fa-plus"></i>

@@ -44,28 +44,10 @@ const PAGE_CONFIG = {
       "Informasi layanan pengaduan dan pendampingan di lingkungan kampus."
   },
 
-  "data-diri": {
-    title: "Data Diri Pelapor | RuangAman",
+  "report-form": {
+    title: "Formulir Pelaporan | RuangAman",
     description:
-      "Formulir data diri untuk proses pengaduan."
-  },
-
-  "detail-kejadian": {
-    title: "Detail Kejadian | RuangAman",
-    description:
-      "Formulir detail kejadian yang dilaporkan."
-  },
-
-  "pelaku-bukti": {
-    title: "Pelaku dan Bukti | RuangAman",
-    description:
-      "Formulir informasi pelaku dan bukti pengaduan."
-  },
-
-  "konfirmasi": {
-    title: "Konfirmasi Pengaduan | RuangAman",
-    description:
-      "Konfirmasi informasi pengaduan sebelum dikirim."
+      "Isi formulir pelaporan kekerasan secara bertahap."
   },
 
   "berhasil": {

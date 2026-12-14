@@ -38,7 +38,7 @@
             </li>
 
             <li class="nav-item">
-              <a class="nav-link" href="?page=data-diri"> Buat Laporan </a>
+              <a class="nav-link" href="?page=report-form"> Buat Laporan </a>
             </li>
 
             <li class="nav-item">

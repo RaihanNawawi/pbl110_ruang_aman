@@ -35,6 +35,9 @@ switch ($page) {
         require_once __DIR__ . '/frontend/pages/magic-link.php';
         break;
 
+    case 'report-form':
+        require_once __DIR__ . '/frontend/pages/report-form.php';
+        break;
     // Halaman Publik & Informasi
     case 'beranda':
         require_once __DIR__ . '/frontend/pages/beranda.php';
@@ -60,23 +63,7 @@ switch ($page) {
         require_once __DIR__ . '/frontend/pages/lacak-laporan.php';
         break;
 
-    // Alur Formulir Pelaporan & Pelapor
-    case 'data-diri':
-        require_once __DIR__ . '/frontend/pages/data-diri.php';
-        break;
-
-    case 'detail-kejadian':
-        require_once __DIR__ . '/frontend/pages/detail-kejadian.php';
-        break;
-
-    case 'pelaku-bukti':
-        require_once __DIR__ . '/frontend/pages/pelaku-bukti.php';
-        break;
-
-    case 'konfirmasi':
-        require_once __DIR__ . '/frontend/pages/konfirmasi.php';
-        break;
-
+    // Pelapor
     case 'berhasil':
         require_once __DIR__ . '/frontend/pages/berhasil.php';
         break;
