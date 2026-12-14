@@ -12,7 +12,6 @@ if (form) {
   const otherCategory = document.getElementById("other-category");
   const fileInput = document.getElementById("evidence-files");
   const fileList = document.getElementById("evidence-file-list");
-  const submissionNotice = document.getElementById("submission-notice");
   const stepNames = ["Data Diri", "Detail Kejadian", "Pelaku & Bukti", "Konfirmasi"];
   let currentStep = 0;
 
@@ -137,12 +136,11 @@ if (form) {
     });
 
     stepStatus.textContent = `Tahap ${currentStep + 1} dari ${steps.length}: ${stepNames[currentStep]}`;
-    submissionNotice.hidden = true;
     updateSummary();
   }
 
-  function validateCurrentStep() {
-    const requiredFields = [...steps[currentStep].querySelectorAll("input, select, textarea")]
+  function validateStep(stepIndex) {
+    const requiredFields = [...steps[stepIndex].querySelectorAll("input, select, textarea")]
       .filter((field) => field.required && !field.disabled);
 
     for (const field of requiredFields) {
@@ -152,6 +150,10 @@ if (form) {
     }
 
     return true;
+  }
+
+  function validateCurrentStep() {
+    return validateStep(currentStep);
   }
 
   form.addEventListener("change", (event) => {
@@ -180,9 +182,8 @@ if (form) {
   });
 
   form.addEventListener("submit", (event) => {
-    event.preventDefault();
-
     if (currentStep < steps.length - 1) {
+      event.preventDefault();
       if (validateCurrentStep()) {
         currentStep += 1;
         renderStep();
@@ -190,9 +191,17 @@ if (form) {
       return;
     }
 
-    if (validateCurrentStep()) {
-      submissionNotice.hidden = false;
-      submissionNotice.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    for (let index = 0; index < steps.length; index += 1) {
+      const fields = [...steps[index].querySelectorAll("input, select, textarea")]
+        .filter((field) => field.required && !field.disabled);
+
+      if (fields.some((field) => !field.checkValidity())) {
+        event.preventDefault();
+        currentStep = index;
+        renderStep();
+        validateStep(index);
+        return;
+      }
     }
   });
 
