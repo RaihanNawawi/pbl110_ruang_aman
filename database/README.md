@@ -38,7 +38,8 @@ database/
 ├── migrations/
 │   └── .gitkeep
 ├── seeds/
-│   └── seed.sql
+│   ├── seed.sql
+│   └── 01_add_account-admin-satgas_to_users.sql
 ├── README.md
 └── schema.sql
 ```
@@ -49,6 +50,7 @@ Keterangan:
 - `migrations/`: Menyimpan file SQL untuk perubahan struktur database secara bertahap.
 - `seeds/`: Menyimpan file SQL untuk memasukkan data awal ke dalam tabel.
 - `seed.sql`: Berisi data awal untuk tabel master.
+- `01_add_account-admin-satgas_to_users.sql`: Menambahkan akun uji untuk login Admin dan Satgas.
 - `README.md`: Berisi panduan setup dan pengelolaan database.
 
 File `.gitkeep` digunakan agar folder migrations tetap tersimpan di repository meskipun belum memiliki file migration.
@@ -221,9 +223,10 @@ Berikut urutan yang perlu dilakukan anggota Tim Execution ketika pertama kali me
 5. Import `database/schema.sql`.
 6. Pilih database `ruang_aman`.
 7. Import `database/seeds/seed.sql`.
-8. Periksa seluruh tabel melalui menu Structure.
-9. Periksa data awal melalui masing-masing tabel master.
-10. Pastikan database lokal berhasil dibuat dan siap digunakan.
+8. Opsional, import `database/seeds/01_add_account-admin-satgas_to_users.sql` untuk menyiapkan akun uji Admin dan Satgas.
+9. Periksa seluruh tabel melalui menu Structure.
+10. Periksa data awal melalui masing-masing tabel master.
+11. Pastikan database lokal berhasil dibuat dan siap digunakan.
 
 Jika sudah memiliki database lokal, anggota tim cukup mengambil perubahan terbaru dan menjalankan migration yang belum diterapkan sesuai kebutuhan.
 

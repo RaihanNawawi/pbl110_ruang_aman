@@ -138,7 +138,7 @@ Skrip pengujian tersedia pada:
 
 Jalankan melalui XAMPP:
 
-`http://localhost/pbl110_ruang_aman/backend/tests/test_csrf.php`
+`http://localhost/ruang-aman/backend/tests/test_csrf.php`
 
 Skenario pengujian meliputi:
 
@@ -175,6 +175,6 @@ Request dengan token valid diterima, sedangkan request yang gagal melewati pemer
 
 Halaman uji manual tersedia pada `backend/tests/test_report.php` (hanya aktif saat `$app_env === 'development'`):
 
-- `http://localhost/pbl110_ruang_aman/backend/tests/test_report.php` (XAMPP) atau `http://localhost:8000/backend/tests/test_report.php` (PHP built-in server).
+- `http://localhost/ruang-aman/backend/tests/test_report.php` (XAMPP) atau `http://localhost:8000/backend/tests/test_report.php` (PHP built-in server).
 
 Skenario yang diuji mencakup pengiriman laporan anonim, laporan teridentifikasi, penolakan CSRF token tidak valid (`403`), penolakan input/master tidak valid, serta simulasi rollback PDO Transaction.

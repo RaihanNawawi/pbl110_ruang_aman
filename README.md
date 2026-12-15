@@ -34,9 +34,10 @@ Komponen backend yang sudah tersedia:
 - Pengaturan session, helper token CSRF, dan validasi request.
 - Pemeriksaan akses berbasis role untuk route yang dilindungi di `index.php`.
 - Handler login/logout Admin dan Satgas di `backend/processes/auth.php`.
+- Pengiriman laporan anonim dan teridentifikasi, beserta validasi dan penyimpanan atomik, di `backend/processes/report.php`.
 - Skema awal 15 tabel dan seed untuk data master.
 
-Penyimpanan dan pengambilan laporan, pengelolaan kasus, percakapan, edukasi, serta kontak belum menjadi alur aplikasi yang sepenuhnya terhubung ke database. Jangan gunakan proyek ini untuk menangani laporan nyata atau sebagai layanan produksi.
+Penyimpanan laporan kini terhubung ke database untuk laporan anonim maupun teridentifikasi. Pelacakan laporan, pengelolaan kasus, percakapan, edukasi, serta kontak masih belum menjadi alur aplikasi yang sepenuhnya terhubung ke database. Jangan gunakan proyek ini untuk menangani laporan nyata atau sebagai layanan produksi.
 
 ## Teknologi
 
@@ -98,8 +99,9 @@ ruang-aman/
 3. Buka phpMyAdmin di `http://localhost/phpmyadmin`.
 4. Import `database/schema.sql` untuk membuat database `ruang_aman` dan tabel-tabelnya.
 5. Import `database/seeds/seed.sql` untuk mengisi data master.
-6. Sesuaikan `backend/config/database.php` dengan konfigurasi MySQL lokal jika berbeda. Konfigurasi bawaan memakai host `localhost`, port `3306`, database `ruang_aman`, username `root`, dan password kosong.
-7. Buka aplikasi:
+6. Opsional: import `database/seeds/01_add_account-admin-satgas_to_users.sql` untuk menambahkan akun uji Admin dan Satgas.
+7. Sesuaikan `backend/config/database.php` dengan konfigurasi MySQL lokal jika berbeda. Konfigurasi bawaan memakai host `localhost`, port `3306`, database `ruang_aman`, username `root`, dan password kosong.
+8. Buka aplikasi:
 
    ```text
    http://localhost/ruang-aman/
@@ -132,7 +134,7 @@ Route utama ditangani oleh `index.php` melalui parameter `page`. Beberapa contoh
 | Satgas | `dashboard-satgas`, `detail-laporan-satgas`, `verifikasi-laporan-satgas`, `hasil-verifikasi-laporan-satgas`, `chat-list`, `chat-detail` |
 | Admin | `dashboard-admin`, `detail-laporan-admin`, `pengguna-admin`, `detail-pengguna-admin`, `form-pengguna-admin` |
 
-Contoh: `http://localhost/ruang-aman/index.php?page=report-form`. Tahap data diri, detail kejadian, pelaku & bukti, dan konfirmasi berada pada satu formulir. Route lama `data-diri`, `detail-kejadian`, `pelaku-bukti`, dan `konfirmasi` mengarahkan ke formulir gabungan. Daftar route lainnya mengikuti `index.php`; file di `frontend/pages/` juga mencakup komponen layout yang bukan route mandiri. Lihat [frontend/README.md](frontend/README.md) untuk dokumentasi alur formulir.
+Contoh: `http://localhost/ruang-aman/index.php?page=report-form`. Tahap data diri, detail kejadian, pelaku & bukti, dan konfirmasi berada pada satu formulir. Daftar route lainnya mengikuti `index.php`; file di `frontend/pages/` juga mencakup komponen layout yang bukan route mandiri. Lihat [frontend/README.md](frontend/README.md) untuk dokumentasi alur formulir.
 
 ## Pengujian Backend
 
@@ -142,6 +144,7 @@ Folder `backend/tests/` berisi skrip pemeriksaan untuk koneksi database, autenti
 http://localhost/ruang-aman/backend/tests/test_csrf.php
 http://localhost/ruang-aman/backend/tests/session_test.php
 http://localhost/ruang-aman/backend/tests/test-db.php
+http://localhost/ruang-aman/backend/tests/test_report.php
 http://localhost/ruang-aman/backend/processes/test_request_validation.php
 ```
 
