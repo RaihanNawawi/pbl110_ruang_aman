@@ -1,6 +1,6 @@
 # Struktur Backend
 
-Direktori ini menyediakan struktur bersama untuk pengerjaan Backend Core & Security. Koneksi database bersama sudah tersedia; fitur lain yang masih berupa kerangka diimplementasikan melalui issue masing-masing (BE-01 sampai BE-07).
+Direktori ini menyediakan struktur dan komponen bersama untuk pengembangan Backend Core & Security aplikasi RuangAman. Komponen yang telah diimplementasikan mencakup koneksi database, session, CSRF Protection, pengiriman laporan, dan Secure Evidence Upload. Fitur backend lainnya dikembangkan sesuai pembagian issue masing-masing.
 
 ## Direktori dan berkas
 
@@ -9,6 +9,7 @@ Direktori ini menyediakan struktur bersama untuk pengerjaan Backend Core & Secur
 | `config/` | Konfigurasi aplikasi. |
 | `config/app.php` | Konfigurasi umum aplikasi. |
 | `config/database.php` | Konfigurasi koneksi database dalam bentuk array. |
+| `config/storage.php` | Konfigurasi lokasi penyimpanan bukti, batas ukuran, jumlah file, ekstensi, dan MIME type yang diperbolehkan. |
 | `includes/` | Komponen backend yang dapat digunakan bersama. |
 | `includes/includes.php` | Loader komponen backend. |
 | `includes/database.php` | Helper `getDBConnection()` untuk mendapatkan koneksi PDO bersama. |
@@ -16,9 +17,10 @@ Direktori ini menyediakan struktur bersama untuk pengerjaan Backend Core & Secur
 | `includes/session.php` | Menyediakan `start_session()` untuk konfigurasi keamanan/cookie dan inisialisasi session secara eksplisit. |
 | `includes/authorization.php` | Autentikasi akses dan role-based access control (RBAC); implementasi menjadi lingkup issue terkait (BE-06). |
 | `includes/csrf.php` | Menyediakan helper CSRF untuk membuat, mengambil, dan memverifikasi token menggunakan PHP Session. |
+| `includes/evidence_upload.php` | Helper untuk validasi file bukti, penyimpanan file, penyimpanan metadata, dan cleanup jika proses gagal. |
 | `processes/` | Proses yang menangani alur aplikasi. |
 | `processes/auth.php` | Pemrosesan login dan logout. |
-| `processes/report.php` | Pemrosesan pengiriman laporan (anonim & teridentifikasi), validasi server-side, dan penyimpanan atomik ke database. |
+| `processes/report.php` | Pemrosesan pengiriman laporan anonim dan teridentifikasi, validasi server-side, integrasi secure evidence upload, dan penyimpanan atomik menggunakan PDO Transaction. |
 | `processes/processes.php` | Berkas proses yang telah tersedia sebelumnya; dipertahankan dan tidak digantikan oleh kerangka baru. |
 | `tests/` | Skrip pengujian backend, termasuk pengujian database, session, CSRF, dan pengiriman laporan (`test_report.php`). |
 
@@ -138,7 +140,7 @@ Skrip pengujian tersedia pada:
 
 Jalankan melalui XAMPP:
 
-`http://localhost/ruang-aman/backend/tests/test_csrf.php`
+`http://localhost/pbl110_ruang_aman/backend/tests/test_csrf.php`
 
 Skenario pengujian meliputi:
 
@@ -178,3 +180,97 @@ Halaman uji manual tersedia pada `backend/tests/test_report.php` (hanya aktif sa
 - `http://localhost/ruang-aman/backend/tests/test_report.php` (XAMPP) atau `http://localhost:8000/backend/tests/test_report.php` (PHP built-in server).
 
 Skenario yang diuji mencakup pengiriman laporan anonim, laporan teridentifikasi, penolakan CSRF token tidak valid (`403`), penolakan input/master tidak valid, serta simulasi rollback PDO Transaction.
+
+## Secure Evidence Upload
+
+Fitur Secure Evidence Upload digunakan untuk menerima dan menyimpan file bukti pendukung yang dikirim melalui formulir pelaporan RuangAman.
+
+Implementasi dilakukan menggunakan PHP Native dan terintegrasi dengan proses pengiriman laporan pada `processes/report.php`.
+
+### Komponen yang Digunakan
+
+| Lokasi | Fungsi |
+| --- | --- |
+| `config/storage.php` | Mengatur lokasi penyimpanan, batas ukuran file, jumlah file, ekstensi, dan MIME type yang diperbolehkan. |
+| `includes/evidence_upload.php` | Menyediakan fungsi validasi, penyimpanan file, penyimpanan metadata, dan penghapusan file jika terjadi kegagalan. |
+| `processes/report.php` | Mengintegrasikan proses upload dengan pengiriman laporan dan transaksi database. |
+| `frontend/pages/report-form.php` | Menyediakan input file bukti melalui formulir pelaporan. |
+
+### Ketentuan Upload File
+
+Ketentuan file bukti yang diterapkan:
+
+- Format yang diperbolehkan: JPG, JPEG, PNG, dan PDF.
+- Ukuran maksimal setiap file: 10 MB.
+- Jumlah maksimal file dalam satu laporan: 5 file.
+- Validasi dilakukan di sisi server menggunakan ekstensi dan MIME type.
+- MIME type diperiksa menggunakan `finfo_file()`.
+- Nama file penyimpanan dibuat secara acak menggunakan `random_bytes()`.
+- File disimpan di luar direktori publik aplikasi.
+
+### Konfigurasi Penyimpanan
+
+Konfigurasi upload berada di `config/storage.php`.
+
+Konfigurasi mencakup:
+
+- `evidence_directory`: lokasi penyimpanan fisik file bukti.
+- `max_file_size`: batas ukuran maksimal setiap file.
+- `max_file_count`: batas jumlah file dalam satu laporan.
+- `allowed_extensions`: daftar ekstensi yang diperbolehkan.
+- `allowed_mime_types`: daftar MIME type yang diperbolehkan.
+
+Pada lingkungan pengembangan lokal, direktori penyimpanan berada di luar folder `htdocs` agar file bukti tidak dapat diakses langsung melalui URL publik.
+
+### Alur Proses Upload
+
+1. Pelapor memilih file bukti melalui formulir pelaporan.
+2. Form mengirimkan file menggunakan metode `POST` dengan `multipart/form-data`.
+3. `processes/report.php` menerima file melalui `$_FILES['evidences']`.
+4. Fungsi `evidence_validate_uploads()` memeriksa struktur file, status upload, ukuran, ekstensi, dan MIME type.
+5. Jika validasi berhasil, proses penyimpanan laporan dimulai menggunakan PDO Transaction.
+6. Fungsi `evidence_store_uploads()` membuat nama file acak dan memindahkan file ke direktori penyimpanan menggunakan `move_uploaded_file()`.
+7. Metadata file disimpan ke tabel `evidences` menggunakan PDO prepared statement dan dihubungkan dengan `id_report`.
+8. Jika seluruh proses berhasil, transaksi database di-commit.
+9. Jika terjadi kegagalan, transaksi database di-rollback dan file yang sudah dipindahkan dibersihkan menggunakan `evidence_cleanup_files()`.
+
+### Struktur Metadata Database
+
+Informasi file bukti disimpan pada tabel `evidences` dengan kolom:
+
+| Kolom | Keterangan |
+| --- | --- |
+| `id_evidence` | ID unik bukti. |
+| `id_report` | ID laporan yang memiliki bukti. |
+| `file_name` | Nama file acak yang disimpan. |
+| `file_path` | Lokasi penyimpanan file. |
+| `file_type` | MIME type file. |
+| `file_size` | Ukuran file dalam byte. |
+| `uploaded_at` | Waktu upload file. |
+
+### Pengaturan PHP
+
+Agar batas upload sesuai dengan konfigurasi aplikasi, sesuaikan pengaturan pada `php.ini`:
+
+```ini
+upload_max_filesize = 10M
+post_max_size = 55M
+max_file_uploads = 5
+```
+
+Restart Apache setelah mengubah konfigurasi agar pengaturan diterapkan.
+
+### Pengujian Manual
+
+Pengujian dilakukan melalui formulir pelaporan pada aplikasi RuangAman.
+
+Skenario pengujian meliputi:
+
+1. Upload file JPG atau PNG yang valid.
+2. Memeriksa file yang tersimpan di direktori penyimpanan.
+3. Memeriksa metadata file pada tabel `evidences`.
+4. Mencoba upload file dengan format yang tidak diperbolehkan, seperti TXT.
+5. Mencoba upload file yang melebihi batas ukuran maksimal.
+6. Memeriksa pesan kesalahan ketika proses upload gagal.
+
+File yang valid harus berhasil disimpan dan metadata-nya terhubung dengan laporan. File yang tidak memenuhi ketentuan harus ditolak oleh validasi server-side.
