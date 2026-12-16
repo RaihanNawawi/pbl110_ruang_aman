@@ -51,4 +51,12 @@ Pengaturan koneksi berada di `config/database.php`. File tersebut harus mengemba
 
 Untuk memeriksa koneksi lokal, jalankan `backend/tests/test-db.php` melalui server PHP/XAMPP setelah MySQL aktif dan database sudah tersedia.
 
+Untuk menguji helper backend tanpa koneksi database, jalankan dari root project:
+
+```sh
+php backend/tests/test-helpers.php
+```
+
+Skrip akan menampilkan hasil tiap pengujian dan keluar dengan status gagal jika ada hasil yang tidak sesuai.
+
 File lain yang masih berupa kerangka belum mengimplementasikan validasi request, session, autentikasi, authorization, maupun CSRF. Jika diperlukan berkas tambahan, koordinasikan terlebih dahulu dengan Tim Planning.
