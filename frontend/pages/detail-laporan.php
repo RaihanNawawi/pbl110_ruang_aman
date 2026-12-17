@@ -16,21 +16,19 @@
 
     <section class="card border-0 shadow-sm rounded-4 mb-3" aria-label="Ringkasan laporan">
       <div class="card-body p-3 p-md-4">
-        <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
-          <div>
+        <div class="row align-items-center g-2">
+          <div class="col">
+            <div class="small text-body-secondary mb-1">Nomor Tiket</div>
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
               <i class="fa-regular fa-file-lines text-primary fs-4" aria-hidden="true"></i>
-              <h2 class="h5 font-monospace fw-bold mb-0">RA-20260928-7F3K9</h2>
+              <h2 class="h5 font-monospace fw-bold text-break mb-0">RA-20260928-7F3K9</h2>
               <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Salin nomor tiket" onclick="navigator.clipboard.writeText('RA-20260928-7F3K9')">
                 <i class="fa-regular fa-copy" aria-hidden="true"></i>
               </button>
-              <span class="badge rounded-pill text-bg-primary">Dalam Penanganan</span>
             </div>
-            <p class="small text-body-secondary mb-2">Dikirim 28 September 2026, 10.24</p>
-            <p class="small text-body-secondary mb-0">Verbal <span class="mx-1">·</span> Ruang Kelas B, Gedung A</p>
           </div>
-          <div class="text-md-end">
-            <div class="small text-body-secondary mb-1">Tingkat urgensi/keparahan</div>
+          <div class="col-auto text-end">
+            <div class="small text-body-secondary mb-1">Tingkat Urgensi Kasus</div>
             <span class="badge rounded-pill text-bg-danger fs-6">4 / 5 · Tinggi</span>
           </div>
         </div>
@@ -41,7 +39,6 @@
       <div class="card-body p-3 p-md-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h2 class="h6 fw-bold mb-0" id="status-laporan">Status Laporan</h2>
-          <span class="small text-body-secondary">Pembaruan terakhir: 1 Oktober 2026, 09.12</span>
         </div>
         <div class="progress mb-3" role="progressbar" aria-label="Progres penanganan laporan" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
           <div class="progress-bar w-75"></div>
@@ -150,7 +147,6 @@
             <input id="message" class="form-control" placeholder="Tulis pesan..." maxlength="2000" required>
             <button class="btn btn-primary text-nowrap" type="submit"><i class="fa-solid fa-paper-plane me-sm-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Kirim</span></button>
           </form>
-          <p class="form-text mb-0">Pesan hanya dapat dibaca oleh Anda dan petugas yang menangani laporan.</p>
         </div>
       </div>
     </section>
