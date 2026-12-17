@@ -184,52 +184,58 @@ function require_role($allowedRoles, string $loginRedirect = '?page=login'): voi
 function get_route_access_map(): array
 {
     return [
+        // Halaman khusus Pelapor
+        'dashboard-pelapor' => [
+            'roles' => ['Pelapor'],
+            'login_redirect' => '?page=login',
+        ],
+
         // Halaman khusus Admin
         'dashboard-admin' => [
             'roles' => ['Admin'],
-            'login_redirect' => '?page=login-admin',
+            'login_redirect' => '?page=login',
         ],
         'detail-laporan-admin' => [
             'roles' => ['Admin'],
-            'login_redirect' => '?page=login-admin',
+            'login_redirect' => '?page=login',
         ],
         'pengguna-admin' => [
             'roles' => ['Admin'],
-            'login_redirect' => '?page=login-admin',
+            'login_redirect' => '?page=login',
         ],
         'detail-pengguna-admin' => [
             'roles' => ['Admin'],
-            'login_redirect' => '?page=login-admin',
+            'login_redirect' => '?page=login',
         ],
         'form-pengguna-admin' => [
             'roles' => ['Admin'],
-            'login_redirect' => '?page=login-admin',
+            'login_redirect' => '?page=login',
         ],
 
         // Halaman khusus Satgas PPKS
         'dashboard-satgas' => [
             'roles' => ['Satgas'],
-            'login_redirect' => '?page=login-satgas',
+            'login_redirect' => '?page=login',
         ],
         'detail-laporan-satgas' => [
             'roles' => ['Satgas'],
-            'login_redirect' => '?page=login-satgas',
+            'login_redirect' => '?page=login',
         ],
         'verifikasi-laporan-satgas' => [
             'roles' => ['Satgas'],
-            'login_redirect' => '?page=login-satgas',
+            'login_redirect' => '?page=login',
         ],
         'hasil-verifikasi-laporan-satgas' => [
             'roles' => ['Satgas'],
-            'login_redirect' => '?page=login-satgas',
+            'login_redirect' => '?page=login',
         ],
         'chat-list' => [
             'roles' => ['Satgas'],
-            'login_redirect' => '?page=login-satgas',
+            'login_redirect' => '?page=login',
         ],
         'chat-detail' => [
             'roles' => ['Satgas'],
-            'login_redirect' => '?page=login-satgas',
+            'login_redirect' => '?page=login',
         ],
     ];
 }

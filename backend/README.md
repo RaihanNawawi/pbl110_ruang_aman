@@ -19,7 +19,7 @@ Direktori ini menyediakan struktur dan komponen bersama untuk pengembangan Backe
 | `includes/csrf.php` | Menyediakan helper CSRF untuk membuat, mengambil, dan memverifikasi token menggunakan PHP Session. |
 | `includes/evidence_upload.php` | Helper untuk validasi file bukti, penyimpanan file, penyimpanan metadata, dan cleanup jika proses gagal. |
 | `processes/` | Proses yang menangani alur aplikasi. |
-| `processes/auth.php` | Pemrosesan login dan logout. |
+| `processes/auth.php` | Login dengan satu form untuk Admin, Satgas, dan Pelapor; role menentukan dashboard. Juga menangani logout. |
 | `processes/report.php` | Pemrosesan pengiriman laporan anonim dan teridentifikasi, validasi server-side, integrasi secure evidence upload, dan penyimpanan atomik menggunakan PDO Transaction. |
 | `processes/processes.php` | Berkas proses yang telah tersedia sebelumnya; dipertahankan dan tidak digantikan oleh kerangka baru. |
 | `tests/` | Skrip pengujian backend, termasuk pengujian database, session, CSRF, dan pengiriman laporan (`test_report.php`). |

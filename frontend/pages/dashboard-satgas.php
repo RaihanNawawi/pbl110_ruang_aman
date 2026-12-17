@@ -10,10 +10,10 @@ $projectBase = $position !== false
     ? substr($scriptName, 0, $position)
     : rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
 $authUrl = ($projectBase ?: '') . '/backend/processes/auth.php';
-$loginUrl = ($projectBase ?: '') . '/index.php?page=login-satgas';
-$auth = $_SESSION['auth'] ?? [];
+$loginUrl = ($projectBase ?: '') . '/index.php?page=login';
+$user = $_SESSION['user'] ?? [];
 
-if (($auth['role'] ?? '') !== 'Satgas' || empty($auth['id_user'])) {
+if (($user['role'] ?? '') !== 'Satgas' || empty($user['id_user'])) {
     header('Location: ' . $loginUrl);
     exit;
 }
@@ -28,7 +28,7 @@ try {
          LIMIT 1'
     );
     $statement->execute([
-        'id_user' => (int) $auth['id_user'],
+        'id_user' => (int) $user['id_user'],
         'account_status' => 'active',
     ]);
     $profile = $statement->fetch();
@@ -39,7 +39,7 @@ try {
 }
 
 if (!$profile || strcasecmp((string) $profile['role_name'], 'Satgas') !== 0) {
-    unset($_SESSION['auth']);
+    unset($_SESSION['user']);
     header('Location: ' . $loginUrl);
     exit;
 }
