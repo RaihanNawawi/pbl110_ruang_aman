@@ -181,6 +181,15 @@ Halaman uji manual tersedia pada `backend/tests/test_report.php` (hanya aktif sa
 
 Skenario yang diuji mencakup pengiriman laporan anonim, laporan teridentifikasi, penolakan CSRF token tidak valid (`403`), penolakan input/master tidak valid, serta simulasi rollback PDO Transaction.
 
+## Pelacakan Laporan (Report Tracking)
+
+Halaman `frontend/pages/lacak-laporan.php` mengirim kredensial pelacakan ke `frontend/pages/detail-laporan.php`. Backend `processes/report_tracking.php` mencari laporan berdasarkan `ticket_code` melalui PDO Prepared Statement, lalu memverifikasi kredensial kedua:
+
+- laporan anonim: `ticket_code` dan `access_code` dibandingkan dengan hash pada `reports.access_code` menggunakan `password_verify()`;
+- laporan teridentifikasi: `ticket_code` dan email pelapor yang terhubung melalui `reports.id_user`, tanpa membuat mekanisme autentikasi baru.
+
+Riwayat diambil dari `status_histories` setelah kredensial valid dan diurutkan berdasarkan `changed_at`, lalu `id_history`. Data laporan tidak ditampilkan sebelum verifikasi berhasil, dan tiket saja ditolak. Form pelacakan menggunakan `POST` agar kode akses tidak ikut tercantum pada URL/query string.
+
 ## Secure Evidence Upload
 
 Fitur Secure Evidence Upload digunakan untuk menerima dan menyimpan file bukti pendukung yang dikirim melalui formulir pelaporan RuangAman.

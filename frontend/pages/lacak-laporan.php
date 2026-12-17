@@ -97,8 +97,7 @@
                   Masukkan kode tiket dan kode akses.
                 </p>
 
-                <form method="get">
-                  <input type="hidden" name="page" value="detail-laporan">
+                <form action="?page=detail-laporan" method="post">
                   <div class="row g-2">
                     <div class="col-12 col-sm-6">
                       <label for="anonymous-ticket" class="form-label">
@@ -151,8 +150,7 @@
                   Gunakan email dan kode tiket saat melapor.
                 </p>
 
-                <form method="get">
-                  <input type="hidden" name="page" value="detail-laporan">
+                <form action="?page=detail-laporan" method="post">
                   <div class="row g-2">
                     <div class="col-12 col-sm-6">
                       <label for="identified-email" class="form-label">
