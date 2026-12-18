@@ -16,8 +16,6 @@
 
   <!-- Main Content -->
   <main class="container py-4">
-    <div class="row justify-content-center">
-      <div class="col-lg-8">
 
         <!-- Heading -->
         <section class="mb-4">

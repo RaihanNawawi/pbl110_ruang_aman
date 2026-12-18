@@ -94,8 +94,6 @@ $todayDate = date('Y-m-d');
   <div id="app-navbar"></div>
 
   <main class="container py-4">
-    <div class="row justify-content-center">
-      <div class="col-lg-8 col-xl-7">
         <h1 class="h3 fw-bold mb-1">Buat Laporan Kekerasan</h1>
         <p class="text-body-secondary mb-4">
           Lengkapi formulir berikut secara bertahap. Laporan Anda akan divalidasi dan disimpan secara aman ke sistem.
