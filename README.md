@@ -37,7 +37,7 @@ Komponen backend yang sudah tersedia:
 - Pengiriman laporan anonim dan teridentifikasi, beserta validasi dan penyimpanan atomik, di `backend/processes/report.php`.
 - Skema awal 15 tabel dan seed untuk data master.
 
-Penyimpanan laporan kini terhubung ke database untuk laporan anonim maupun teridentifikasi. Pelacakan laporan, pengelolaan kasus, percakapan, edukasi, serta kontak masih belum menjadi alur aplikasi yang sepenuhnya terhubung ke database. Jangan gunakan proyek ini untuk menangani laporan nyata atau sebagai layanan produksi.
+Penyimpanan laporan dan pelacakan laporan dasar kini terhubung ke database untuk laporan anonim maupun teridentifikasi. Pelacakan memverifikasi tiket dan kredensial sebelum menampilkan detail serta riwayat status. Tampilan Lampiran merupakan penambahan sesuai prototype; Percakapan saat ini hanya prototype UI yang tidak mengirim atau menyimpan pesan. Kedua bagian perlu dikonfirmasi sebagai scope tambahan; pengelolaan kasus, edukasi, dan kontak belum seluruhnya terhubung ke database. Jangan gunakan proyek ini untuk menangani laporan nyata atau sebagai layanan produksi.
 
 ## Teknologi
 

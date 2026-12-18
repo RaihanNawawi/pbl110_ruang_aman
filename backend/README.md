@@ -190,6 +190,23 @@ Halaman `frontend/pages/lacak-laporan.php` mengirim kredensial pelacakan ke `fro
 
 Riwayat diambil dari `status_histories` setelah kredensial valid dan diurutkan berdasarkan `changed_at`, lalu `id_history`. Data laporan tidak ditampilkan sebelum verifikasi berhasil, dan tiket saja ditolak. Form pelacakan menggunakan `POST` agar kode akses tidak ikut tercantum pada URL/query string.
 
+Setelah kredensial tervalidasi, halaman detail mengambil metadata laporan, identitas pengguna yang tersedia, serta bukti dari `evidences`. Kredensial pelacakan disimpan pada session PHP setelah verifikasi agar halaman detail dapat mempertahankan konteks laporan; kode akses tidak disimpan pada URL atau query string.
+
+Lampiran adalah penambahan tampilan/prototype berdasarkan metadata bukti. Tab Percakapan pada implementasi saat ini bersifat UI-only: pesan hanya ditambahkan dan dihapus pada memori JavaScript halaman, tidak dikirim ke tabel `messages`, tidak tersimpan ke database/session, dan hilang saat reload. Kedua bagian tersebut berada di luar cakupan inti RS-04 dan perlu diperlakukan sebagai penambahan persetujuan/issue terpisah jika dokumentasi issue asli menjadi acuan.
+
+### Pengujian Manual Pelacakan
+
+Pengujian manual minimum:
+
+1. Buka `?page=lacak-laporan`, pilih mode anonim atau teridentifikasi.
+2. Kirim tiket yang benar dan kredensial yang salah; pastikan data laporan tidak ditampilkan.
+3. Kirim tiket saja; pastikan tiket ditolak atau meminta kredensial.
+4. Kirim tiket dan kredensial benar; pastikan ringkasan, status, riwayat, dan informasi laporan ditampilkan.
+5. Uji pergantian tiket/kredensial pada tab Lampiran dan Percakapan.
+6. Pada prototype Percakapan, kirim pesan dan pastikan pesan muncul pada tampilan lokal serta dapat dihapus.
+7. Reload halaman dan pastikan pesan prototype tidak tersimpan atau muncul kembali.
+8. Periksa log Apache/PHP dan database untuk memastikan pelacakan inti tidak memiliki kegagalan SQL.
+
 ## Secure Evidence Upload
 
 Fitur Secure Evidence Upload digunakan untuk menerima dan menyimpan file bukti pendukung yang dikirim melalui formulir pelaporan RuangAman.

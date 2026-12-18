@@ -219,3 +219,26 @@ a {
       margin-left: 16px;
     }
 }
+
+/* Detail Laporan */
+
+.report-detail {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.chat-panel {
+  height: 360px;
+  overflow-y: auto;
+}
+
+.chat-bubble {
+  max-width: 75%;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .chat-bubble {
+    max-width: 55%;
+  }
+}

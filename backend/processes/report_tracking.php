@@ -12,7 +12,9 @@ function report_tracking_lookup(string $ticketCode, ?string $accessCode = null, 
     $pdo = getDBConnection();
 
     $stmt = $pdo->prepare(
-        'SELECT r.*, c.category_name, l.location_name, u.email AS reporter_email
+        'SELECT r.*, c.category_name, l.location_name,
+                u.email AS reporter_email, u.identity_number AS reporter_identity_number,
+                u.academic_role AS reporter_academic_role, u.name AS reporter_name
          FROM reports r
          JOIN categories c ON c.id_category = r.id_category
          JOIN locations l ON l.id_location = r.id_location
@@ -52,8 +54,18 @@ function report_tracking_lookup(string $ticketCode, ?string $accessCode = null, 
     $historyStmt->execute(['id_report' => (int) $report['id_report']]);
     $histories = $historyStmt->fetchAll();
 
+    $evidenceStmt = $pdo->prepare(
+        'SELECT id_evidence, file_name, file_path, file_type, file_size, uploaded_at
+         FROM evidences
+         WHERE id_report = :id_report
+         ORDER BY uploaded_at ASC, id_evidence ASC'
+    );
+    $evidenceStmt->execute(['id_report' => (int) $report['id_report']]);
+    $evidences = $evidenceStmt->fetchAll();
+
     return [
         'report' => $report,
         'histories' => is_array($histories) ? $histories : [],
+        'evidences' => is_array($evidences) ? $evidences : [],
     ];
 }
