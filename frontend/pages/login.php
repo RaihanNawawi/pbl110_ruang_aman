@@ -76,15 +76,8 @@ $authUrl = ($projectBase ?: '') . '/backend/processes/auth.php';
 
         <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
           Masuk
-          <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
         </button>
       </form>
-
-      <div class="text-center mt-4">
-        <a href="?page=beranda" class="small text-secondary">
-          Kembali ke Beranda
-        </a>
-      </div>
     </div>
   </main>
 
