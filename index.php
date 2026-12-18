@@ -15,20 +15,11 @@ if (is_string($page)) {
 // Menentukan halaman yang dapat diakses
 switch ($page) {
     // Autentikasi & Akses Masuk
+    case 'login-pelapor':
+    case 'login-satgas':
+    case 'login-admin':
     case 'login':
         require_once __DIR__ . '/frontend/pages/login.php';
-        break;
-
-    case 'login-pelapor':
-        require_once __DIR__ . '/frontend/pages/login-pelapor.php';
-        break;
-
-    case 'login-satgas':
-        require_once __DIR__ . '/frontend/pages/login-satgas.php';
-        break;
-
-    case 'login-admin':
-        require_once __DIR__ . '/frontend/pages/login-admin.php';
         break;
 
     case 'magic-link':

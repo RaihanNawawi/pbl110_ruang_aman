@@ -27,11 +27,11 @@ function redirectTo(string $page): void
     exit;
 }
 
-function authFailure(string $loginType): void
+function authFailure(): void
 {
     $_SESSION['auth_error'] =
-        'Email atau password tidak valid, role tidak sesuai, atau akun tidak aktif.';
-    redirectTo($loginType === 'satgas' ? 'login-satgas' : 'login-admin');
+        'Email atau password tidak valid, atau akun tidak aktif.';
+    redirectTo('login');
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -69,18 +69,23 @@ if ($action !== 'login') {
     exit;
 }
 
-$loginType = (string) ($_POST['login_type'] ?? '');
 $email = trim((string) ($_POST['email'] ?? ''));
 $password = (string) ($_POST['password'] ?? '');
 
-if (!in_array($loginType, ['admin', 'satgas'], true) || $email === '' || $password === '') {
-    authFailure($loginType);
+if ($email === '' || $password === '') {
+    authFailure();
 }
+
+$roleDestinations = [
+    1 => ['name' => 'Admin', 'page' => 'dashboard-admin'],
+    2 => ['name' => 'Satgas', 'page' => 'dashboard-satgas'],
+    3 => ['name' => 'Pelapor', 'page' => 'dashboard-pelapor'],
+];
 
 try {
     $pdo = getDBConnection();
     $statement = $pdo->prepare(
-        'SELECT u.id_user, u.name, u.email, u.password, u.account_status, r.role_name
+        'SELECT u.id_user, u.id_role, u.name, u.email, u.password, u.account_status, r.role_name
          FROM users u
          INNER JOIN roles r ON r.id_role = u.id_role
          WHERE u.email = :email
@@ -90,32 +95,35 @@ try {
     $user = $statement->fetch();
 } catch (RuntimeException | PDOException $exception) {
     error_log('Authentication query failed: ' . $exception->getMessage());
-    authFailure($loginType);
+    authFailure();
 }
 
-$expectedRole = $loginType === 'admin' ? 'Admin' : 'Satgas';
+$roleId = (int) ($user['id_role'] ?? 0);
+$roleDestination = $roleDestinations[$roleId] ?? null;
 
 if (
     !$user
     || (string) ($user['account_status'] ?? '') !== 'active'
-    || strcasecmp((string) ($user['role_name'] ?? ''), $expectedRole) !== 0
+    || $roleDestination === null
+    || strcasecmp((string) ($user['role_name'] ?? ''), $roleDestination['name']) !== 0
     || !password_verify($password, (string) ($user['password'] ?? ''))
 ) {
-    authFailure($loginType);
+    authFailure();
 }
 
 if (!session_regenerate_id(true)) {
     error_log('Failed to regenerate authentication session ID.');
-    authFailure($loginType);
+    authFailure();
 }
 
-$_SESSION['auth'] = [
+$authenticatedUser = [
     'id_user' => (int) $user['id_user'],
     'name' => (string) ($user['name'] ?? ''),
     'email' => (string) $user['email'],
-    'role' => (string) $user['role_name'],
+    'role' => $roleDestination['name'],
 ];
+$_SESSION['user'] = $authenticatedUser;
 
 unset($_SESSION['auth_error']);
 
-redirectTo($loginType === 'admin' ? 'dashboard-admin' : 'dashboard-satgas');
+redirectTo($roleDestination['page']);

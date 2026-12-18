@@ -127,7 +127,7 @@ Route utama ditangani oleh `index.php` melalui parameter `page`. Beberapa contoh
 
 | Area | Nilai `page` |
 | --- | --- |
-| Login dan akses | `login`, `login-pelapor`, `login-satgas`, `login-admin`, `magic-link` |
+| Login dan akses | `login` (satu form untuk semua role; route login lama diarahkan ke sini), `magic-link` |
 | Informasi publik | `beranda`, `edukasi`, `detail-edukasi`, `kontak-darurat`, `detail-kontak` |
 | Pelaporan dan pelacakan | `report-form`, `berhasil`, `berhasil-identitas`, `lacak-laporan` |
 | Pelapor | `dashboard-pelapor`, `detail-laporan` |
