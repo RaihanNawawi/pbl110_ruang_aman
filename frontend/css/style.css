@@ -219,3 +219,18 @@ a {
       margin-left: 16px;
     }
 }
+
+#lookupModes .nav-link:not(.active) {
+  color: var(--primary);
+  background-image: linear-gradient(135deg, #fff 0%, #dbeafe 100%);
+  border: 1px solid #bfdbfe;
+  cursor: pointer;
+  transition: background-image 0.2s ease, box-shadow 0.2s ease;
+}
+
+#lookupModes .nav-link:not(.active):hover,
+#lookupModes .nav-link:not(.active):focus-visible {
+  color: #1d4ed8;
+  background-image: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  box-shadow: 0 0.125rem 0.375rem rgba(37, 99, 235, 0.16);
+}
