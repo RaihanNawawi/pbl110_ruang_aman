@@ -47,7 +47,7 @@
 
           <!-- Button Lacak Laporan -->
           <a
-            href="?page=lacak-laporan"
+            href="<?= has_role('Pelapor') ? '?page=dashboard-pelapor' : '?page=lacak-laporan' ?>"
             class="btn btn-outline-primary w-100 py-2"
           >
             <i class="fa-solid fa-magnifying-glass me-2"></i>
