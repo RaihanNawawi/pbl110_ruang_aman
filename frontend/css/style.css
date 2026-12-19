@@ -46,6 +46,203 @@ a {
   font-size: 11px;
 }
 
+.pelapor-desktop-nav,
+.pelapor-desktop-profile,
+.pelapor-navbar-divider {
+  display: none;
+}
+
+.pelapor-desktop-nav .nav-link {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 0;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pelapor-desktop-nav .nav-link:hover,
+.pelapor-desktop-nav .nav-link:focus-visible {
+  color: var(--primary);
+}
+
+.navbar-animated-link {
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.navbar-animated-link::after {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 24px;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--primary);
+  content: "";
+  transform: translateX(-50%) scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+.navbar .navbar-animated-link:hover,
+.navbar .navbar-animated-link:focus-visible,
+.navbar .navbar-animated-link.active,
+.pelapor-sidebar .navbar-animated-link:hover,
+.pelapor-sidebar .navbar-animated-link:focus-visible,
+.pelapor-sidebar .navbar-animated-link.active {
+  color: var(--primary);
+}
+
+.navbar-animated-link:hover::after,
+.navbar-animated-link:focus-visible::after,
+.navbar-animated-link.active::after {
+  transform: translateX(-50%) scaleX(1);
+}
+
+@media (max-width: 991.98px) {
+  #navbarMenu .navbar-animated-link::after {
+    display: none;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .pelapor-sidebar .navbar-animated-link::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-animated-link,
+  .navbar-animated-link::after {
+    transition: none;
+  }
+}
+
+.pelapor-desktop-profile > button {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.pelapor-desktop-profile > button:hover,
+.pelapor-desktop-profile > button:focus-visible {
+  color: var(--primary);
+}
+
+.pelapor-profile-avatar {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pelapor-profile-chevron {
+  width: 8px;
+  height: 8px;
+  margin: -4px 2px 0;
+  transform: rotate(45deg);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+}
+
+.pelapor-navbar-divider {
+  height: 28px;
+  border-left: 1px solid var(--border);
+}
+
+@media (min-width: 1024px) {
+  .pelapor-desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .pelapor-desktop-profile {
+    display: block;
+  }
+
+  .pelapor-navbar-divider {
+    display: block;
+    margin: 0 4px;
+  }
+
+  .pelapor-navbar-actions {
+    margin-left: 0 !important;
+  }
+
+  .pelapor-mobile-menu-trigger {
+    display: none;
+  }
+}
+
+.pelapor-notification-menu {
+  width: min(440px, calc(100vw - 24px));
+  max-height: min(75vh, 620px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.pelapor-extra-notifications[hidden] {
+  display: none !important;
+}
+
+.pelapor-notification-menu > button {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--border);
+  background: #f8fafc;
+}
+
+@media (max-width: 575.98px) {
+  .pelapor-notification-menu {
+    width: min(360px, calc(100vw - 24px));
+    margin-right: -48px;
+  }
+}
+
+.pelapor-sidebar {
+  --bs-offcanvas-width: min(50vw, 420px);
+}
+
+.pelapor-sidebar .nav-link {
+  color: rgba(0, 0, 0, 0.65);
+  padding: 8px 16px;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.pelapor-sidebar .nav-link:hover,
+.pelapor-sidebar .nav-link:focus-visible {
+  color: var(--primary);
+}
+
+.pelapor-sidebar form .nav-link,
+.pelapor-sidebar form .nav-link:hover,
+.pelapor-sidebar form .nav-link:focus-visible {
+  color: #dc3545;
+}
+
+@media (max-width: 575.98px) {
+  .pelapor-sidebar {
+    --bs-offcanvas-width: min(82vw, 360px);
+  }
+}
+
 /* Bottom Navigation */
 
 .bottom-nav {

@@ -160,7 +160,7 @@ async function loadComponent(selector, path) {
   }
 
   const url = new URL(path, ROOT_URL);
-  const response = await fetch(url);
+  const response = await fetch(url, { cache: "no-store" });
 
   if (!response.ok) {
     throw new Error(`Gagal memuat komponen: ${path}`);
@@ -171,11 +171,30 @@ async function loadComponent(selector, path) {
 
 function setActiveNavigation() {
   const currentPage = getCurrentPage();
+  const currentHash = window.location.hash;
+  const pageAliases = {
+    "detail-edukasi": "edukasi",
+    "detail-kontak": "kontak-darurat",
+    "berhasil": "report-form",
+    "berhasil-identitas": "report-form"
+  };
+  const activePage = pageAliases[currentPage] || currentPage;
 
-  document.querySelectorAll("#app-navbar .navbar-nav .nav-link").forEach((link) => {
+  document.querySelectorAll("#app-navbar .navbar-animated-link").forEach((link) => {
     const linkPage = new URL(link.href, window.location.href).searchParams.get("page");
+    const pelaporNav = link.dataset.pelaporNav;
+    let isActive = linkPage === activePage;
 
-    const isActive = linkPage === currentPage;
+    if (pelaporNav === "reports") {
+      isActive =
+        currentPage === "detail-laporan" ||
+        (currentPage === "dashboard-pelapor" &&
+          (currentHash === "" || currentHash === "#daftar-laporan"));
+    } else if (pelaporNav === "profile") {
+      isActive =
+        currentPage === "dashboard-pelapor" &&
+        currentHash === "#profil-pelapor";
+    }
 
     link.classList.toggle("active", isActive);
 
@@ -185,6 +204,53 @@ function setActiveNavigation() {
       link.removeAttribute("aria-current");
     }
   });
+}
+
+function initializeNavbarInteractions() {
+  const showAllNotificationsButton = document.getElementById(
+    "lihatSemuaNotifikasi"
+  );
+  const additionalNotifications = document.getElementById(
+    "notifikasiTambahan"
+  );
+
+  if (showAllNotificationsButton && additionalNotifications) {
+    showAllNotificationsButton.addEventListener("click", () => {
+      const isExpanded =
+        showAllNotificationsButton.getAttribute("aria-expanded") === "true";
+      additionalNotifications.hidden = isExpanded;
+      showAllNotificationsButton.setAttribute(
+        "aria-expanded",
+        String(!isExpanded)
+      );
+      showAllNotificationsButton.querySelector("span").textContent =
+        isExpanded ? "Lihat Semua Notifikasi" : "Tampilkan lebih sedikit";
+      showAllNotificationsButton
+        .querySelector("i")
+        .classList.toggle("fa-chevron-down", isExpanded);
+      showAllNotificationsButton
+        .querySelector("i")
+        .classList.toggle("fa-chevron-up", !isExpanded);
+
+      if (!isExpanded) {
+        additionalNotifications.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  const pelaporSidebar = document.getElementById("menuPelapor");
+  if (pelaporSidebar) {
+    pelaporSidebar.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) {
+        return;
+      }
+
+      const link = event.target.closest('a[href*="#"]');
+      if (link) {
+        window.bootstrap.Offcanvas.getOrCreateInstance(pelaporSidebar).hide();
+      }
+    });
+  }
 }
 
 function setBrandLogos() {
@@ -220,15 +286,21 @@ async function initLayout() {
   loadGlobalStyles();
 
   try {
-    await Promise.all([
-      loadComponent("#app-navbar", "frontend/pages/navbar.php"),
-      loadComponent("#app-footer", "frontend/pages/footer.php")
-    ]);
+    const components = [
+      loadComponent("#app-navbar", "frontend/pages/navbar.php")
+    ];
+
+    if (document.querySelector("#app-footer")) {
+      components.push(loadComponent("#app-footer", "frontend/pages/footer.php"));
+    }
+
+    await Promise.all(components);
 
     setBrandLogos();
     setActiveNavigation();
 
     await loadBootstrapJS();
+    initializeNavbarInteractions();
   } catch (error) {
     console.error("Layout gagal dimuat:", error);
   }

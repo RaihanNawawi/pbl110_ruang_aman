@@ -1,3 +1,320 @@
+<?php
+require_once __DIR__ . '/../../backend/includes/authorization.php';
+$authenticatedUser = get_authenticated_user();
+$isPelapor = $authenticatedUser !== null
+    && normalize_role($authenticatedUser['role']) === 'pelapor';
+
+if ($isPelapor) {
+    $pelaporNotifications = [
+        [
+            'icon' => 'fa-regular fa-message',
+            'icon_style' => 'bg-primary-subtle text-primary',
+            'title' => 'Pesan dari Satgas',
+            'date' => '24 Okt',
+            'datetime' => '2026-10-24',
+            'description' => 'Petugas mengirim tindak lanjut untuk laporan RA-20261018-4K7P2.',
+            'action' => 'Baca pesan',
+            'unread' => true,
+        ],
+        [
+            'icon' => 'fa-solid fa-arrows-rotate',
+            'icon_style' => 'bg-warning-subtle text-warning-emphasis',
+            'title' => 'Status diperbarui',
+            'date' => '22 Okt',
+            'datetime' => '2026-10-22',
+            'description' => 'Laporan RA-20261012-8M3Q1 sedang dalam penanganan oleh Satgas.',
+        ],
+        [
+            'icon' => 'fa-solid fa-check',
+            'icon_style' => 'bg-success-subtle text-success',
+            'title' => 'Laporan selesai',
+            'date' => '10 Okt',
+            'datetime' => '2026-10-10',
+            'description' => 'Penanganan laporan RA-20260928-7F3K9 telah selesai. Lihat riwayat status laporan.',
+        ],
+        [
+            'icon' => 'fa-regular fa-file-lines',
+            'icon_style' => 'bg-info-subtle text-info-emphasis',
+            'title' => 'Laporan diterima',
+            'date' => '8 Okt',
+            'datetime' => '2026-10-08',
+            'description' => 'Laporan RA-20260928-7F3K9 berhasil diterima dan sedang menunggu verifikasi.',
+        ],
+        [
+            'icon' => 'fa-solid fa-arrows-rotate',
+            'icon_style' => 'bg-warning-subtle text-warning-emphasis',
+            'title' => 'Status diperbarui',
+            'date' => '5 Okt',
+            'datetime' => '2026-10-05',
+            'description' => 'Laporan RA-20260928-7F3K9 mulai diproses oleh Satgas.',
+        ],
+    ];
+}
+?>
+
+<?php if ($isPelapor): ?>
+  <nav class="navbar sticky-top" data-navbar-role="pelapor">
+    <div class="container">
+      <div class="navbar-brand d-flex align-items-center gap-2 mb-0">
+        <a
+          class="navbar-brand d-flex align-items-center gap-2 mb-0"
+          href="?page=beranda"
+          aria-label="RuangAman - Beranda"
+        >
+          <img
+            class="brand-logo"
+            data-brand-logo
+            alt="Logo RuangAman"
+            width="40"
+            height="42"
+          />
+          <span>
+            <span class="brand-name d-block">RuangAman</span>
+            <span class="brand-subtitle d-block">by Politeknik Negeri Batam</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="pelapor-desktop-nav" aria-label="Navigasi Pelapor">
+        <a
+          class="nav-link navbar-animated-link"
+          data-pelapor-nav="reports"
+          href="?page=dashboard-pelapor"
+        >Laporan Saya</a>
+        <a class="nav-link navbar-animated-link" href="?page=edukasi">Edukasi</a>
+        <a
+          class="nav-link navbar-animated-link"
+          href="?page=kontak-darurat"
+        >Kontak Darurat</a>
+      </nav>
+
+      <div class="d-flex align-items-center gap-2 ms-auto pelapor-navbar-actions">
+        <div class="dropdown pelapor-notifications">
+          <button
+            class="btn btn-link link-secondary position-relative p-2"
+            type="button"
+            id="tombolNotifikasiPelapor"
+            data-bs-toggle="dropdown"
+            data-bs-auto-close="outside"
+            data-bs-display="static"
+            aria-expanded="false"
+            aria-controls="notifikasiPelapor"
+            aria-label="Buka 3 notifikasi"
+          >
+            <i class="fa-regular fa-bell fs-5" aria-hidden="true"></i>
+            <span class="position-absolute top-0 end-0 translate-middle badge rounded-pill text-bg-danger">3</span>
+          </button>
+          <div
+            class="dropdown-menu dropdown-menu-end p-0 shadow-sm pelapor-notification-menu"
+            id="notifikasiPelapor"
+            aria-labelledby="tombolNotifikasiPelapor"
+            aria-label="Daftar notifikasi"
+          >
+            <div class="p-3 border-bottom">
+              <h2 class="h6 fw-semibold mb-1">Notifikasi</h2>
+              <p class="small text-body-secondary mb-0">
+                Pembaruan laporan dan pesan dari petugas
+              </p>
+            </div>
+            <div class="list-group list-group-flush">
+              <?php foreach (array_slice($pelaporNotifications, 0, 3) as $notification): ?>
+                <a
+                  href="?page=detail-laporan"
+                  class="list-group-item list-group-item-action p-3"
+                >
+                  <div class="d-flex gap-3">
+                    <div
+                      class="rounded-3 <?= htmlspecialchars($notification['icon_style'], ENT_QUOTES, 'UTF-8') ?> d-flex align-items-center justify-content-center flex-shrink-0"
+                      style="width: 40px; height: 40px"
+                    >
+                      <i class="<?= htmlspecialchars($notification['icon'], ENT_QUOTES, 'UTF-8') ?> fs-5" aria-hidden="true"></i>
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                      <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <span class="small fw-semibold"><?= htmlspecialchars($notification['title'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <time class="small text-body-secondary text-nowrap" datetime="<?= htmlspecialchars($notification['datetime'], ENT_QUOTES, 'UTF-8') ?>">
+                          <?= htmlspecialchars($notification['date'], ENT_QUOTES, 'UTF-8') ?>
+                        </time>
+                      </div>
+                      <p class="small text-body-secondary mb-<?= isset($notification['action']) ? '1' : '0' ?>">
+                        <?= htmlspecialchars($notification['description'], ENT_QUOTES, 'UTF-8') ?>
+                      </p>
+                      <?php if (isset($notification['action'])): ?>
+                        <span class="small text-primary fw-medium">
+                          <?= htmlspecialchars($notification['action'], ENT_QUOTES, 'UTF-8') ?>
+                          <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+                        </span>
+                      <?php endif; ?>
+                    </div>
+                    <?php if (!empty($notification['unread'])): ?>
+                      <span
+                        class="rounded-circle bg-primary flex-shrink-0 mt-1"
+                        style="width: 8px; height: 8px"
+                        aria-label="Belum dibaca"
+                        title="Belum dibaca"
+                      ></span>
+                    <?php endif; ?>
+                  </div>
+                </a>
+              <?php endforeach; ?>
+            </div>
+            <div
+              class="list-group list-group-flush pelapor-extra-notifications"
+              id="notifikasiTambahan"
+              hidden
+            >
+              <?php foreach (array_slice($pelaporNotifications, 3) as $notification): ?>
+                <a
+                  href="?page=detail-laporan"
+                  class="list-group-item list-group-item-action p-3"
+                >
+                  <div class="d-flex gap-3">
+                    <div
+                      class="rounded-3 <?= htmlspecialchars($notification['icon_style'], ENT_QUOTES, 'UTF-8') ?> d-flex align-items-center justify-content-center flex-shrink-0"
+                      style="width: 40px; height: 40px"
+                    >
+                      <i class="<?= htmlspecialchars($notification['icon'], ENT_QUOTES, 'UTF-8') ?> fs-5" aria-hidden="true"></i>
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                      <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <span class="small fw-semibold"><?= htmlspecialchars($notification['title'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <time class="small text-body-secondary text-nowrap" datetime="<?= htmlspecialchars($notification['datetime'], ENT_QUOTES, 'UTF-8') ?>">
+                          <?= htmlspecialchars($notification['date'], ENT_QUOTES, 'UTF-8') ?>
+                        </time>
+                      </div>
+                      <p class="small text-body-secondary mb-0">
+                        <?= htmlspecialchars($notification['description'], ENT_QUOTES, 'UTF-8') ?>
+                      </p>
+                    </div>
+                  </div>
+                </a>
+              <?php endforeach; ?>
+            </div>
+            <button
+              class="btn btn-light w-100 rounded-0 py-2 small fw-semibold"
+              type="button"
+              id="lihatSemuaNotifikasi"
+              aria-expanded="false"
+              aria-controls="notifikasiTambahan"
+            >
+              <span>Lihat Semua Notifikasi</span>
+              <i class="fa-solid fa-chevron-down ms-1" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+        <span class="pelapor-navbar-divider" aria-hidden="true"></span>
+        <div class="dropdown pelapor-desktop-profile">
+          <button
+            class="btn btn-link link-secondary text-decoration-none d-inline-flex align-items-center gap-2 p-2"
+            type="button"
+            id="tombolProfilPelapor"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-label="Buka menu Profil Pelapor"
+          >
+            <span class="pelapor-profile-avatar" aria-hidden="true">PP</span>
+            <span>Profil Pelapor</span>
+            <span class="pelapor-profile-chevron" aria-hidden="true"></span>
+          </button>
+          <ul
+            class="dropdown-menu dropdown-menu-end shadow-sm"
+            aria-labelledby="tombolProfilPelapor"
+          >
+            <li>
+              <a
+                class="dropdown-item"
+                data-pelapor-nav="profile"
+                href="?page=dashboard-pelapor"
+              >Profil Saya</a>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <form action="backend/processes/auth.php" method="post">
+                <input type="hidden" name="action" value="logout" />
+                <button class="dropdown-item text-danger" type="submit">
+                  Logout
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
+        <button
+          class="btn btn-link link-secondary p-2 pelapor-mobile-menu-trigger"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#menuPelapor"
+          aria-controls="menuPelapor"
+          aria-label="Buka menu navigasi"
+        >
+          <i class="fa-solid fa-bars fs-5" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div
+    class="offcanvas offcanvas-end pelapor-sidebar"
+    tabindex="-1"
+    id="menuPelapor"
+    aria-labelledby="judulMenuPelapor"
+  >
+    <div class="offcanvas-header border-bottom py-3">
+      <div class="d-flex align-items-center gap-2">
+      <div class="navbar-brand d-flex align-items-center gap-2 mb-0">
+        <a
+          class="navbar-brand d-flex align-items-center gap-2 mb-0"
+          href="?page=beranda"
+          aria-label="RuangAman - Beranda"
+        >
+          <img
+            class="brand-logo"
+            data-brand-logo
+            alt="Logo RuangAman"
+            width="40"
+            height="42"
+          />
+          <span>
+            <span class="brand-name d-block">RuangAman</span>
+            <span class="brand-subtitle d-block">by Politeknik Negeri Batam</span>
+          </span>
+        </a>
+      </div>
+      </div>
+      <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="offcanvas"
+        aria-label="Tutup menu"
+      ></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+      <nav class="nav flex-column" aria-label="Menu Pelapor">
+        <a class="nav-link navbar-animated-link" href="?page=edukasi">Edukasi</a>
+        <a class="nav-link navbar-animated-link" href="?page=kontak-darurat">
+          Kontak Darurat
+        </a>
+        <hr class="my-3" />
+        <a
+          class="nav-link navbar-animated-link"
+          data-pelapor-nav="profile"
+          href="?page=dashboard-pelapor"
+        >Profil Saya</a>
+        <a
+          class="nav-link navbar-animated-link"
+          data-pelapor-nav="reports"
+          href="?page=dashboard-pelapor"
+        >Laporan Saya</a>
+        <form action="backend/processes/auth.php" method="post">
+          <input type="hidden" name="action" value="logout" />
+          <button class="nav-link text-danger w-100 text-start" type="submit">
+            Logout
+          </button>
+        </form>
+      </nav>
+    </div>
+  </div>
+<?php else: ?>
     <!-- 1. NAVBAR -->
     <nav class="navbar navbar-expand-lg sticky-top">
       <div class="container">
@@ -34,19 +351,30 @@
         <div class="collapse navbar-collapse" id="navbarMenu">
           <ul class="navbar-nav ms-auto">
             <li class="nav-item">
-              <a class="nav-link" href="?page=beranda"> Beranda </a>
+              <a class="nav-link navbar-animated-link" href="?page=beranda">
+                Beranda
+              </a>
             </li>
 
             <li class="nav-item">
-              <a class="nav-link" href="?page=report-form"> Buat Laporan </a>
+              <a class="nav-link navbar-animated-link" href="?page=report-form">
+                Buat Laporan
+              </a>
             </li>
 
             <li class="nav-item">
-              <a class="nav-link" href="?page=edukasi"> Edukasi </a>
+              <a class="nav-link navbar-animated-link" href="?page=edukasi">
+                Edukasi
+              </a>
             </li>
 
             <li class="nav-item">
-              <a class="nav-link" href="?page=kontak-darurat"> Kontak </a>
+              <a
+                class="nav-link navbar-animated-link"
+                href="?page=kontak-darurat"
+              >
+                Kontak
+              </a>
             </li>
 
             <li class="nav-item nav-login-item">
@@ -58,3 +386,4 @@
         </div>
       </div>
     </nav>
+<?php endif; ?>
