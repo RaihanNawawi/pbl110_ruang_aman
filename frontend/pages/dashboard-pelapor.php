@@ -18,7 +18,7 @@ if (!defined('RUANG_AMAN_ENTRY')) {
 
     <main class="container py-4">
       <div class="row justify-content-center">
-        <div class="col-lg-10 col-xl-9">
+        <div class="col-12">
           <section
             class="card border-0 shadow-sm mb-4"
             aria-labelledby="profil-pelapor"
