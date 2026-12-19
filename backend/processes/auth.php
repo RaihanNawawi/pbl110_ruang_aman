@@ -85,7 +85,7 @@ $roleDestinations = [
 try {
     $pdo = getDBConnection();
     $statement = $pdo->prepare(
-        'SELECT u.id_user, u.id_role, u.name, u.email, u.password, u.account_status, r.role_name
+        'SELECT u.id_user, u.id_role, u.name, u.email, u.identity_number, u.password, u.account_status, r.role_name
          FROM users u
          INNER JOIN roles r ON r.id_role = u.id_role
          WHERE u.email = :email
@@ -120,6 +120,7 @@ $authenticatedUser = [
     'id_user' => (int) $user['id_user'],
     'name' => (string) ($user['name'] ?? ''),
     'email' => (string) $user['email'],
+    'identity_number' => (string) ($user['identity_number'] ?? ''),
     'role' => $roleDestination['name'],
 ];
 $_SESSION['user'] = $authenticatedUser;

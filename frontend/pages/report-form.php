@@ -7,6 +7,10 @@ require_once __DIR__ . '/../../backend/includes/database.php';
 
 start_session();
 
+$loginUser = is_array($_SESSION['user'] ?? null) ? $_SESSION['user'] : [];
+$isAuthenticatedReporter = strcasecmp((string) ($loginUser['role'] ?? ''), 'Pelapor') === 0;
+$sessionIdentityNumber = (string) ($loginUser['identity_number'] ?? '');
+
 $formErrors = is_array($_SESSION['report_form_errors'] ?? null)
     ? $_SESSION['report_form_errors']
     : [];
@@ -54,6 +58,15 @@ $locations = [
 try {
     $pdo = getDBConnection();
 
+    if ($isAuthenticatedReporter && $sessionIdentityNumber === '' && isset($loginUser['id_user'])) {
+        $identityStmt = $pdo->prepare(
+            'SELECT identity_number FROM users WHERE id_user = :id_user LIMIT 1'
+        );
+        $identityStmt->execute(['id_user' => (int) $loginUser['id_user']]);
+        $sessionIdentityNumber = (string) ($identityStmt->fetchColumn() ?: '');
+        $_SESSION['user']['identity_number'] = $sessionIdentityNumber;
+    }
+
     $dbCategories = $pdo->query('SELECT category_name FROM categories ORDER BY id_category ASC')->fetchAll(PDO::FETCH_COLUMN);
     if (is_array($dbCategories) && count($dbCategories) > 0) {
         $categories = array_map('strval', $dbCategories);
@@ -67,9 +80,13 @@ try {
     error_log('Gagal memuat data master form laporan: ' . $exception->getMessage());
 }
 
-$oldReportMode = (string) ($oldInput['report_mode'] ?? '');
-$oldIdentityNumber = (string) ($oldInput['identity_number'] ?? '');
-$oldEmail = (string) ($oldInput['email'] ?? '');
+$oldReportMode = (string) ($oldInput['report_mode'] ?? ($isAuthenticatedReporter ? 'identified' : ''));
+$oldIdentityNumber = $isAuthenticatedReporter
+    ? $sessionIdentityNumber
+    : (string) ($oldInput['identity_number'] ?? '');
+$oldEmail = $isAuthenticatedReporter
+    ? (string) ($loginUser['email'] ?? '')
+    : (string) ($oldInput['email'] ?? '');
 $oldCategory = (string) ($oldInput['category'] ?? '');
 $oldIncidentDate = (string) ($oldInput['incident_date'] ?? '');
 $oldLocation = (string) ($oldInput['location'] ?? '');
