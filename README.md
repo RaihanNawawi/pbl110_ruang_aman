@@ -1,8 +1,8 @@
 # RuangAman
 
-RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkungan kampus Politeknik Negeri Batam. Repository ini berisi antarmuka PHP, komponen backend PHP native, serta skema dan data awal MySQL/MariaDB.
+RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkungan kampus Politeknik Negeri Batam. Aplikasi menggunakan PHP native, MySQL/MariaDB, dan antarmuka HTML, CSS, serta JavaScript.
 
-> **Status proyek:** aplikasi masih dalam tahap pengembangan. Halaman pelaporan, dashboard, edukasi, dan kontak banyak menggunakan konten contoh. Komponen backend untuk koneksi database, session, CSRF, validasi request, RBAC, dan proses login tersedia, tetapi seluruh alur aplikasi belum terintegrasi sebagai layanan produksi.
+> **Status proyek:** masih dalam tahap pengembangan dan belum siap digunakan untuk menangani laporan nyata atau sebagai layanan produksi. Pengiriman laporan dan login sudah terhubung ke database, tetapi pelacakan, pengelolaan kasus, percakapan, edukasi, kontak, dan beberapa halaman dashboard belum menjadi alur aplikasi yang sepenuhnya terintegrasi.
 
 ![Mockup antarmuka RuangAman](docs/mockups/mockup_RuangAman.png)
 
@@ -14,81 +14,74 @@ RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkun
 - [Persyaratan](#persyaratan)
 - [Menjalankan Secara Lokal](#menjalankan-secara-lokal)
 - [Routing dan Halaman](#routing-dan-halaman)
-- [Pengujian Backend](#pengujian-backend)
+- [Pengujian Manual](#pengujian-manual)
 - [Kontribusi](#kontribusi)
 - [Lisensi](#lisensi)
 
 ## Fitur dan Status
 
-Antarmuka saat ini menyediakan halaman untuk:
+Komponen yang telah tersedia:
 
-- Informasi publik, edukasi, dan kontak darurat.
-- Formulir pelaporan multi-step anonim atau teridentifikasi dengan ringkasan konfirmasi dalam satu halaman.
-- Pelacakan laporan dan dashboard pelapor.
-- Login Admin dan Satgas, dashboard pengelolaan, verifikasi, serta percakapan.
-- Pengelolaan pengguna oleh Admin.
+- Halaman antarmuka untuk informasi publik, edukasi, kontak darurat, pelaporan, pelacakan, dan dashboard sesuai peran.
+- Formulir laporan multi-tahap yang mendukung mode anonim dan teridentifikasi.
+- Handler login untuk akun Admin, Satgas, dan Pelapor, serta logout.
+- Pemeriksaan akses berbasis role (RBAC) untuk route tertentu.
+- Pemrosesan laporan yang memvalidasi request dan CSRF, mengunggah bukti, lalu menyimpan laporan, status awal, dan metadata bukti ke database dalam transaksi.
+- Kode tiket dan QR token untuk laporan. Kode akses laporan anonim ditampilkan satu kali setelah pengiriman; yang disimpan ke database adalah hash-nya.
+- Skema awal database dan seed data untuk tabel master.
 
-Komponen backend yang sudah tersedia:
-
-- Koneksi PDO bersama melalui `backend/includes/database.php`.
-- Pengaturan session, helper token CSRF, dan validasi request.
-- Pemeriksaan akses berbasis role untuk route yang dilindungi di `index.php`.
-- Handler login/logout Admin dan Satgas di `backend/processes/auth.php`.
-- Pengiriman laporan anonim dan teridentifikasi, beserta validasi dan penyimpanan atomik, di `backend/processes/report.php`.
-- Skema awal 15 tabel dan seed untuk data master.
-
-Penyimpanan laporan kini terhubung ke database untuk laporan anonim maupun teridentifikasi. Pelacakan laporan, pengelolaan kasus, percakapan, edukasi, serta kontak masih belum menjadi alur aplikasi yang sepenuhnya terhubung ke database. Jangan gunakan proyek ini untuk menangani laporan nyata atau sebagai layanan produksi.
+Halaman dashboard, pelacakan laporan, pengelolaan kasus/pengguna, percakapan, edukasi, dan kontak belum seluruhnya terhubung ke alur backend dan database. Beberapa route Satgas di router juga belum memiliki file halaman. Periksa [Routing dan Halaman](#routing-dan-halaman) sebelum mencoba route tersebut.
 
 ## Teknologi
 
-- **PHP** untuk routing halaman dan komponen backend.
-- **MySQL/MariaDB** dengan PDO untuk skema dan koneksi database.
-- **HTML5, CSS3, JavaScript ES Modules** untuk antarmuka.
-- **Bootstrap 5.3.8** dan **Font Awesome 6.7.2**, dimuat melalui CDN.
+- **PHP native** untuk routing dan proses backend.
+- **MySQL/MariaDB** melalui PDO.
+- **HTML5, CSS3, dan JavaScript ES Modules** untuk antarmuka.
+- **Bootstrap 5.3.8** dan **Font Awesome 6.7.2**, dimuat dari CDN.
 
-Repository tidak memiliki `composer.json` atau `package.json`; dependency frontend yang digunakan dimuat dari CDN.
+Repository tidak menggunakan `composer.json` atau `package.json`; dependensi antarmuka dimuat melalui CDN.
 
 ## Struktur Proyek
 
 ```text
 ruang-aman/
-├── index.php                       # Entry point dan pemetaan route
+├── index.php
 ├── backend/
-│   ├── config/
-│   │   ├── app.php                 # Konfigurasi umum aplikasi
-│   │   └── database.php            # Konfigurasi koneksi lokal MySQL
-│   ├── includes/                   # Database, request, session, CSRF, RBAC
-│   ├── processes/                  # Handler autentikasi dan proses lain
-│   ├── tests/                      # Skrip pemeriksaan/pengujian backend
-│   └── README.md                  # Panduan penggunaan komponen backend
+│   ├── config/                 # Konfigurasi aplikasi, database, dan penyimpanan bukti
+│   ├── includes/               # Database, session, CSRF, request, RBAC, helper, upload
+│   ├── processes/              # Handler autentikasi dan pengiriman laporan
+│   ├── tests/                  # Skrip pemeriksaan manual
+│   └── README.md
 ├── database/
-│   ├── schema.sql                  # Skema awal database (15 tabel)
-│   ├── migrations/                 # Folder migration (saat ini belum berisi migration)
+│   ├── schema.sql
+│   ├── migrations/             # Saat ini hanya .gitkeep; belum ada migration
 │   ├── seeds/
-│   │   ├── seed.sql                # Data master
-│   │   └── 01_add_account-admin-satgas_to_users.sql
-│   └── README.md                  # Panduan setup database
+│   │   ├── seed.sql
+│   │   └── 01_add_account-admin-satgas-pelapor_to_users.sql
+│   └── README.md
 ├── frontend/
-│   ├── css/style.css               # Gaya utama
-│   ├── js/layout.js                # Metadata, aset CDN, navbar/footer
-│   ├── js/report-form.js           # Navigasi dan validasi formulir multi-step
-│   ├── images/                     # Logo dan QR
-│   ├── pdf/                        # Contoh bukti laporan
-│   ├── pages/                      # Halaman PHP dan komponen layout
-│   └── README.md                   # Dokumentasi frontend dan formulir pelaporan
-└── docs/
-    ├── mockups/                    # Mockup antarmuka
-    ├── ruangaman-database/         # Dokumentasi dan diagram database
-    ├── template/                   # Template issue
-    └── workflow/                   # Panduan workflow developer dan tech lead
+│   ├── css/style.css
+│   ├── js/                     # layout.js dan report-form.js
+│   ├── images/
+│   ├── pdf/
+│   ├── pages/                  # Halaman PHP; dimuat melalui index.php
+│   └── README.md
+├── docs/
+│   ├── mockups/
+│   ├── ruangaman-database/
+│   ├── template/
+│   └── workflow/
+└── README.md
 ```
+
+`backend/config/database.php` berisi konfigurasi koneksi lokal. File unggahan bukti disimpan di direktori di luar `htdocs`, sesuai konfigurasi pada `backend/config/storage.php`.
 
 ## Persyaratan
 
-- PHP dengan ekstensi PDO MySQL.
+- PHP 8.0 atau lebih baru dengan ekstensi PDO MySQL dan Fileinfo.
 - Apache dan MySQL/MariaDB (misalnya melalui XAMPP), atau PHP CLI dan MySQL/MariaDB.
 - Browser modern.
-- Koneksi internet untuk Bootstrap dan Font Awesome dari CDN.
+- Koneksi internet untuk memuat Bootstrap dan Font Awesome dari CDN.
 
 ## Menjalankan Secara Lokal
 
@@ -99,15 +92,9 @@ ruang-aman/
 3. Buka phpMyAdmin di `http://localhost/phpmyadmin`.
 4. Import `database/schema.sql` untuk membuat database `ruang_aman` dan tabel-tabelnya.
 5. Import `database/seeds/seed.sql` untuk mengisi data master.
-6. Opsional: import `database/seeds/01_add_account-admin-satgas_to_users.sql` untuk menambahkan akun uji Admin dan Satgas.
-7. Sesuaikan `backend/config/database.php` dengan konfigurasi MySQL lokal jika berbeda. Konfigurasi bawaan memakai host `localhost`, port `3306`, database `ruang_aman`, username `root`, dan password kosong.
-8. Buka aplikasi:
-
-   ```text
-   http://localhost/ruang-aman/
-   ```
-
-`index.php` akan membuka halaman login secara default. Halaman aplikasi diakses melalui parameter `page`, misalnya `http://localhost/ruang-aman/index.php?page=beranda`.
+6. Opsional: import `database/seeds/01_add_account-admin-satgas-pelapor_to_users.sql` untuk menambahkan akun uji Admin, Satgas, dan Pelapor. Gunakan hanya untuk pengembangan lokal.
+7. Sesuaikan `backend/config/database.php` jika konfigurasi MySQL berbeda. Nilai bawaan: host `localhost`, port `3306`, database `ruang_aman`, username `root`, dan password kosong.
+8. Buka `http://localhost/ruang-aman/`. Tanpa parameter `page`, aplikasi menampilkan halaman login.
 
 ### PHP Built-in Server
 
@@ -117,28 +104,29 @@ Dari direktori root proyek, jalankan:
 php -S localhost:8000
 ```
 
-Lalu buka `http://localhost:8000/`. Pastikan database MySQL sudah disiapkan apabila menguji fitur backend yang menggunakannya.
+Buka `http://localhost:8000/`. Siapkan database MySQL/MariaDB terlebih dahulu untuk menguji fitur backend yang menggunakannya.
 
-Untuk langkah database lebih lengkap, lihat [database/README.md](database/README.md). Jangan gunakan kredensial bawaan untuk deployment.
+Panduan setup database lebih lengkap tersedia di [database/README.md](database/README.md). Jangan gunakan kredensial bawaan atau akun uji untuk deployment.
 
 ## Routing dan Halaman
 
-Route utama ditangani oleh `index.php` melalui parameter `page`. Beberapa contoh route:
+Route halaman ditentukan di `index.php` menggunakan parameter `page`. Contoh: `http://localhost/ruang-aman/index.php?page=report-form`.
 
-| Area | Nilai `page` |
+| Area | Nilai `page` yang memiliki file halaman |
 | --- | --- |
-| Login dan akses | `login` (satu form untuk semua role; route login lama diarahkan ke sini), `magic-link` |
-| Informasi publik | `beranda`, `edukasi`, `detail-edukasi`, `kontak-darurat`, `detail-kontak` |
-| Pelaporan dan pelacakan | `report-form`, `berhasil`, `berhasil-identitas`, `lacak-laporan` |
-| Pelapor | `dashboard-pelapor`, `detail-laporan` |
-| Satgas | `dashboard-satgas`, `detail-laporan-satgas`, `verifikasi-laporan-satgas`, `hasil-verifikasi-laporan-satgas`, `chat-list`, `chat-detail` |
+| Login dan akses | `login`, `login-pelapor`, `login-satgas`, `login-admin` (semuanya menampilkan form login yang sama), `magic-link` |
+| Informasi publik | `beranda`, `edukasi`, `detail-edukasi`, `kontak-darurat`, `detail-kontak`, `lacak-laporan` |
+| Pelaporan dan pelapor | `report-form`, `berhasil`, `berhasil-identitas`, `dashboard-pelapor`, `detail-laporan` |
+| Satgas | `dashboard-satgas`, `detail-laporan-satgas` |
 | Admin | `dashboard-admin`, `detail-laporan-admin`, `pengguna-admin`, `detail-pengguna-admin`, `form-pengguna-admin` |
 
-Contoh: `http://localhost/ruang-aman/index.php?page=report-form`. Tahap data diri, detail kejadian, pelaku & bukti, dan konfirmasi berada pada satu formulir. Daftar route lainnya mengikuti `index.php`; file di `frontend/pages/` juga mencakup komponen layout yang bukan route mandiri. Lihat [frontend/README.md](frontend/README.md) untuk dokumentasi alur formulir.
+`index.php` juga mencantumkan route `verifikasi-laporan-satgas`, `hasil-verifikasi-laporan-satgas`, `chat-list`, dan `chat-detail`, tetapi file halaman PHP untuk route-route tersebut belum ada di `frontend/pages/`. Route tersebut belum dapat digunakan.
 
-## Pengujian Backend
+Formulir pelaporan memiliki tahap Data Diri, Detail Kejadian, Pelaku & Bukti, dan Konfirmasi dalam satu form. Lihat [frontend/README.md](frontend/README.md) untuk detail alurnya.
 
-Folder `backend/tests/` berisi skrip pemeriksaan untuk koneksi database, autentikasi, session, dan CSRF. Skrip validasi request terpisah berada di `backend/processes/`. Jalankan melalui Apache/PHP setelah database disiapkan, misalnya:
+## Pengujian Manual
+
+Skrip berikut dijalankan melalui Apache/PHP setelah database disiapkan:
 
 ```text
 http://localhost/ruang-aman/backend/tests/test_csrf.php
@@ -146,9 +134,10 @@ http://localhost/ruang-aman/backend/tests/session_test.php
 http://localhost/ruang-aman/backend/tests/test-db.php
 http://localhost/ruang-aman/backend/tests/test_report.php
 http://localhost/ruang-aman/backend/processes/test_request_validation.php
+http://localhost/ruang-aman/backend/processes/test_rbac.php
 ```
 
-Sebagian skrip merupakan halaman uji manual, bukan test suite otomatis. Lihat [backend/README.md](backend/README.md) untuk cara menggunakan helper backend dan panduan pemeriksaan lainnya.
+Sebagian besar skrip merupakan pemeriksaan manual, bukan test suite otomatis. `test_report.php` hanya aktif saat lingkungan aplikasi disetel ke `development`. Baca [backend/README.md](backend/README.md) untuk informasi penggunaan dan prasyarat tiap pemeriksaan.
 
 ## Kontribusi
 
