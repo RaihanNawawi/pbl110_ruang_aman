@@ -1,3 +1,13 @@
+<?php
+require_once __DIR__ . '/../../backend/includes/session.php';
+start_session();
+require_once __DIR__ . '/../../backend/includes/authorization.php';
+
+$footerUser = get_authenticated_user();
+$showCreateReportLink = $footerUser === null
+    || normalize_role($footerUser['role']) === 'pelapor';
+?>
+
     <!-- FOOTER -->
     <footer class="app-footer">
       <div class="container">
@@ -29,7 +39,9 @@
             <div class="footer-links">
               <a href="?page=beranda"> Beranda </a>
 
-              <a href="?page=report-form"> Buat Laporan </a>
+              <?php if ($showCreateReportLink): ?>
+                <a href="?page=report-form"> Buat Laporan </a>
+              <?php endif; ?>
 
               <a href="?page=lacak-laporan"> Lacak Laporan </a>
 

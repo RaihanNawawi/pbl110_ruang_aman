@@ -63,19 +63,19 @@ switch ($page) {
         require_once __DIR__ . '/frontend/pages/berhasil-identitas.php';
         break;
 
-    case 'dashboard-pelapor':
-        require_once __DIR__ . '/frontend/pages/dashboard-pelapor.php';
-        break;
-
     case 'detail-laporan':
         require_once __DIR__ . '/frontend/pages/detail-laporan.php';
         break;
 
-    // Halaman Satgas PPKS
+    // Dashboard bersama dengan konten berdasarkan role pengguna
+    case 'dashboard':
+    case 'dashboard-pelapor':
     case 'dashboard-satgas':
-        require_once __DIR__ . '/frontend/pages/dashboard-satgas.php';
+    case 'dashboard-admin':
+        require_once __DIR__ . '/frontend/pages/dashboard.php';
         break;
 
+    // Halaman Satgas PPKS
     case 'detail-laporan-satgas':
         require_once __DIR__ . '/frontend/pages/detail-laporan-satgas.php';
         break;
@@ -97,10 +97,6 @@ switch ($page) {
         break;
 
     // Halaman Administrator
-    case 'dashboard-admin':
-        require_once __DIR__ . '/frontend/pages/dashboard-admin.php';
-        break;
-
     case 'detail-laporan-admin':
         require_once __DIR__ . '/frontend/pages/detail-laporan-admin.php';
         break;

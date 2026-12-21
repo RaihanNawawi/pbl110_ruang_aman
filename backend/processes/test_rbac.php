@@ -111,13 +111,9 @@ $currentUser = get_authenticated_user();
                 <span><code>/?page=dashboard-satgas</code> (Hanya Satgas)</span>
                 <span class="badge text-bg-success">Satgas</span>
               </a>
-              <a href="../../frontend/pages/dashboard-admin.php" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                <span><code>/frontend/pages/dashboard-admin.php</code> (Uji Direct URL Bypass)</span>
-                <span class="badge text-bg-danger">Direct Guard</span>
-              </a>
-              <a href="../../frontend/pages/dashboard-satgas.php" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                <span><code>/frontend/pages/dashboard-satgas.php</code> (Uji Direct URL Bypass)</span>
-                <span class="badge text-bg-danger">Direct Guard</span>
+              <a href="../../frontend/pages/dashboard.php" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span><code>/frontend/pages/dashboard.php</code> (Uji Akses Langsung)</span>
+                <span class="badge text-bg-danger">Shared Guard</span>
               </a>
               <a href="../../?page=beranda" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                 <span><code>/?page=beranda</code> (Halaman Publik)</span>
