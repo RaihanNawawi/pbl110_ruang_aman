@@ -112,13 +112,14 @@ Panduan setup database lebih lengkap tersedia di [database/README.md](database/R
 
 Route halaman ditentukan di `index.php` menggunakan parameter `page`. Contoh: `http://localhost/ruang-aman/index.php?page=report-form`.
 
-| Area | Nilai `page` yang memiliki file halaman |
+| Area | Route `page` |
 | --- | --- |
 | Login dan akses | `login`, `login-pelapor`, `login-satgas`, `login-admin` (semuanya menampilkan form login yang sama), `magic-link` |
 | Informasi publik | `beranda`, `edukasi`, `detail-edukasi`, `kontak-darurat`, `detail-kontak`, `lacak-laporan` |
-| Pelaporan dan pelapor | `report-form`, `berhasil`, `berhasil-identitas`, `dashboard-pelapor`, `detail-laporan` |
-| Satgas | `dashboard-satgas`, `detail-laporan-satgas` |
-| Admin | `dashboard-admin`, `detail-laporan-admin`, `pengguna-admin`, `detail-pengguna-admin`, `form-pengguna-admin` |
+| Dashboard bersama | `dashboard`, `dashboard-pelapor`, `dashboard-satgas`, `dashboard-admin` (semuanya menampilkan `frontend/pages/dashboard.php`; akses mengikuti role) |
+| Pelaporan dan pelapor | `report-form`, `berhasil`, `berhasil-identitas`, `detail-laporan` |
+| Satgas | `detail-laporan-satgas` |
+| Admin | `detail-laporan-admin`, `pengguna-admin`, `detail-pengguna-admin`, `form-pengguna-admin` |
 
 `index.php` juga mencantumkan route `verifikasi-laporan-satgas`, `hasil-verifikasi-laporan-satgas`, `chat-list`, dan `chat-detail`, tetapi file halaman PHP untuk route-route tersebut belum ada di `frontend/pages/`. Route tersebut belum dapat digunakan.
 

@@ -184,6 +184,11 @@ function require_role($allowedRoles, string $loginRedirect = '?page=login'): voi
 function get_route_access_map(): array
 {
     return [
+        'dashboard' => [
+            'roles' => ['Admin', 'Satgas', 'Pelapor'],
+            'login_redirect' => '?page=login',
+        ],
+
         // Halaman khusus Pelapor
         'dashboard-pelapor' => [
             'roles' => ['Pelapor'],
