@@ -10,6 +10,8 @@ if (form) {
   const reporterEmail = document.getElementById("reporter-email");
   const otherCategoryWrapper = document.getElementById("other-category-wrapper");
   const otherCategory = document.getElementById("other-category");
+  const concernLevel = document.getElementById("concern-level");
+  const concernLevelDescription = document.getElementById("concern-level-description");
   const fileInput = document.getElementById("evidence-files");
   const fileList = document.getElementById("evidence-file-list");
   const stepNames = ["Data Diri", "Detail Kejadian", "Pelaku & Bukti", "Konfirmasi"];
@@ -34,6 +36,12 @@ if (form) {
     otherCategoryWrapper.hidden = !isOther;
     otherCategory.disabled = !isOther;
     otherCategory.required = isOther;
+  }
+
+  function updateConcernLevelDescription() {
+    const option = concernLevel.selectedOptions[0];
+    concernLevelDescription.textContent = option?.dataset.description
+      || "Pilih tingkat yang menggambarkan urgensi dan kebutuhan pertolongan Anda.";
   }
 
   function valueForSummary(name) {
@@ -163,6 +171,9 @@ if (form) {
     if (event.target.name === "perpetrator_category") {
       updateOtherCategory();
     }
+    if (event.target.name === "concern_level") {
+      updateConcernLevelDescription();
+    }
     updateSummary();
   });
 
@@ -207,5 +218,6 @@ if (form) {
 
   updateIdentityFields();
   updateOtherCategory();
+  updateConcernLevelDescription();
   renderStep();
 }

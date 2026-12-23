@@ -36,9 +36,9 @@ Berikut struktur folder database pada project RuangAman:
 ```text
 database/
 ├── migrations/
-│   └── .gitkeep
+│   └── 001_normalize_report_status_and_concern_level.sql
 ├── seeds/
-│   ├── seed.sql
+│   ├── 00_seed.sql
 │   └── 01_add_account-admin-satgas_to_users.sql
 ├── README.md
 └── schema.sql
@@ -49,11 +49,10 @@ Keterangan:
 - `schema.sql`: Berisi struktur database lengkap, termasuk pembuatan 15 tabel.
 - `migrations/`: Menyimpan file SQL untuk perubahan struktur database secara bertahap.
 - `seeds/`: Menyimpan file SQL untuk memasukkan data awal ke dalam tabel.
-- `seed.sql`: Berisi data awal untuk tabel master.
+- `00_seed.sql`: Berisi data awal untuk tabel master.
 - `01_add_account-admin-satgas_to_users.sql`: Menambahkan akun uji untuk login Admin dan Satgas.
 - `README.md`: Berisi panduan setup dan pengelolaan database.
 
-File `.gitkeep` digunakan agar folder migrations tetap tersimpan di repository meskipun belum memiliki file migration.
 
 ## 3. Fungsi Schema, Migration, dan Seed Data
 
@@ -77,7 +76,7 @@ Migration digunakan oleh anggota tim yang sudah memiliki database lokal dan ingi
 
 Folder `seeds/` digunakan untuk menyimpan data awal yang dibutuhkan aplikasi.
 
-Pada project RuangAman, file `seed.sql` berisi data awal untuk empat tabel master, yaitu:
+Pada project RuangAman, file `00_seed.sql` berisi data awal untuk enam tabel master, yaitu:
 
 | Tabel | Jumlah Data |
 |---|---:|
@@ -85,9 +84,11 @@ Pada project RuangAman, file `seed.sql` berisi data awal untuk empat tabel maste
 | categories | 3 |
 | education_categories | 4 |
 | locations | 8 |
-| **Total** | **18** |
+| status | 4 |
+| concern_level | 5 |
+| **Total** | **27** |
 
-Data tersebut digunakan sebagai data awal untuk kebutuhan pengelolaan akun, kategori pelaporan, kategori edukasi, dan lokasi kejadian.
+Data tersebut digunakan sebagai data awal untuk kebutuhan pengelolaan akun, kategori dan lokasi pelaporan, status, tingkat urgensi, serta kategori edukasi.
 
 ## 4. Cara Membuat Database dan Mengimpor Schema
 
@@ -123,11 +124,11 @@ Langkah-langkah:
 2. Pilih database `ruang_aman`.
 3. Klik tab **Import**.
 4. Klik **Choose File**.
-5. Pilih file `database/seeds/seed.sql`.
+5. Pilih file `database/seeds/00_seed.sql`.
 6. Pastikan file menggunakan karakter UTF-8.
 7. Klik **Import** atau **Go**.
 8. Tunggu sampai proses selesai.
-9. Periksa tabel `roles`, `categories`, `education_categories`, dan `locations`.
+9. Periksa tabel `roles`, `categories`, `education_categories`, `locations`, `status`, dan `concern_level`.
 
 Seed data menggunakan `ON DUPLICATE KEY UPDATE` sehingga data dengan ID yang sama tidak dimasukkan ulang sebagai data baru.
 
@@ -138,6 +139,8 @@ SELECT * FROM roles;
 SELECT * FROM categories;
 SELECT * FROM education_categories;
 SELECT * FROM locations;
+SELECT * FROM `status`;
+SELECT * FROM concern_level;
 ```
 
 Pastikan data awal sudah muncul pada masing-masing tabel.
@@ -170,7 +173,7 @@ Jalankan migration sesuai urutan nomor file.
 - Jika terjadi error, selesaikan masalah terlebih dahulu sebelum menjalankan migration berikutnya.
 - Koordinasikan perubahan struktur database dengan tim Planning.
 
-Saat ini folder `migrations/` belum memiliki file migration SQL dan baru berisi `.gitkeep`. Panduan ini digunakan ketika file migration sudah tersedia.
+Migration `001_normalize_report_status_and_concern_level.sql` menambah data master status dan tingkat urgensi, memindahkan nilai status/urgensi laporan ke foreign keys, lalu menghapus kolom QR, `priority`, `updated_at`, dan tabel `status_histories`. Migration ini menghapus data riwayat status dan hanya boleh dijalankan satu kali. Cadangkan database terlebih dahulu.
 
 ## 7. Aturan Pembuatan Migration
 
@@ -222,7 +225,7 @@ Berikut urutan yang perlu dilakukan anggota Tim Execution ketika pertama kali me
 4. Buka phpMyAdmin melalui browser.
 5. Import `database/schema.sql`.
 6. Pilih database `ruang_aman`.
-7. Import `database/seeds/seed.sql`.
+7. Import `database/seeds/00_seed.sql`.
 8. Opsional, import `database/seeds/01_add_account-admin-satgas_to_users.sql` untuk menyiapkan akun uji Admin dan Satgas.
 9. Periksa seluruh tabel melalui menu Structure.
 10. Periksa data awal melalui masing-masing tabel master.
@@ -250,8 +253,8 @@ Pengujian dilakukan melalui phpMyAdmin untuk memastikan proses setup database be
 Hasil pengujian menunjukkan bahwa:
 - Database `ruang_aman` berhasil dibuat.
 - Sebanyak 15 tabel berhasil dibuat sesuai file `schema.sql`.
-- Data awal dari `seed.sql` berhasil dimasukkan ke 4 tabel master.
-- Total terdapat 18 data awal yang berhasil dimasukkan.
+- Data awal dari `00_seed.sql` disediakan untuk 6 tabel master.
+- Total terdapat 27 data awal yang disediakan.
 
 ### Screenshot Hasil Pengujian
 

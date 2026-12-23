@@ -27,7 +27,7 @@ Komponen yang telah tersedia:
 - Handler login untuk akun Admin, Satgas, dan Pelapor, serta logout.
 - Pemeriksaan akses berbasis role (RBAC) untuk route tertentu.
 - Pemrosesan laporan yang memvalidasi request dan CSRF, mengunggah bukti, lalu menyimpan laporan, status awal, dan metadata bukti ke database dalam transaksi.
-- Kode tiket dan QR token untuk laporan. Kode akses laporan anonim ditampilkan satu kali setelah pengiriman; yang disimpan ke database adalah hash-nya.
+- Kode tiket untuk laporan. Kode akses laporan anonim ditampilkan satu kali setelah pengiriman; yang disimpan ke database adalah hash-nya.
 - Skema awal database dan seed data untuk tabel master.
 
 Halaman dashboard, pelacakan laporan, pengelolaan kasus/pengguna, percakapan, edukasi, dan kontak belum seluruhnya terhubung ke alur backend dan database. Beberapa route Satgas di router juga belum memiliki file halaman. Periksa [Routing dan Halaman](#routing-dan-halaman) sebelum mencoba route tersebut.
@@ -54,9 +54,9 @@ ruang-aman/
 │   └── README.md
 ├── database/
 │   ├── schema.sql
-│   ├── migrations/             # Saat ini hanya .gitkeep; belum ada migration
+│   ├── migrations/             # Perubahan skema untuk database yang sudah ada
 │   ├── seeds/
-│   │   ├── seed.sql
+│   │   ├── 00_seed.sql
 │   │   └── 01_add_account-admin-satgas-pelapor_to_users.sql
 │   └── README.md
 ├── frontend/
@@ -91,7 +91,7 @@ ruang-aman/
 2. Nyalakan **Apache** dan **MySQL** melalui XAMPP Control Panel.
 3. Buka phpMyAdmin di `http://localhost/phpmyadmin`.
 4. Import `database/schema.sql` untuk membuat database `ruang_aman` dan tabel-tabelnya.
-5. Import `database/seeds/seed.sql` untuk mengisi data master.
+5. Import `database/seeds/00_seed.sql` untuk mengisi data master.
 6. Opsional: import `database/seeds/01_add_account-admin-satgas-pelapor_to_users.sql` untuk menambahkan akun uji Admin, Satgas, dan Pelapor. Gunakan hanya untuk pengembangan lokal.
 7. Sesuaikan `backend/config/database.php` jika konfigurasi MySQL berbeda. Nilai bawaan: host `localhost`, port `3306`, database `ruang_aman`, username `root`, dan password kosong.
 8. Buka `http://localhost/ruang-aman/`. Tanpa parameter `page`, aplikasi menampilkan halaman login.

@@ -35,7 +35,6 @@ try {
         csrf_require_valid_request();
 
         $beforeReports = (int) $pdo->query('SELECT COUNT(*) FROM reports')->fetchColumn();
-        $beforeHistories = (int) $pdo->query('SELECT COUNT(*) FROM status_histories')->fetchColumn();
 
         $sampleInput = [
             'report_mode' => 'anonymous',
@@ -66,28 +65,26 @@ try {
         }
 
         $afterReports = (int) $pdo->query('SELECT COUNT(*) FROM reports')->fetchColumn();
-        $afterHistories = (int) $pdo->query('SELECT COUNT(*) FROM status_histories')->fetchColumn();
 
         $rollbackTestResult = [
-            'passed' => $rolledBack && $beforeReports === $afterReports && $beforeHistories === $afterHistories,
+            'passed' => $rolledBack && $beforeReports === $afterReports,
             'before_reports' => $beforeReports,
             'after_reports' => $afterReports,
-            'before_histories' => $beforeHistories,
-            'after_histories' => $afterHistories,
         ];
     }
 
     $recentReports = $pdo->query(
         'SELECT r.id_report, r.ticket_code, r.report_mode, r.id_user,
-                c.category_name, l.location_name, r.status,
+                c.category_name, l.location_name, s.status_name,
+                cl.level_value, cl.level_name,
                 r.access_code IS NOT NULL AS has_access_hash,
                 LEFT(r.access_code, 7) AS access_hash_prefix,
-                LEFT(r.qr_token, 12) AS qr_prefix,
-                (SELECT COUNT(*) FROM status_histories sh WHERE sh.id_report = r.id_report) AS history_count,
                 r.created_at
          FROM reports r
          INNER JOIN categories c ON c.id_category = r.id_category
          INNER JOIN locations l ON l.id_location = r.id_location
+         INNER JOIN status s ON s.id_status = r.id_status
+         INNER JOIN concern_level cl ON cl.id_concern_level = r.id_concern_level
          ORDER BY r.id_report DESC
          LIMIT 10'
     )->fetchAll();
@@ -125,8 +122,7 @@ $today = date('Y-m-d');
       <div class="alert <?= $rollbackTestResult['passed'] ? 'alert-success' : 'alert-danger' ?>">
         <strong>Uji Rollback Transaction:</strong>
         <?= $rollbackTestResult['passed'] ? 'LOLOS' : 'GAGAL' ?> —
-        <code>reports</code>: <?= $rollbackTestResult['before_reports'] ?> &rarr; <?= $rollbackTestResult['after_reports'] ?>,
-        <code>status_histories</code>: <?= $rollbackTestResult['before_histories'] ?> &rarr; <?= $rollbackTestResult['after_histories'] ?>.
+        <code>reports</code>: <?= $rollbackTestResult['before_reports'] ?> &rarr; <?= $rollbackTestResult['after_reports'] ?>.
       </div>
     <?php endif; ?>
 
@@ -243,14 +239,13 @@ $today = date('Y-m-d');
                 <th>Kategori</th>
                 <th>Lokasi</th>
                 <th>Status</th>
+                <th>Urgensi</th>
                 <th>Access Hash</th>
-                <th>QR Prefix</th>
-                <th>Histories</th>
               </tr>
             </thead>
             <tbody>
               <?php if (count($recentReports) === 0): ?>
-                <tr><td colspan="10" class="text-center text-body-secondary py-3">Belum ada laporan tersimpan.</td></tr>
+                <tr><td colspan="9" class="text-center text-body-secondary py-3">Belum ada laporan tersimpan.</td></tr>
               <?php else: ?>
                 <?php foreach ($recentReports as $row): ?>
                   <tr>
@@ -260,10 +255,9 @@ $today = date('Y-m-d');
                     <td><?= $row['id_user'] === null ? '<code>NULL</code>' : (int) $row['id_user'] ?></td>
                     <td><?= escape_html((string) $row['category_name']) ?></td>
                     <td><?= escape_html((string) $row['location_name']) ?></td>
-                    <td><span class="badge text-bg-primary"><?= escape_html((string) $row['status']) ?></span></td>
+                    <td><span class="badge text-bg-primary"><?= escape_html((string) $row['status_name']) ?></span></td>
+                    <td><?= escape_html((string) $row['level_value']) ?> / 5 · <?= escape_html((string) $row['level_name']) ?></td>
                     <td class="font-monospace"><?= $row['has_access_hash'] ? escape_html((string) $row['access_hash_prefix']) . '...' : '<code>NULL</code>' ?></td>
-                    <td class="font-monospace"><?= escape_html((string) $row['qr_prefix']) ?>...</td>
-                    <td><?= (int) $row['history_count'] ?></td>
                   </tr>
                 <?php endforeach; ?>
               <?php endif; ?>

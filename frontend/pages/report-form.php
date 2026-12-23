@@ -54,6 +54,33 @@ $locations = [
     'Media Digital / Online',
     'Lokasi Lainnya',
 ];
+$concernLevels = [
+    [
+        'level_value' => 1,
+        'level_name' => 'Rendah',
+        'description' => 'Tidak ada bahaya langsung; kebutuhan informasi atau dukungan awal.',
+    ],
+    [
+        'level_value' => 2,
+        'level_name' => 'Sedang',
+        'description' => 'Situasi mengganggu kenyamanan atau keamanan dan perlu ditindaklanjuti.',
+    ],
+    [
+        'level_value' => 3,
+        'level_name' => 'Tinggi',
+        'description' => 'Dampak serius atau berulang yang perlu mendapat penanganan segera.',
+    ],
+    [
+        'level_value' => 4,
+        'level_name' => 'Sangat tinggi',
+        'description' => 'Risiko tinggi terhadap keamanan yang membutuhkan respons cepat.',
+    ],
+    [
+        'level_value' => 5,
+        'level_name' => 'Darurat',
+        'description' => 'Ada bahaya langsung atau kebutuhan pertolongan segera.',
+    ],
+];
 
 try {
     $pdo = getDBConnection();
@@ -75,6 +102,15 @@ try {
     $dbLocations = $pdo->query('SELECT location_name FROM locations ORDER BY id_location ASC')->fetchAll(PDO::FETCH_COLUMN);
     if (is_array($dbLocations) && count($dbLocations) > 0) {
         $locations = array_map('strval', $dbLocations);
+    }
+
+    $dbConcernLevels = $pdo->query(
+        'SELECT level_value, level_name, description
+         FROM concern_level
+         ORDER BY level_value ASC'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (count($dbConcernLevels) > 0) {
+        $concernLevels = $dbConcernLevels;
     }
 } catch (Throwable $exception) {
     error_log('Gagal memuat data master form laporan: ' . $exception->getMessage());
@@ -307,13 +343,16 @@ $todayDate = date('Y-m-d');
                 <label for="concern-level" class="form-label">Tingkat urgensi / keparahan <span class="text-danger">*</span></label>
                 <select class="form-select" id="concern-level" name="concern_level" required>
                   <option value="">Pilih tingkat urgensi</option>
-                  <option value="1" <?= $oldConcernLevel === '1' ? 'selected' : '' ?>>1 - Rendah</option>
-                  <option value="2" <?= $oldConcernLevel === '2' ? 'selected' : '' ?>>2 - Sedang</option>
-                  <option value="3" <?= $oldConcernLevel === '3' ? 'selected' : '' ?>>3 - Tinggi</option>
-                  <option value="4" <?= $oldConcernLevel === '4' ? 'selected' : '' ?>>4 - Sangat tinggi</option>
-                  <option value="5" <?= $oldConcernLevel === '5' ? 'selected' : '' ?>>5 - Darurat</option>
+                  <?php foreach ($concernLevels as $level): ?>
+                    <option
+                      value="<?= (int) $level['level_value'] ?>"
+                      data-description="<?= escape_html((string) $level['description']) ?>"
+                      <?= $oldConcernLevel === (string) $level['level_value'] ? 'selected' : '' ?>>
+                      <?= (int) $level['level_value'] ?> - <?= escape_html((string) $level['level_name']) ?>
+                    </option>
+                  <?php endforeach; ?>
                 </select>
-                <div class="form-text">Pilih tingkat yang menggambarkan kekhawatiran Anda.</div>
+                <div class="form-text" id="concern-level-description" aria-live="polite">Pilih tingkat yang menggambarkan urgensi dan kebutuhan pertolongan Anda.</div>
               </div>
 
               <div class="mb-3">
