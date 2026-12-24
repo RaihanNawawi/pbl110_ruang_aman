@@ -120,6 +120,7 @@ $oldReportMode = (string) ($oldInput['report_mode'] ?? ($isAuthenticatedReporter
 $oldIdentityNumber = $isAuthenticatedReporter
     ? $sessionIdentityNumber
     : (string) ($oldInput['identity_number'] ?? '');
+$oldReporterName = (string) ($oldInput['reporter_name'] ?? ($loginUser['name'] ?? ''));
 $oldEmail = $isAuthenticatedReporter
     ? (string) ($loginUser['email'] ?? '')
     : (string) ($oldInput['email'] ?? '');
@@ -218,10 +219,14 @@ $todayDate = date('Y-m-d');
               </fieldset>
 
               <div id="anonymous-message" class="alert alert-info" role="status" hidden>
-                Anda memilih melapor secara anonim. NIM/NIP dan email tidak perlu diisi.
+                Anda memilih melapor secara anonim. Nama, NIM/NIP, dan email tidak perlu diisi.
               </div>
 
               <div id="identity-fields" hidden>
+                <div class="mb-3">
+                  <label for="reporter-name" class="form-label">Nama Pelapor <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="reporter-name" name="reporter_name" maxlength="100" value="<?= escape_html($oldReporterName) ?>" autocomplete="name" required disabled>
+                </div>
                 <div class="mb-3">
                   <label for="identity-number" class="form-label">NIM / NIP <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="identity-number" name="identity_number" maxlength="50" value="<?= escape_html($oldIdentityNumber) ?>" autocomplete="off" required disabled>
@@ -378,6 +383,7 @@ $todayDate = date('Y-m-d');
                 <h3 class="h6 fw-bold mb-3" id="confirmation-identity-heading">Data Diri</h3>
                 <dl class="row small mb-0">
                   <dt class="col-sm-4 text-body-secondary fw-normal">Jenis Pelaporan</dt><dd class="col-sm-8 fw-semibold" data-summary="report_mode">-</dd>
+                  <dt class="col-sm-4 text-body-secondary fw-normal" data-identity-summary-label>Nama Pelapor</dt><dd class="col-sm-8 fw-semibold" data-summary="reporter_name" data-identity-summary-value>-</dd>
                   <dt class="col-sm-4 text-body-secondary fw-normal" data-identity-summary-label>NIM / NIP</dt><dd class="col-sm-8 fw-semibold" data-summary="identity_number" data-identity-summary-value>-</dd>
                   <dt class="col-sm-4 text-body-secondary fw-normal" data-identity-summary-label>Email</dt><dd class="col-sm-8 fw-semibold" data-summary="email" data-identity-summary-value>-</dd>
                   <dt class="col-sm-4 text-body-secondary fw-normal" data-anonymous-summary-label hidden>Informasi anonim</dt><dd class="col-sm-8 fw-semibold" data-anonymous-summary-value hidden>Identitas tidak dicantumkan.</dd>

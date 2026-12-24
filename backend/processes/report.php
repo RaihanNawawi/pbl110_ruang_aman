@@ -227,6 +227,7 @@ function report_validate_submission(array $input, PDO $pdo): array
 
     $labels = [
         'report_mode' => 'Jenis pelaporan',
+        'reporter_name' => 'Nama pelapor',
         'identity_number' => 'NIM / NIP',
         'email' => 'Email aktif',
         'category' => 'Kategori kasus',
@@ -240,6 +241,7 @@ function report_validate_submission(array $input, PDO $pdo): array
     ];
 
     if ($reportMode === 'identified') {
+        $rules['reporter_name'] = ['required', 'string', 'min:2', 'max:100'];
         $rules['identity_number'] = ['required', 'string', 'min:3', 'max:50'];
         $rules['email'] = ['required', 'email', 'max:100'];
     }
@@ -362,6 +364,9 @@ function report_validate_submission(array $input, PDO $pdo): array
         'errors' => [],
         'payload' => [
             'report_mode' => $reportMode,
+            'reporter_name' => $reportMode === 'identified'
+                ? trim((string) $input['reporter_name'])
+                : null,
             'identity_number' => $reportMode === 'identified'
                 ? trim((string) $input['identity_number'])
                 : null,
@@ -388,10 +393,11 @@ function report_validate_submission(array $input, PDO $pdo): array
 function report_resolve_identified_user(
     PDO $pdo,
     string $email,
+    string $reporterName,
     string $identityNumber
 ): int {
     $stmt = $pdo->prepare(
-        'SELECT id_user, identity_number, account_status
+        'SELECT id_user, name, identity_number, password, account_status
          FROM users
          WHERE email = :email
          LIMIT 1'
@@ -411,21 +417,36 @@ function report_resolve_identified_user(
         }
 
         $userId = (int) $existingUser['id_user'];
+        $updates = [];
+        $updateParams = ['id_user' => $userId];
 
         if (
             trim((string) ($existingUser['identity_number'] ?? '')) === ''
             && $identityNumber !== ''
         ) {
-            $updateStmt = $pdo->prepare(
-                'UPDATE users
-                 SET identity_number = :identity_number
-                 WHERE id_user = :id_user'
-            );
+            $updates[] = 'identity_number = :identity_number';
+            $updateParams['identity_number'] = $identityNumber;
+        }
 
-            $updateStmt->execute([
-                'identity_number' => $identityNumber,
-                'id_user' => $userId,
-            ]);
+        if (trim((string) ($existingUser['name'] ?? '')) === '') {
+            $updates[] = 'name = :name';
+            $updateParams['name'] = $reporterName;
+        }
+
+        if (trim((string) ($existingUser['password'] ?? '')) === '') {
+            $updates[] = 'password = :password';
+            $updateParams['password'] = password_hash(
+                $identityNumber,
+                PASSWORD_DEFAULT
+            );
+        }
+
+        if (count($updates) > 0) {
+            $updateStmt = $pdo->prepare(
+                'UPDATE users SET ' . implode(', ', $updates)
+                . ' WHERE id_user = :id_user'
+            );
+            $updateStmt->execute($updateParams);
         }
 
         return $userId;
@@ -452,12 +473,16 @@ function report_resolve_identified_user(
     $insertUserStmt = $pdo->prepare(
         'INSERT INTO users (
             id_role,
+            name,
             email,
+            password,
             identity_number,
             account_status
         ) VALUES (
             :id_role,
+            :name,
             :email,
+            :password,
             :identity_number,
             :account_status
         )'
@@ -465,7 +490,9 @@ function report_resolve_identified_user(
 
     $insertUserStmt->execute([
         'id_role' => (int) $pelaporRoleId,
+        'name' => $reporterName,
         'email' => $email,
+        'password' => password_hash($identityNumber, PASSWORD_DEFAULT),
         'identity_number' => $identityNumber,
         'account_status' => 'active',
     ]);
@@ -496,6 +523,7 @@ function report_store_submission(
             $userId = report_resolve_identified_user(
                 $pdo,
                 (string) $payload['email'],
+                (string) $payload['reporter_name'],
                 (string) $payload['identity_number']
             );
         }
@@ -620,6 +648,7 @@ function report_extract_old_input(array $input): array
 {
     $allowedFields = [
         'report_mode',
+        'reporter_name',
         'identity_number',
         'email',
         'category',

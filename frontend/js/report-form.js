@@ -6,6 +6,7 @@ if (form) {
   const stepStatus = document.getElementById("current-step-status");
   const identityFields = document.getElementById("identity-fields");
   const anonymousMessage = document.getElementById("anonymous-message");
+  const reporterName = document.getElementById("reporter-name");
   const identityNumber = document.getElementById("identity-number");
   const reporterEmail = document.getElementById("reporter-email");
   const otherCategoryWrapper = document.getElementById("other-category-wrapper");
@@ -26,6 +27,8 @@ if (form) {
 
     identityFields.hidden = !identified;
     anonymousMessage.hidden = identified || !selectedValue("report_mode");
+    reporterName.disabled = !identified;
+    reporterName.required = identified;
     identityNumber.disabled = !identified;
     reporterEmail.disabled = !identified;
   }
@@ -71,6 +74,7 @@ if (form) {
 
     const summaryValues = {
       report_mode: identified ? "Teridentifikasi" : selectedValue("report_mode") ? "Anonim" : "",
+      reporter_name: identified ? valueForSummary("reporter_name") : "",
       identity_number: identified ? valueForSummary("identity_number") : "",
       email: identified ? valueForSummary("email") : "",
       category: selectedValue("category"),
