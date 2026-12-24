@@ -73,19 +73,19 @@ $dashboardDescriptions = [
 $statisticsByRole = [
     'admin' => [
         ['label' => 'Total Laporan', 'value' => '66', 'icon' => 'fa-file-lines', 'color' => 'primary'],
-        ['label' => 'Laporan Baru', 'value' => '12', 'icon' => 'fa-file-circle-plus', 'color' => 'warning'],
+        ['label' => 'Diterima', 'value' => '12', 'icon' => 'fa-file-circle-plus', 'color' => 'warning'],
         ['label' => 'Dalam Proses', 'value' => '18', 'icon' => 'fa-spinner', 'color' => 'info'],
         ['label' => 'Selesai', 'value' => '32', 'icon' => 'fa-circle-check', 'color' => 'success'],
     ],
     'satgas' => [
         ['label' => 'Total Laporan', 'value' => '4', 'icon' => 'fa-file-lines', 'color' => 'primary'],
-        ['label' => 'Laporan Baru', 'value' => '0', 'icon' => 'fa-file-circle-plus', 'color' => 'warning'],
+        ['label' => 'Diterima', 'value' => '0', 'icon' => 'fa-file-circle-plus', 'color' => 'warning'],
         ['label' => 'Dalam Proses', 'value' => '2', 'icon' => 'fa-spinner', 'color' => 'info'],
         ['label' => 'Selesai', 'value' => '1', 'icon' => 'fa-circle-check', 'color' => 'success'],
     ],
     'pelapor' => [
         ['label' => 'Total Laporan', 'value' => '3', 'icon' => 'fa-file-lines', 'color' => 'primary'],
-        ['label' => 'Laporan Baru', 'value' => '0', 'icon' => 'fa-file-circle-plus', 'color' => 'warning'],
+        ['label' => 'Diterima', 'value' => '0', 'icon' => 'fa-file-circle-plus', 'color' => 'warning'],
         ['label' => 'Dalam Proses', 'value' => '2', 'icon' => 'fa-spinner', 'color' => 'info'],
         ['label' => 'Selesai', 'value' => '1', 'icon' => 'fa-circle-check', 'color' => 'success'],
     ],
@@ -95,8 +95,8 @@ $reportsByRole = [
     'admin' => [
         [
             'ticket' => 'RA-20260928-7F3K9',
-            'status' => 'new',
-            'status_label' => 'Laporan Baru',
+            'status' => 'accepted',
+            'status_label' => 'Diterima',
             'status_class' => 'text-bg-warning',
             'category' => 'verbal',
             'category_label' => 'Verbal',
@@ -107,8 +107,8 @@ $reportsByRole = [
         ],
         [
             'ticket' => 'RA-20260928-2KBL1',
-            'status' => 'new',
-            'status_label' => 'Laporan Baru',
+            'status' => 'accepted',
+            'status_label' => 'Diterima',
             'status_class' => 'text-bg-warning',
             'category' => 'cyberbullying',
             'category_label' => 'Cyberbullying',
@@ -119,8 +119,8 @@ $reportsByRole = [
         ],
         [
             'ticket' => 'RA-20260927-9Q2M4',
-            'status' => 'new',
-            'status_label' => 'Laporan Baru',
+            'status' => 'accepted',
+            'status_label' => 'Diterima',
             'status_class' => 'text-bg-warning',
             'category' => 'nonverbal',
             'category_label' => 'Nonverbal',
@@ -133,8 +133,8 @@ $reportsByRole = [
     'satgas' => [
         [
             'ticket' => 'RA-20260928-7F3K9',
-            'status' => 'progress',
-            'status_label' => 'Dalam Penanganan',
+            'status' => 'processing',
+            'status_label' => 'Diproses',
             'status_class' => 'bg-success-subtle text-success-emphasis',
             'category' => 'verbal',
             'category_label' => 'Verbal',
@@ -146,8 +146,8 @@ $reportsByRole = [
         ],
         [
             'ticket' => 'RA-20260927-9Q2M4',
-            'status' => 'waiting',
-            'status_label' => 'Menunggu Informasi',
+            'status' => 'processing',
+            'status_label' => 'Diproses',
             'status_class' => 'bg-warning-subtle text-warning-emphasis',
             'category' => 'nonverbal',
             'category_label' => 'Nonverbal',
@@ -159,8 +159,8 @@ $reportsByRole = [
         ],
         [
             'ticket' => 'RA-20260926-1A8Q7',
-            'status' => 'progress',
-            'status_label' => 'Dalam Penanganan',
+            'status' => 'processing',
+            'status_label' => 'Diproses',
             'status_class' => 'bg-success-subtle text-success-emphasis',
             'category' => 'cyberbullying',
             'category_label' => 'Cyberbullying',
@@ -187,8 +187,8 @@ $reportsByRole = [
     'pelapor' => [
         [
             'ticket' => 'RA-20261018-4K7P2',
-            'status' => 'verifying',
-            'status_label' => 'Dalam Verifikasi',
+            'status' => 'verified',
+            'status_label' => 'Diverifikasi',
             'status_class' => 'text-bg-warning',
             'category' => 'verbal',
             'category_label' => 'Verbal',
@@ -199,8 +199,8 @@ $reportsByRole = [
         ],
         [
             'ticket' => 'RA-20261012-8M3Q1',
-            'status' => 'progress',
-            'status_label' => 'Dalam Penanganan',
+            'status' => 'processing',
+            'status_label' => 'Diproses',
             'status_class' => 'text-bg-primary',
             'category' => 'nonverbal',
             'category_label' => 'Nonverbal',
@@ -389,10 +389,9 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
                 <label for="filter-status-laporan" class="form-label">Status Laporan</label>
                 <select class="form-select" id="filter-status-laporan" data-report-status>
                   <option value="">Semua Status</option>
-                  <option value="new">Laporan Baru</option>
-                  <option value="verifying">Dalam Verifikasi</option>
-                  <option value="progress">Dalam Penanganan</option>
-                  <option value="waiting">Menunggu Informasi</option>
+                  <option value="accepted">Diterima</option>
+                  <option value="verified">Diverifikasi</option>
+                  <option value="processing">Diproses</option>
                   <option value="completed">Selesai</option>
                 </select>
               </div>
@@ -472,8 +471,8 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
 
         <section class="row g-3 mb-4" aria-label="Ringkasan laporan berdasarkan status">
           <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Total Laporan</div><div class="fs-4 fw-bold">66</div></div></div>
-          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Dalam Proses</div><div class="fs-4 fw-bold text-primary">18</div></div></div>
-          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Menunggu Informasi</div><div class="fs-4 fw-bold text-warning-emphasis">6</div></div></div>
+          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Diproses</div><div class="fs-4 fw-bold text-primary">24</div></div></div>
+          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Diverifikasi</div><div class="fs-4 fw-bold text-warning-emphasis">18</div></div></div>
           <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Selesai</div><div class="fs-4 fw-bold text-success">32</div></div></div>
         </section>
 
@@ -495,9 +494,9 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
               <h3 class="h5 fw-bold mb-1">Distribusi Status Laporan</h3>
               <p class="small text-muted mb-4">Perkembangan laporan berdasarkan status penanganan.</p>
               <div class="d-flex flex-column gap-3">
-                <div><div class="d-flex justify-content-between small mb-1"><span>Laporan Baru</span><strong>10</strong></div><div class="progress" role="progressbar" aria-label="10 laporan baru dari 66" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-warning" style="width:15.2%"></div></div></div>
-                <div><div class="d-flex justify-content-between small mb-1"><span>Dalam Penanganan</span><strong>18</strong></div><div class="progress" role="progressbar" aria-label="18 laporan dalam penanganan dari 66" aria-valuenow="27" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-primary" style="width:27.3%"></div></div></div>
-                <div><div class="d-flex justify-content-between small mb-1"><span>Menunggu Informasi</span><strong>6</strong></div><div class="progress" role="progressbar" aria-label="6 laporan menunggu informasi dari 66" aria-valuenow="9" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-info" style="width:9.1%"></div></div></div>
+                <div><div class="d-flex justify-content-between small mb-1"><span>Diterima</span><strong>10</strong></div><div class="progress" role="progressbar" aria-label="10 laporan diterima dari 66" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-warning" style="width:15.2%"></div></div></div>
+                <div><div class="d-flex justify-content-between small mb-1"><span>Diverifikasi</span><strong>18</strong></div><div class="progress" role="progressbar" aria-label="18 laporan diverifikasi dari 66" aria-valuenow="27" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-info" style="width:27.3%"></div></div></div>
+                <div><div class="d-flex justify-content-between small mb-1"><span>Diproses</span><strong>24</strong></div><div class="progress" role="progressbar" aria-label="24 laporan diproses dari 66" aria-valuenow="36" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-primary" style="width:36.4%"></div></div></div>
                 <div><div class="d-flex justify-content-between small mb-1"><span>Selesai</span><strong>32</strong></div><div class="progress" role="progressbar" aria-label="32 laporan selesai dari 66" aria-valuenow="48" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-success" style="width:48.5%"></div></div></div>
               </div>
             </div>

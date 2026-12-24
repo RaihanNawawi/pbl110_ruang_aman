@@ -116,33 +116,6 @@ function report_generate_access_code(int $length = 10): string
 
 
 /**
- * Menghasilkan QR token unik.
- */
-function report_generate_qr_token(PDO $pdo, int $maxAttempts = 10): string
-{
-    $checkStmt = $pdo->prepare(
-        'SELECT 1 FROM reports WHERE qr_token = :qr_token LIMIT 1'
-    );
-
-    for ($attempt = 0; $attempt < $maxAttempts; $attempt++) {
-        $candidate = bin2hex(random_bytes(32));
-
-        $checkStmt->execute([
-            'qr_token' => $candidate
-        ]);
-
-        if ($checkStmt->fetchColumn() === false) {
-            return $candidate;
-        }
-    }
-
-    throw new RuntimeException(
-        'Gagal menghasilkan QR token unik setelah beberapa percobaan.'
-    );
-}
-
-
-/**
  * Memvalidasi kategori kasus terhadap tabel categories.
  */
 function report_find_category_id(PDO $pdo, string $categoryInput): ?int
@@ -254,6 +227,7 @@ function report_validate_submission(array $input, PDO $pdo): array
 
     $labels = [
         'report_mode' => 'Jenis pelaporan',
+        'reporter_name' => 'Nama pelapor',
         'identity_number' => 'NIM / NIP',
         'email' => 'Email aktif',
         'category' => 'Kategori kasus',
@@ -267,6 +241,7 @@ function report_validate_submission(array $input, PDO $pdo): array
     ];
 
     if ($reportMode === 'identified') {
+        $rules['reporter_name'] = ['required', 'string', 'min:2', 'max:100'];
         $rules['identity_number'] = ['required', 'string', 'min:3', 'max:50'];
         $rules['email'] = ['required', 'email', 'max:100'];
     }
@@ -323,6 +298,29 @@ function report_validate_submission(array $input, PDO $pdo): array
         }
     }
 
+    $concernLevelId = null;
+
+    if (!validation_has_error($errors, 'concern_level')) {
+        $concernLevelStmt = $pdo->prepare(
+            'SELECT id_concern_level
+             FROM concern_level
+             WHERE level_value = :level_value
+             LIMIT 1'
+        );
+        $concernLevelStmt->execute([
+            'level_value' => (int) $input['concern_level'],
+        ]);
+        $concernLevelId = $concernLevelStmt->fetchColumn();
+
+        if ($concernLevelId === false) {
+            $errors['concern_level'] =
+                'Tingkat urgensi tidak ditemukan pada data master.';
+            $concernLevelId = null;
+        } else {
+            $concernLevelId = (int) $concernLevelId;
+        }
+    }
+
     // Validasi status akun untuk laporan teridentifikasi.
     if (
         $reportMode === 'identified'
@@ -366,6 +364,9 @@ function report_validate_submission(array $input, PDO $pdo): array
         'errors' => [],
         'payload' => [
             'report_mode' => $reportMode,
+            'reporter_name' => $reportMode === 'identified'
+                ? trim((string) $input['reporter_name'])
+                : null,
             'identity_number' => $reportMode === 'identified'
                 ? trim((string) $input['identity_number'])
                 : null,
@@ -380,7 +381,7 @@ function report_validate_submission(array $input, PDO $pdo): array
             'perpetrator_description' => trim(
                 (string) $input['perpetrator_description']
             ),
-            'concern_level' => (int) trim((string) $input['concern_level']),
+            'id_concern_level' => $concernLevelId,
         ],
     ];
 }
@@ -392,10 +393,11 @@ function report_validate_submission(array $input, PDO $pdo): array
 function report_resolve_identified_user(
     PDO $pdo,
     string $email,
+    string $reporterName,
     string $identityNumber
 ): int {
     $stmt = $pdo->prepare(
-        'SELECT id_user, identity_number, account_status
+        'SELECT id_user, name, identity_number, password, account_status
          FROM users
          WHERE email = :email
          LIMIT 1'
@@ -415,21 +417,36 @@ function report_resolve_identified_user(
         }
 
         $userId = (int) $existingUser['id_user'];
+        $updates = [];
+        $updateParams = ['id_user' => $userId];
 
         if (
             trim((string) ($existingUser['identity_number'] ?? '')) === ''
             && $identityNumber !== ''
         ) {
-            $updateStmt = $pdo->prepare(
-                'UPDATE users
-                 SET identity_number = :identity_number
-                 WHERE id_user = :id_user'
-            );
+            $updates[] = 'identity_number = :identity_number';
+            $updateParams['identity_number'] = $identityNumber;
+        }
 
-            $updateStmt->execute([
-                'identity_number' => $identityNumber,
-                'id_user' => $userId,
-            ]);
+        if (trim((string) ($existingUser['name'] ?? '')) === '') {
+            $updates[] = 'name = :name';
+            $updateParams['name'] = $reporterName;
+        }
+
+        if (trim((string) ($existingUser['password'] ?? '')) === '') {
+            $updates[] = 'password = :password';
+            $updateParams['password'] = password_hash(
+                $identityNumber,
+                PASSWORD_DEFAULT
+            );
+        }
+
+        if (count($updates) > 0) {
+            $updateStmt = $pdo->prepare(
+                'UPDATE users SET ' . implode(', ', $updates)
+                . ' WHERE id_user = :id_user'
+            );
+            $updateStmt->execute($updateParams);
         }
 
         return $userId;
@@ -456,12 +473,16 @@ function report_resolve_identified_user(
     $insertUserStmt = $pdo->prepare(
         'INSERT INTO users (
             id_role,
+            name,
             email,
+            password,
             identity_number,
             account_status
         ) VALUES (
             :id_role,
+            :name,
             :email,
+            :password,
             :identity_number,
             :account_status
         )'
@@ -469,7 +490,9 @@ function report_resolve_identified_user(
 
     $insertUserStmt->execute([
         'id_role' => (int) $pelaporRoleId,
+        'name' => $reporterName,
         'email' => $email,
+        'password' => password_hash($identityNumber, PASSWORD_DEFAULT),
         'identity_number' => $identityNumber,
         'account_status' => 'active',
     ]);
@@ -479,7 +502,7 @@ function report_resolve_identified_user(
 
 
 /**
- * Menyimpan laporan, riwayat status, dan file bukti dalam satu proses.
+ * Menyimpan laporan dan file bukti dalam satu proses.
  */
 function report_store_submission(
     PDO $pdo,
@@ -500,12 +523,26 @@ function report_store_submission(
             $userId = report_resolve_identified_user(
                 $pdo,
                 (string) $payload['email'],
+                (string) $payload['reporter_name'],
                 (string) $payload['identity_number']
             );
         }
 
         $ticketCode = report_generate_ticket_code($pdo);
-        $qrToken = report_generate_qr_token($pdo);
+
+        $statusStmt = $pdo->prepare(
+            'SELECT id_status FROM status WHERE status_name = :status_name LIMIT 1'
+        );
+        $statusStmt->execute([
+            'status_name' => 'Diterima',
+        ]);
+        $statusId = $statusStmt->fetchColumn();
+
+        if ($statusId === false) {
+            throw new RuntimeException(
+                'Status awal "Diterima" tidak ditemukan pada data master.'
+            );
+        }
 
         $plainAccessCode = null;
         $hashedAccessCode = null;
@@ -523,30 +560,28 @@ function report_store_submission(
                 id_user,
                 id_category,
                 id_location,
+                id_status,
+                id_concern_level,
                 ticket_code,
                 report_mode,
                 access_code,
-                qr_token,
                 incident_date,
                 chronology,
                 perpetrator_category,
-                perpetrator_description,
-                concern_level,
-                status
+                perpetrator_description
             ) VALUES (
                 :id_user,
                 :id_category,
                 :id_location,
+                :id_status,
+                :id_concern_level,
                 :ticket_code,
                 :report_mode,
                 :access_code,
-                :qr_token,
                 :incident_date,
                 :chronology,
                 :perpetrator_category,
-                :perpetrator_description,
-                :concern_level,
-                :status
+                :perpetrator_description
             )'
         );
 
@@ -554,46 +589,20 @@ function report_store_submission(
             'id_user' => $userId,
             'id_category' => (int) $payload['id_category'],
             'id_location' => (int) $payload['id_location'],
+            'id_status' => (int) $statusId,
+            'id_concern_level' => (int) $payload['id_concern_level'],
             'ticket_code' => $ticketCode,
             'report_mode' => $reportMode,
             'access_code' => $hashedAccessCode,
-            'qr_token' => $qrToken,
             'incident_date' => (string) $payload['incident_date'],
             'chronology' => (string) $payload['chronology'],
             'perpetrator_category' =>
                 (string) $payload['perpetrator_category'],
             'perpetrator_description' =>
                 (string) $payload['perpetrator_description'],
-            'concern_level' => (int) $payload['concern_level'],
-            'status' => 'submitted',
         ]);
 
         $reportId = (int) $pdo->lastInsertId();
-
-        $initialNotes = $reportMode === 'anonymous'
-            ? 'Laporan anonim berhasil dikirim oleh pelapor.'
-            : 'Laporan teridentifikasi berhasil dikirim oleh pelapor.';
-
-        $insertHistoryStmt = $pdo->prepare(
-            'INSERT INTO status_histories (
-                id_report,
-                status,
-                changed_by,
-                notes
-            ) VALUES (
-                :id_report,
-                :status,
-                :changed_by,
-                :notes
-            )'
-        );
-
-        $insertHistoryStmt->execute([
-            'id_report' => $reportId,
-            'status' => 'submitted',
-            'changed_by' => $userId,
-            'notes' => $initialNotes,
-        ]);
 
         // Simpan file bukti dan metadata ke database.
         evidence_store_uploads(
@@ -616,7 +625,6 @@ function report_store_submission(
             'report_mode' => $reportMode,
             'ticket_code' => $ticketCode,
             'access_code' => $plainAccessCode,
-            'qr_token' => $qrToken,
             'submitted_at' => date('Y-m-d H:i:s'),
         ];
 
@@ -640,6 +648,7 @@ function report_extract_old_input(array $input): array
 {
     $allowedFields = [
         'report_mode',
+        'reporter_name',
         'identity_number',
         'email',
         'category',

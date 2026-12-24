@@ -29,7 +29,7 @@
           </div>
           <div class="col-auto text-end">
             <div class="small text-body-secondary mb-1">Tingkat Urgensi Kasus</div>
-            <span class="badge rounded-pill text-bg-danger fs-6">4 / 5 · Tinggi</span>
+            <span class="badge rounded-pill text-bg-danger fs-6">4 / 5 · Sangat tinggi</span>
           </div>
         </div>
       </div>
@@ -46,18 +46,15 @@
         <ol class="row row-cols-2 row-cols-md-4 g-3 list-unstyled text-center mb-0">
           <li class="col">
             <span class="badge rounded-pill text-bg-success mb-2"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-            <div class="small fw-semibold">Dikirim</div>
-            <div class="small text-body-secondary">28 Sep · 10.24</div>
+            <div class="small fw-semibold">Diterima</div>
           </li>
           <li class="col">
             <span class="badge rounded-pill text-bg-success mb-2"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-            <div class="small fw-semibold">Verifikasi</div>
-            <div class="small text-body-secondary">28 Sep · 14.10</div>
+            <div class="small fw-semibold">Diverifikasi</div>
           </li>
           <li class="col" aria-current="step">
             <span class="badge rounded-pill text-bg-primary mb-2"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
-            <div class="small fw-semibold text-primary">Dalam Penanganan</div>
-            <div class="small text-body-secondary">1 Okt · 09.12</div>
+            <div class="small fw-semibold text-primary">Diproses</div>
           </li>
           <li class="col">
             <span class="badge rounded-pill text-bg-secondary mb-2"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i></span>

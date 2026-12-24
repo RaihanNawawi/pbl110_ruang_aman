@@ -50,9 +50,9 @@ Setiap pengguna dalam sistem memiliki satu peran utama (*Disjoint*, simbol `d`) 
 
 | Subtype | Deskripsi | Relasi Khusus |
 | :--- | :--- | :--- |
-| **Pelapor (Teridentifikasi)** | Pengguna civitas akademika yang melapor dengan identitas terverifikasi | Terhubung ke `MAGIC_LINKS` (autentikasi *passwordless*) dan `LAPORAN TERIDENTIFIKASI` |
+| **Pelapor (Teridentifikasi)** | Pengguna civitas akademika yang melapor dengan identitas terverifikasi | Terhubung langsung ke `LAPORAN TERIDENTIFIKASI` |
 | **Admin** | Pengelola sistem, manajemen pengguna, konten edukasi, dan penugasan kasus | Mengelola `EDUCATION_CONTENTS` dan melakukan penugasan pada `ASSIGNMENTS` (`assigned_by`) |
-| **Satgas** | Anggota Satuan Tugas yang memverifikasi, menangani, dan berkomunikasi pada laporan | Ditugaskan pada `ASSIGNMENTS` (`id_assignee`), melakukan `REPORT_VERIFICATIONS`, memperbarui `STATUS_HISTORIES`, dan mengirim `MESSAGES` |
+| **Satgas** | Anggota Satuan Tugas yang memverifikasi, menangani, dan berkomunikasi pada laporan | Ditugaskan pada `ASSIGNMENTS` (`id_assignee`), melakukan `REPORT_VERIFICATIONS`, memperbarui status terkini pada `REPORTS`, dan mengirim `MESSAGES` |
 
 #### B. Supertype `REPORTS`
 Setiap laporan yang masuk terbagi secara *Disjoint & Total* (`d`) berdasarkan mode pelaporan (`report_mode`):
@@ -60,7 +60,7 @@ Setiap laporan yang masuk terbagi secara *Disjoint & Total* (`d`) berdasarkan mo
 | Subtype | Deskripsi | Atribut / Relasi Khusus |
 | :--- | :--- | :--- |
 | **Laporan Teridentifikasi** | Laporan yang dibuat oleh pengguna yang login (`id_user` terisi) | Terhubung langsung ke subtipe `PELAPOR` |
-| **Laporan Anonim** | Laporan tanpa identitas pengguna (`id_user = NULL`) untuk menjaga privasi pelapor | Memiliki atribut khusus `access_code` (bersama `ticket_code` & `qr_token`) untuk pelacakan status dan komunikasi anonim |
+| **Laporan Anonim** | Laporan tanpa identitas pengguna (`id_user = NULL`) untuk menjaga privasi pelapor | Memiliki atribut khusus `access_code` (bersama `ticket_code`) untuk pelacakan status dan komunikasi anonim |
 
 ---
 
@@ -76,19 +76,19 @@ Setiap laporan yang masuk terbagi secara *Disjoint & Total* (`d`) berdasarkan mo
 | :-: | :--- | :--- | :--- |
 | 1 | `ROLES` | Autentikasi & Akses | Master Data |
 | 2 | `USERS` | Autentikasi & Akses | Supertype |
-| 3 | `MAGIC_LINKS` | Autentikasi & Akses | Transaksional |
-| 4 | `CATEGORIES` | Master Pelaporan | Master Data |
-| 5 | `LOCATIONS` | Master Pelaporan | Master Data |
-| 6 | `REPORTS` | Inti Pelaporan | Supertype |
-| 7 | `EVIDENCES` | Inti Pelaporan | Weak / Child Entity |
-| 8 | `ASSIGNMENTS` | Penanganan Kasus | Associative Entity |
-| 9 | `REPORT_VERIFICATIONS` | Penanganan Kasus | Transaksional *(Baru)* |
-| 10 | `STATUS_HISTORIES` | Penanganan Kasus | Audit Trail |
+| 3 | `CATEGORIES` | Master Pelaporan | Master Data |
+| 4 | `LOCATIONS` | Master Pelaporan | Master Data |
+| 5 | `STATUS` | Master Pelaporan | Master Data |
+| 6 | `CONCERN_LEVEL` | Master Pelaporan | Master Data |
+| 7 | `REPORTS` | Inti Pelaporan | Supertype |
+| 8 | `EVIDENCES` | Inti Pelaporan | Weak / Child Entity |
+| 9 | `ASSIGNMENTS` | Penanganan Kasus | Associative Entity |
+| 10 | `REPORT_VERIFICATIONS` | Penanganan Kasus | Transaksional |
 | 11 | `MESSAGES` | Komunikasi | Transaksional |
-| 12 | `NOTIFICATIONS` | Notifikasi In-App | Transaksional *(Baru)* |
+| 12 | `NOTIFICATIONS` | Notifikasi In-App | Transaksional |
 | 13 | `EDUCATION_CATEGORIES` | Konten Edukasi | Master Data |
 | 14 | `EDUCATION_CONTENTS` | Konten Edukasi | Konten |
-| 15 | `EMERGENCY_CONTACTS` | Direktori Layanan | Standalone *(Baru)* |
+| 15 | `EMERGENCY_CONTACTS` | Direktori Layanan | Standalone |
 
 ---
 
@@ -113,13 +113,12 @@ Dokumentasi skema relasional fisik (**15 tabel**, MySQL InnoDB) untuk **Aplikasi
 
 **Kardinalitas Crow's Foot:**
 - `||──o{` : Satu (Wajib) ke Nol-atau-Banyak (`1` to `0..N`)
-- `||──|{` : Satu (Wajib) ke Satu-atau-Banyak (`1` to `1..N`, contoh: `reports` ke `status_histories`)
+- `||──|{` : Satu (Wajib) ke Satu-atau-Banyak (`1` to `1..N`, contoh: `reports` ke `evidences`)
 - `o|──o{` : Nol-atau-Satu (Mode Anonim / Sistem) ke Nol-atau-Banyak (`0..1` to `0..N`)
 
-**3 Tabel Baru Hasil Analisis:**
-1. `report_verifications` — Checklist & hasil verifikasi oleh Satgas.
-2. `notifications` — Notifikasi lonceng *in-app* untuk Admin & Satgas.
-3. `emergency_contacts` — Direktori layanan & kontak darurat (tabel *standalone*).
+**Data master pelaporan:**
+1. `status` — Daftar status laporan yang tersedia.
+2. `concern_level` — Tingkat urgensi beserta nama dan deskripsinya.
 
 ---
 
@@ -138,61 +137,59 @@ Dokumentasi skema relasional fisik (**15 tabel**, MySQL InnoDB) untuk **Aplikasi
 | `id_role` | `INT` | `FK`, `NN` | Referensi ke `roles.id_role` |
 | `name` | `VARCHAR(100)` | `NULL` | Nama lengkap pengguna |
 | `email` | `VARCHAR(100)` | `UK`, `NN` | Alamat email unik |
-| `password` | `VARCHAR(255)` | `NULL` | Hash password (opsional jika menggunakan *magic link*) |
-| `academic_role` | `VARCHAR(50)` | `NULL` | Peran akademik (Mahasiswa, Dosen, Tendik, dll.) |
+| `password` | `VARCHAR(255)` | `NULL` | Hash password |
 | `identity_number` | `VARCHAR(50)` | `NULL` | NIM / NIP / identitas institusi |
 | `account_status` | `ENUM` | `NN` | Status akun pengguna |
-| `admin_notes` | `TEXT` | `NULL` | Catatan internal dari Admin |
-| `email_verified_at` | `DATETIME` | `NULL` | Waktu verifikasi email |
 | `created_at` | `DATETIME` | `NN` | Waktu pembuatan akun |
-| `updated_at` | `DATETIME` | `NULL` | Waktu pembaruan terakhir |
 
-### 3. `magic_links`
-| Kolom | Tipe Data | Constraint | Keterangan |
-| :--- | :--- | :--- | :--- |
-| `id_magic_link` | `INT` | `PK`, `NN`, `AUTO_INCREMENT` | ID unik tautan autentikasi |
-| `id_user` | `INT` | `FK`, `NN` | Referensi ke `users.id_user` |
-| `token` | `VARCHAR(255)` | `UK`, `NN` | Token unik *magic link* |
-| `created_at` | `DATETIME` | `NN` | Waktu token dibuat |
-| `expires_at` | `DATETIME` | `NN` | Waktu kedaluwarsa token |
-| `used_at` | `DATETIME` | `NULL` | Waktu token digunakan |
-
-### 4. `categories`
+### 3. `categories`
 | Kolom | Tipe Data | Constraint | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `id_category` | `INT` | `PK`, `NN`, `AUTO_INCREMENT` | ID unik kategori laporan |
 | `category_name` | `VARCHAR(100)` | `UK`, `NN` | Nama kategori kejadian |
 | `description` | `TEXT` | `NULL` | Deskripsi kategori |
 
-### 5. `locations`
+### 4. `locations`
 | Kolom | Tipe Data | Constraint | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `id_location` | `INT` | `PK`, `NN`, `AUTO_INCREMENT` | ID unik lokasi |
 | `location_name` | `VARCHAR(100)` | `UK`, `NN` | Nama lokasi kejadian |
 | `description` | `VARCHAR(255)` | `NULL` | Keterangan tambahan lokasi |
 
-### 6. `reports`
+### 5. `status`
+| Kolom | Tipe Data | Constraint | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `id_status` | `INT` | `PK`, `NN`, `AUTO_INCREMENT` | ID unik status laporan |
+| `status_name` | `VARCHAR(50)` | `UK`, `NN` | Nama status (`Diterima`, `Diverifikasi`, `Diproses`, `Selesai`) |
+| `description` | `TEXT` | `NN` | Penjelasan status laporan |
+
+### 6. `concern_level`
+| Kolom | Tipe Data | Constraint | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `id_concern_level` | `INT` | `PK`, `NN`, `AUTO_INCREMENT` | ID unik tingkat urgensi |
+| `level_value` | `TINYINT` | `UK`, `NN` | Nilai tingkat urgensi, 1–5 |
+| `level_name` | `VARCHAR(50)` | `NN` | Label tingkat urgensi |
+| `description` | `TEXT` | `NN` | Penjelasan urgensi dan kebutuhan tindak lanjut |
+
+### 7. `reports`
 | Kolom | Tipe Data | Constraint | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `id_report` | `INT` | `PK`, `NN`, `AUTO_INCREMENT` | ID unik laporan |
 | `id_user` | `INT` | `FK`, `NULL` | Referensi ke `users.id_user` (`NULL` untuk mode anonim) |
 | `id_category` | `INT` | `FK`, `NN` | Referensi ke `categories.id_category` |
 | `id_location` | `INT` | `FK`, `NN` | Referensi ke `locations.id_location` |
+| `id_status` | `INT` | `FK`, `NN` | Referensi ke `status.id_status` |
+| `id_concern_level` | `INT` | `FK`, `NN` | Referensi ke `concern_level.id_concern_level` |
 | `ticket_code` | `VARCHAR(30)` | `UK`, `NN` | Kode tiket pelacakan laporan |
 | `report_mode` | `ENUM` | `NN` | Mode laporan (`identified` / `anonymous`) |
 | `access_code` | `VARCHAR(255)` | `NULL` | Kode akses/PIN untuk laporan anonim |
-| `qr_token` | `VARCHAR(255)` | `UK`, `NN` | Token unik untuk akses cepat via QR Code |
 | `incident_date` | `DATE` | `NN` | Tanggal kejadian |
 | `chronology` | `TEXT` | `NN` | Kronologi lengkap kejadian |
 | `perpetrator_category` | `VARCHAR(50)` | `NN` | Kategori terlapor/pelaku |
 | `perpetrator_description` | `TEXT` | `NULL` | Deskripsi tambahan terlapor |
-| `concern_level` | `TINYINT` | `NN` | Tingkat kekhawatiran/urgensi pelapor |
-| `status` | `ENUM` | `NN` | Status penanganan laporan saat ini |
-| `priority` | `ENUM` | `NULL` | Tingkat prioritas kasus |
 | `created_at` | `DATETIME` | `NN` | Waktu laporan dibuat |
-| `updated_at` | `DATETIME` | `NULL` | Waktu laporan terakhir diperbarui |
 
-### 7. `evidences`
+### 8. `evidences`
 | Kolom | Tipe Data | Constraint | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `id_evidence` | `INT` | `PK`, `NN`, `AUTO_INCREMENT` | ID unik bukti lampiran |
@@ -203,7 +200,7 @@ Dokumentasi skema relasional fisik (**15 tabel**, MySQL InnoDB) untuk **Aplikasi
 | `file_size` | `INT` | `NULL` | Ukuran berkas (byte) |
 | `uploaded_at` | `DATETIME` | `NN` | Waktu unggah berkas |
 
-### 8. `assignments`
+### 9. `assignments`
 | Kolom | Tipe Data | Constraint | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `id_assignment` | `INT` | `PK`, `NN`, `AUTO_INCREMENT` | ID unik penugasan |
@@ -214,7 +211,7 @@ Dokumentasi skema relasional fisik (**15 tabel**, MySQL InnoDB) untuk **Aplikasi
 | `unassigned_at` | `DATETIME` | `NULL` | Waktu pencabutan/pengalihan tugas |
 | `reason` | `TEXT` | `NULL` | Alasan penugasan atau pengalihan |
 
-### 9. `report_verifications` *(Baru)*
+### 10. `report_verifications`
 | Kolom | Tipe Data | Constraint | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `id_verification` | `INT` | `PK`, `NN`, `AUTO_INCREMENT` | ID unik verifikasi |
@@ -226,16 +223,6 @@ Dokumentasi skema relasional fisik (**15 tabel**, MySQL InnoDB) untuk **Aplikasi
 | `verification_result` | `VARCHAR(50)` | `NN` | Hasil verifikasi |
 | `verification_notes` | `TEXT` | `NULL` | Catatan verifikasi Satgas |
 | `verified_at` | `DATETIME` | `NN` | Waktu verifikasi selesai |
-
-### 10. `status_histories`
-| Kolom | Tipe Data | Constraint | Keterangan |
-| :--- | :--- | :--- | :--- |
-| `id_history` | `INT` | `PK`, `NN`, `AUTO_INCREMENT` | ID unik riwayat status |
-| `id_report` | `INT` | `FK`, `NN` | Referensi ke `reports.id_report` |
-| `status` | `ENUM` | `NN` | Status yang tercatat pada riwayat |
-| `changed_by` | `INT` | `FK`, `NULL` | Referensi ke `users.id_user` (`NULL` jika sistem/anonim) |
-| `changed_at` | `DATETIME` | `NN` | Waktu perubahan status |
-| `notes` | `TEXT` | `NULL` | Catatan perubahan status |
 
 ### 11. `messages`
 | Kolom | Tipe Data | Constraint | Keterangan |

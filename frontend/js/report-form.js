@@ -6,10 +6,13 @@ if (form) {
   const stepStatus = document.getElementById("current-step-status");
   const identityFields = document.getElementById("identity-fields");
   const anonymousMessage = document.getElementById("anonymous-message");
+  const reporterName = document.getElementById("reporter-name");
   const identityNumber = document.getElementById("identity-number");
   const reporterEmail = document.getElementById("reporter-email");
   const otherCategoryWrapper = document.getElementById("other-category-wrapper");
   const otherCategory = document.getElementById("other-category");
+  const concernLevel = document.getElementById("concern-level");
+  const concernLevelDescription = document.getElementById("concern-level-description");
   const fileInput = document.getElementById("evidence-files");
   const fileList = document.getElementById("evidence-file-list");
   const stepNames = ["Data Diri", "Detail Kejadian", "Pelaku & Bukti", "Konfirmasi"];
@@ -24,6 +27,8 @@ if (form) {
 
     identityFields.hidden = !identified;
     anonymousMessage.hidden = identified || !selectedValue("report_mode");
+    reporterName.disabled = !identified;
+    reporterName.required = identified;
     identityNumber.disabled = !identified;
     reporterEmail.disabled = !identified;
   }
@@ -34,6 +39,12 @@ if (form) {
     otherCategoryWrapper.hidden = !isOther;
     otherCategory.disabled = !isOther;
     otherCategory.required = isOther;
+  }
+
+  function updateConcernLevelDescription() {
+    const option = concernLevel.selectedOptions[0];
+    concernLevelDescription.textContent = option?.dataset.description
+      || "Pilih tingkat yang menggambarkan urgensi dan kebutuhan pertolongan Anda.";
   }
 
   function valueForSummary(name) {
@@ -63,6 +74,7 @@ if (form) {
 
     const summaryValues = {
       report_mode: identified ? "Teridentifikasi" : selectedValue("report_mode") ? "Anonim" : "",
+      reporter_name: identified ? valueForSummary("reporter_name") : "",
       identity_number: identified ? valueForSummary("identity_number") : "",
       email: identified ? valueForSummary("email") : "",
       category: selectedValue("category"),
@@ -163,6 +175,9 @@ if (form) {
     if (event.target.name === "perpetrator_category") {
       updateOtherCategory();
     }
+    if (event.target.name === "concern_level") {
+      updateConcernLevelDescription();
+    }
     updateSummary();
   });
 
@@ -207,5 +222,6 @@ if (form) {
 
   updateIdentityFields();
   updateOtherCategory();
+  updateConcernLevelDescription();
   renderStep();
 }

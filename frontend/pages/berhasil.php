@@ -14,9 +14,6 @@ $ticketCode = $hasSubmission && is_string($submission['ticket_code'] ?? null)
 $accessCode = $hasSubmission && is_string($submission['access_code'] ?? null)
     ? $submission['access_code']
     : 'RAman2026';
-$qrToken = $hasSubmission && is_string($submission['qr_token'] ?? null)
-    ? $submission['qr_token']
-    : '';
 ?>
 <!doctype html>
 <html lang="id">
@@ -75,26 +72,6 @@ $qrToken = $hasSubmission && is_string($submission['qr_token'] ?? null)
                 </div>
               </div>
 
-              <div class="d-flex align-items-center gap-3 border-top pt-3 mt-3">
-                <img
-                  class="img-fluid rounded border flex-shrink-0"
-                  src="frontend/images/ruang_aman-qr-image.png"
-                  alt="QR Code untuk membuka status laporan"
-                  width="144"
-                  height="144"
-                >
-                <div>
-                  <h2 class="h6 fw-semibold mb-1">Akses status lewat QR</h2>
-                  <p class="small text-body-secondary mb-0">
-                    Pindai QR untuk langsung membuka status laporan Anda.
-                  </p>
-                  <?php if ($qrToken !== ''): ?>
-                    <p class="small text-body-secondary font-monospace text-break mt-2 mb-0">
-                      Token QR: <?= escape_html($qrToken) ?>
-                    </p>
-                  <?php endif; ?>
-                </div>
-              </div>
             </div>
 
             <div class="d-grid gap-2">
