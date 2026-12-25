@@ -32,14 +32,14 @@ if (!defined('RUANG_AMAN_ENTRY')) {
               <i class="fa-regular fa-file-lines text-primary fs-4" aria-hidden="true"></i>
               <h2 class="h5 font-monospace fw-bold mb-0">RA-20260928-7F3K9</h2>
               <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="Salin nomor tiket" onclick="navigator.clipboard.writeText('RA-20260928-7F3K9')"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
-              <span class="badge rounded-pill text-bg-primary">Dalam Penanganan</span>
+              <span class="badge rounded-pill text-bg-primary">Diproses</span>
             </div>
-            <p class="small text-body-secondary mb-2">Dikirim 28 September 2026, 10.24</p>
+            <p class="small text-body-secondary mb-2">Laporan diterima</p>
             <p class="small text-body-secondary mb-0">Verbal <span class="mx-1">·</span> Ruang Kelas B, Gedung A</p>
           </div>
           <div class="text-md-end">
             <div class="small text-body-secondary mb-1">Tingkat urgensi/keparahan</div>
-            <span class="badge rounded-pill text-bg-danger fs-6">4 / 5 · Tinggi</span>
+            <span class="badge rounded-pill text-bg-danger fs-6">4 / 5 · Sangat tinggi</span>
           </div>
         </div>
       </div>
@@ -49,13 +49,12 @@ if (!defined('RUANG_AMAN_ENTRY')) {
       <div class="card-body p-3 p-md-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h2 class="h6 fw-bold mb-0" id="status-laporan">Status Laporan</h2>
-          <span class="small text-body-secondary">Pembaruan terakhir: 1 Oktober 2026, 09.12</span>
         </div>
         <div class="progress mb-3" role="progressbar" aria-label="Progres penanganan laporan" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar w-75"></div></div>
         <ol class="row row-cols-2 row-cols-md-4 g-3 list-unstyled text-center mb-0">
-          <li class="col"><span class="badge rounded-pill text-bg-success mb-2"><i class="fa-solid fa-check" aria-hidden="true"></i></span><div class="small fw-semibold">Dikirim</div><div class="small text-body-secondary">28 Sep · 10.24</div></li>
-          <li class="col"><span class="badge rounded-pill text-bg-success mb-2"><i class="fa-solid fa-check" aria-hidden="true"></i></span><div class="small fw-semibold">Verifikasi</div><div class="small text-body-secondary">28 Sep · 14.10</div></li>
-          <li class="col" aria-current="step"><span class="badge rounded-pill text-bg-primary mb-2"><i class="fa-solid fa-clock" aria-hidden="true"></i></span><div class="small fw-semibold text-primary">Dalam Penanganan</div><div class="small text-body-secondary">1 Okt · 09.12</div></li>
+          <li class="col"><span class="badge rounded-pill text-bg-success mb-2"><i class="fa-solid fa-check" aria-hidden="true"></i></span><div class="small fw-semibold">Diterima</div></li>
+          <li class="col"><span class="badge rounded-pill text-bg-success mb-2"><i class="fa-solid fa-check" aria-hidden="true"></i></span><div class="small fw-semibold">Diverifikasi</div></li>
+          <li class="col" aria-current="step"><span class="badge rounded-pill text-bg-primary mb-2"><i class="fa-solid fa-clock" aria-hidden="true"></i></span><div class="small fw-semibold text-primary">Diproses</div></li>
           <li class="col"><span class="badge rounded-pill text-bg-secondary mb-2"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i></span><div class="small text-body-secondary">Selesai</div><div class="small text-body-secondary">Menunggu proses</div></li>
         </ol>
       </div>
@@ -77,7 +76,7 @@ if (!defined('RUANG_AMAN_ENTRY')) {
             <dt class="col-5 col-md-3 py-2 border-bottom text-body-secondary fw-normal">Lokasi kejadian</dt><dd class="col-7 col-md-9 py-2 border-bottom mb-0">Ruang Kelas B, Gedung A</dd>
             <dt class="col-5 col-md-3 py-2 border-bottom text-body-secondary fw-normal">Kategori pelapor</dt><dd class="col-7 col-md-9 py-2 border-bottom mb-0">Mahasiswa</dd>
             <dt class="col-5 col-md-3 py-2 border-bottom text-body-secondary fw-normal">Kategori pelaku</dt><dd class="col-7 col-md-9 py-2 border-bottom mb-0">Mahasiswa</dd>
-            <dt class="col-5 col-md-3 py-2 border-bottom text-body-secondary fw-normal">Urgensi/keparahan</dt><dd class="col-7 col-md-9 py-2 border-bottom mb-0">4 dari 5 — Tinggi</dd>
+            <dt class="col-5 col-md-3 py-2 border-bottom text-body-secondary fw-normal">Urgensi/keparahan</dt><dd class="col-7 col-md-9 py-2 border-bottom mb-0">4 dari 5 — Sangat tinggi</dd>
           </dl>
           <h3 class="h6 fw-bold mt-4 mb-2">Kronologi Kejadian</h3>
           <p class="small text-body-secondary mb-0">Saya mendapatkan komentar yang tidak pantas dari teman sekelas saat kegiatan perkuliahan berlangsung. Kejadian tersebut membuat saya merasa tidak nyaman.</p>
@@ -131,8 +130,8 @@ if (!defined('RUANG_AMAN_ENTRY')) {
               <label class="list-group-item d-flex gap-3"><input class="form-check-input flex-shrink-0" type="checkbox" name="checks[]" value="kronologi" required><span><strong>Konsistensi keterangan diperiksa</strong><span class="d-block small text-body-secondary">Tentukan apakah diperlukan klarifikasi tambahan.</span></span></label>
             </div>
             <div class="row g-3">
-              <div class="col-12 col-md-6"><label class="form-label small fw-semibold" for="case-status">Status penanganan</label><select class="form-select" id="case-status" name="status"><option>Dalam Penanganan</option><option>Menunggu Informasi</option><option>Selesai</option></select></div>
-              <div class="col-12 col-md-6"><label class="form-label small fw-semibold" for="case-urgency">Tingkat urgensi</label><select class="form-select" id="case-urgency" name="urgensi"><option>4 / 5 (Tinggi)</option><option>5 / 5 (Darurat)</option><option>3 / 5 (Sedang)</option><option>2 / 5 (Rendah)</option></select></div>
+              <div class="col-12 col-md-6"><label class="form-label small fw-semibold" for="case-status">Status penanganan</label><select class="form-select" id="case-status" name="status"><option>Diterima</option><option>Diverifikasi</option><option>Diproses</option><option>Selesai</option></select></div>
+              <div class="col-12 col-md-6"><label class="form-label small fw-semibold" for="case-urgency">Tingkat urgensi</label><select class="form-select" id="case-urgency" name="urgensi"><option>1 / 5 (Rendah)</option><option>2 / 5 (Sedang)</option><option>3 / 5 (Tinggi)</option><option selected>4 / 5 (Sangat tinggi)</option><option>5 / 5 (Darurat)</option></select></div>
               <div class="col-12"><label class="form-label small fw-semibold" for="verification-note">Catatan penanganan</label><textarea class="form-control" id="verification-note" name="catatan" rows="3" maxlength="500" placeholder="Tuliskan hasil pemeriksaan atau informasi yang perlu diklarifikasi..." required></textarea></div>
               <div class="col-12 d-flex flex-column flex-sm-row gap-2"><button class="btn btn-outline-primary flex-fill" type="submit" name="hasil" value="clarification"><i class="fa-regular fa-circle-question me-1" aria-hidden="true"></i>Minta Informasi Tambahan</button><button class="btn btn-primary flex-fill" type="submit" name="hasil" value="verified"><i class="fa-regular fa-floppy-disk me-1" aria-hidden="true"></i>Simpan Perubahan</button></div>
             </div>

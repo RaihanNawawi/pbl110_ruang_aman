@@ -22,10 +22,6 @@ switch ($page) {
         require_once __DIR__ . '/frontend/pages/login.php';
         break;
 
-    case 'magic-link':
-        require_once __DIR__ . '/frontend/pages/magic-link.php';
-        break;
-
     case 'report-form':
         require_once __DIR__ . '/frontend/pages/report-form.php';
         break;

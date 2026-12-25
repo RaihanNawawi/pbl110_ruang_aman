@@ -54,6 +54,33 @@ $locations = [
     'Media Digital / Online',
     'Lokasi Lainnya',
 ];
+$concernLevels = [
+    [
+        'level_value' => 1,
+        'level_name' => 'Rendah',
+        'description' => 'Tidak ada bahaya langsung; kebutuhan informasi atau dukungan awal.',
+    ],
+    [
+        'level_value' => 2,
+        'level_name' => 'Sedang',
+        'description' => 'Situasi mengganggu kenyamanan atau keamanan dan perlu ditindaklanjuti.',
+    ],
+    [
+        'level_value' => 3,
+        'level_name' => 'Tinggi',
+        'description' => 'Dampak serius atau berulang yang perlu mendapat penanganan segera.',
+    ],
+    [
+        'level_value' => 4,
+        'level_name' => 'Sangat tinggi',
+        'description' => 'Risiko tinggi terhadap keamanan yang membutuhkan respons cepat.',
+    ],
+    [
+        'level_value' => 5,
+        'level_name' => 'Darurat',
+        'description' => 'Ada bahaya langsung atau kebutuhan pertolongan segera.',
+    ],
+];
 
 try {
     $pdo = getDBConnection();
@@ -76,6 +103,15 @@ try {
     if (is_array($dbLocations) && count($dbLocations) > 0) {
         $locations = array_map('strval', $dbLocations);
     }
+
+    $dbConcernLevels = $pdo->query(
+        'SELECT level_value, level_name, description
+         FROM concern_level
+         ORDER BY level_value ASC'
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (count($dbConcernLevels) > 0) {
+        $concernLevels = $dbConcernLevels;
+    }
 } catch (Throwable $exception) {
     error_log('Gagal memuat data master form laporan: ' . $exception->getMessage());
 }
@@ -84,6 +120,7 @@ $oldReportMode = (string) ($oldInput['report_mode'] ?? ($isAuthenticatedReporter
 $oldIdentityNumber = $isAuthenticatedReporter
     ? $sessionIdentityNumber
     : (string) ($oldInput['identity_number'] ?? '');
+$oldReporterName = (string) ($oldInput['reporter_name'] ?? ($loginUser['name'] ?? ''));
 $oldEmail = $isAuthenticatedReporter
     ? (string) ($loginUser['email'] ?? '')
     : (string) ($oldInput['email'] ?? '');
@@ -182,10 +219,14 @@ $todayDate = date('Y-m-d');
               </fieldset>
 
               <div id="anonymous-message" class="alert alert-info" role="status" hidden>
-                Anda memilih melapor secara anonim. NIM/NIP dan email tidak perlu diisi.
+                Anda memilih melapor secara anonim. Nama, NIM/NIP, dan email tidak perlu diisi.
               </div>
 
               <div id="identity-fields" hidden>
+                <div class="mb-3">
+                  <label for="reporter-name" class="form-label">Nama Pelapor <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="reporter-name" name="reporter_name" maxlength="100" value="<?= escape_html($oldReporterName) ?>" autocomplete="name" required disabled>
+                </div>
                 <div class="mb-3">
                   <label for="identity-number" class="form-label">NIM / NIP <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="identity-number" name="identity_number" maxlength="50" value="<?= escape_html($oldIdentityNumber) ?>" autocomplete="off" required disabled>
@@ -307,13 +348,16 @@ $todayDate = date('Y-m-d');
                 <label for="concern-level" class="form-label">Tingkat urgensi / keparahan <span class="text-danger">*</span></label>
                 <select class="form-select" id="concern-level" name="concern_level" required>
                   <option value="">Pilih tingkat urgensi</option>
-                  <option value="1" <?= $oldConcernLevel === '1' ? 'selected' : '' ?>>1 - Rendah</option>
-                  <option value="2" <?= $oldConcernLevel === '2' ? 'selected' : '' ?>>2 - Sedang</option>
-                  <option value="3" <?= $oldConcernLevel === '3' ? 'selected' : '' ?>>3 - Tinggi</option>
-                  <option value="4" <?= $oldConcernLevel === '4' ? 'selected' : '' ?>>4 - Sangat tinggi</option>
-                  <option value="5" <?= $oldConcernLevel === '5' ? 'selected' : '' ?>>5 - Darurat</option>
+                  <?php foreach ($concernLevels as $level): ?>
+                    <option
+                      value="<?= (int) $level['level_value'] ?>"
+                      data-description="<?= escape_html((string) $level['description']) ?>"
+                      <?= $oldConcernLevel === (string) $level['level_value'] ? 'selected' : '' ?>>
+                      <?= (int) $level['level_value'] ?> - <?= escape_html((string) $level['level_name']) ?>
+                    </option>
+                  <?php endforeach; ?>
                 </select>
-                <div class="form-text">Pilih tingkat yang menggambarkan kekhawatiran Anda.</div>
+                <div class="form-text" id="concern-level-description" aria-live="polite">Pilih tingkat yang menggambarkan urgensi dan kebutuhan pertolongan Anda.</div>
               </div>
 
               <div class="mb-3">
@@ -339,6 +383,7 @@ $todayDate = date('Y-m-d');
                 <h3 class="h6 fw-bold mb-3" id="confirmation-identity-heading">Data Diri</h3>
                 <dl class="row small mb-0">
                   <dt class="col-sm-4 text-body-secondary fw-normal">Jenis Pelaporan</dt><dd class="col-sm-8 fw-semibold" data-summary="report_mode">-</dd>
+                  <dt class="col-sm-4 text-body-secondary fw-normal" data-identity-summary-label>Nama Pelapor</dt><dd class="col-sm-8 fw-semibold" data-summary="reporter_name" data-identity-summary-value>-</dd>
                   <dt class="col-sm-4 text-body-secondary fw-normal" data-identity-summary-label>NIM / NIP</dt><dd class="col-sm-8 fw-semibold" data-summary="identity_number" data-identity-summary-value>-</dd>
                   <dt class="col-sm-4 text-body-secondary fw-normal" data-identity-summary-label>Email</dt><dd class="col-sm-8 fw-semibold" data-summary="email" data-identity-summary-value>-</dd>
                   <dt class="col-sm-4 text-body-secondary fw-normal" data-anonymous-summary-label hidden>Informasi anonim</dt><dd class="col-sm-8 fw-semibold" data-anonymous-summary-value hidden>Identitas tidak dicantumkan.</dd>

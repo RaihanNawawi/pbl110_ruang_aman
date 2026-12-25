@@ -35,6 +35,23 @@ INSERT INTO `locations` (`id_location`, `location_name`) VALUES
 (8, 'Lokasi Lainnya')
 ON DUPLICATE KEY UPDATE `id_location` = `id_location`;
 
+-- 5. Status laporan
+INSERT INTO `status` (`id_status`, `status_name`, `description`) VALUES
+(1, 'Diterima', 'Laporan berhasil dikirim dan telah tercatat di sistem.'),
+(2, 'Diverifikasi', 'Laporan sedang ditinjau untuk memeriksa informasi dan kelengkapannya.'),
+(3, 'Diproses', 'Laporan sedang ditindaklanjuti oleh petugas.'),
+(4, 'Selesai', 'Penanganan laporan telah diselesaikan.')
+ON DUPLICATE KEY UPDATE `id_status` = `id_status`;
+
+-- 6. Tingkat urgensi laporan
+INSERT INTO `concern_level` (`id_concern_level`, `level_value`, `level_name`, `description`) VALUES
+(1, 1, 'Rendah', 'Tidak ada bahaya langsung; kebutuhan informasi atau dukungan awal.'),
+(2, 2, 'Sedang', 'Situasi mengganggu kenyamanan atau keamanan dan perlu ditindaklanjuti.'),
+(3, 3, 'Tinggi', 'Dampak serius atau berulang yang perlu mendapat penanganan segera.'),
+(4, 4, 'Sangat tinggi', 'Risiko tinggi terhadap keamanan yang membutuhkan respons cepat.'),
+(5, 5, 'Darurat', 'Ada bahaya langsung atau kebutuhan pertolongan segera.')
+ON DUPLICATE KEY UPDATE `id_concern_level` = `id_concern_level`;
+
 COMMIT;
 
 -- Pemeriksaan hasil
