@@ -18,9 +18,12 @@ Direktori ini menyediakan struktur dan komponen bersama untuk pengembangan Backe
 | `includes/authorization.php` | Autentikasi akses dan role-based access control (RBAC); implementasi menjadi lingkup issue terkait (BE-06). |
 | `includes/csrf.php` | Menyediakan helper CSRF untuk membuat, mengambil, dan memverifikasi token menggunakan PHP Session. |
 | `includes/evidence_upload.php` | Helper untuk validasi file bukti, penyimpanan file, penyimpanan metadata, dan cleanup jika proses gagal. |
+| `includes/report_tracking.php` | Helper pelacakan laporan anonim (`password_verify`), otorisasi akses laporan/bukti, dan pengambilan detail laporan dari database. |
 | `processes/` | Proses yang menangani alur aplikasi. |
 | `processes/auth.php` | Login dengan satu form untuk Admin, Satgas, dan Pelapor; role menentukan dashboard. Juga menangani logout. |
 | `processes/report.php` | Pemrosesan pengiriman laporan anonim dan teridentifikasi, validasi server-side, integrasi secure evidence upload, dan penyimpanan atomik menggunakan PDO Transaction. |
+| `processes/track_report.php` | Handler `POST` pelacakan laporan anonim (CSRF, validasi input, verifikasi kode tiket + kode akses ter-hash). |
+| `processes/evidence.php` | Endpoint `GET` aman untuk pratinjau (`inline`) dan unduh (`download=1`) berkas bukti di luar direktori publik. |
 | `processes/processes.php` | Berkas proses yang telah tersedia sebelumnya; dipertahankan dan tidak digantikan oleh kerangka baru. |
 | `tests/` | Skrip pengujian backend, termasuk pengujian database, session, CSRF, dan pengiriman laporan (`test_report.php`). |
 
@@ -285,3 +288,27 @@ Skenario pengujian meliputi:
 6. Memeriksa pesan kesalahan ketika proses upload gagal.
 
 File yang valid harus berhasil disimpan dan metadata-nya terhubung dengan laporan. File yang tidak memenuhi ketentuan harus ditolak oleh validasi server-side.
+
+## Pelacakan Laporan & Akses Bukti Aman (Report Tracking)
+
+Fitur pelacakan laporan dan akses bukti pendukung menghubungkan halaman `frontend/pages/lacak-laporan.php` dan `frontend/pages/detail-laporan.php` dengan database menggunakan PHP Native dan PDO.
+
+### Komponen yang Digunakan
+
+| Lokasi | Fungsi |
+| --- | --- |
+| `includes/report_tracking.php` | Verifikasi kode tiket + kode akses anonim (`password_verify`), pemeriksaan otorisasi akses laporan/bukti, dan query detail laporan beserta lampiran. |
+| `processes/track_report.php` | Handler `POST` untuk form pelacakan laporan anonim (wajib CSRF token valid). |
+| `processes/evidence.php` | Endpoint `GET` untuk pratinjau (`inline`) dan unduh (`?download=1`) file bukti secara aman dengan pencegahan *path traversal*. |
+| `frontend/pages/lacak-laporan.php` | Form pelacakan laporan anonim (`POST` + CSRF) dan akses login/dashboard bagi pelapor teridentifikasi. |
+| `frontend/pages/detail-laporan.php` | Menampilkan detail laporan asli, progres status dinamis, dan daftar bukti yang dapat dipratinjau/diunduh. |
+
+### Aturan Keamanan & Otorisasi
+
+- **Verifikasi anonim**: `processes/track_report.php` hanya menerima `POST` dengan token CSRF valid, memvalidasi `ticket` dan `access_code`, lalu mencocokkan hash `reports.access_code` melalui `password_verify()`. Jika gagal, pesan error bersifat umum agar tidak membocorkan keberadaan tiket.
+- **Otorisasi detail laporan & bukti**: Akses ke `detail-laporan.php` dan `processes/evidence.php` hanya diberikan kepada:
+  1. Session pelacakan anonim yang sudah terverifikasi (`$_SESSION['tracked_report']`) atau baru saja mengirim laporan (`$_SESSION['report_submission_result']`);
+  2. Akun `Pelapor` yang login sebagai pemilik laporan (`reports.id_user`);
+  3. Akun `Admin` atau `Satgas` yang sedang login.
+- **Perlindungan berkas**: `processes/evidence.php` memverifikasi `realpath()` file berada di dalam `evidence_directory` (`config/storage.php`), memeriksa MIME type aktual dengan `finfo_file()`, serta mengirim header `X-Content-Type-Options: nosniff` dan `Cache-Control: private, no-store, max-age=0`.
+
