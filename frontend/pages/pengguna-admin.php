@@ -3,6 +3,74 @@ if (!defined('RUANG_AMAN_ENTRY')) {
     require_once __DIR__ . '/../../backend/includes/authorization.php';
     require_role('Admin', '../../?page=login-admin');
 }
+
+require_once __DIR__ . '/../../backend/includes/database.php';
+require_once __DIR__ . '/../../backend/includes/session.php';
+require_once __DIR__ . '/../../backend/includes/helpers.php';
+require_once __DIR__ . '/../../backend/includes/report_tracking.php';
+
+start_session();
+
+$flashSuccess = $_SESSION['user_mgmt_success'] ?? null;
+$flashError = $_SESSION['user_mgmt_error'] ?? null;
+unset($_SESSION['user_mgmt_success'], $_SESSION['user_mgmt_error']);
+
+$searchQuery = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
+$roleFilter = isset($_GET['role']) && is_string($_GET['role']) ? strtolower(trim($_GET['role'])) : '';
+$statusFilter = isset($_GET['status']) && is_string($_GET['status']) ? strtolower(trim($_GET['status'])) : '';
+
+$users = [];
+$counts = ['total' => 0, 'admin' => 0, 'satgas' => 0, 'pelapor' => 0];
+
+try {
+    $pdo = getDBConnection();
+
+    $countRows = $pdo->query(
+        'SELECT LOWER(r.role_name) AS role_slug, COUNT(*) AS cnt
+         FROM users u
+         INNER JOIN roles r ON r.id_role = u.id_role
+         GROUP BY LOWER(r.role_name)'
+    )->fetchAll();
+
+    foreach ($countRows as $cRow) {
+        $slug = (string) $cRow['role_slug'];
+        $cnt = (int) $cRow['cnt'];
+        $counts['total'] += $cnt;
+        if (isset($counts[$slug])) {
+            $counts[$slug] = $cnt;
+        }
+    }
+
+    $where = [];
+    $params = [];
+
+    if ($searchQuery !== '') {
+        $where[] = '(u.name LIKE :q OR u.email LIKE :q OR u.identity_number LIKE :q)';
+        $params['q'] = '%' . $searchQuery . '%';
+    }
+    if (in_array($roleFilter, ['admin', 'satgas', 'pelapor'], true)) {
+        $where[] = 'LOWER(r.role_name) = :role';
+        $params['role'] = $roleFilter;
+    }
+    if (in_array($statusFilter, ['active', 'inactive'], true)) {
+        $where[] = 'u.account_status = :status';
+        $params['status'] = $statusFilter;
+    }
+
+    $whereSql = count($where) > 0 ? ' WHERE ' . implode(' AND ', $where) : '';
+    $stmt = $pdo->prepare(
+        'SELECT u.id_user, u.name, u.email, u.identity_number, u.account_status, u.created_at, r.role_name
+         FROM users u
+         INNER JOIN roles r ON r.id_role = u.id_role'
+        . $whereSql
+        . ' ORDER BY u.id_user DESC'
+    );
+    $stmt->execute($params);
+    $users = $stmt->fetchAll();
+} catch (Throwable $exception) {
+    error_log('Load users list failed: ' . $exception->getMessage());
+    $flashError = 'Gagal memuat daftar pengguna dari database.';
+}
 ?>
 <!doctype html>
 <html lang="id">
@@ -10,401 +78,123 @@ if (!defined('RUANG_AMAN_ENTRY')) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manajemen Pengguna - Admin RuangAman</title>
-
-  <!-- Bootstrap 5.3 CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- FontAwesome Icon -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <script
-    type="module"
-    src="frontend/js/layout.js"
-  ></script>
+  <script type="module" src="frontend/js/layout.js"></script>
 </head>
-
 <body class="bg-light">
-
-  <!-- Navbar reusable -->
   <div id="app-navbar"></div>
 
-  <!-- Main Content -->
   <main class="container py-4">
-
-    <!-- Role Navigation -->
     <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Admin">
-        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-admin">
-            <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>
-            Dashboard
-        </a>
-        <a class="nav-link active shadow-sm" href="?page=pengguna-admin" aria-current="page">
-            <i class="fa-solid fa-users me-1" aria-hidden="true"></i>
-            Manajemen Pengguna
-        </a>
+      <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-admin">
+        <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard
+      </a>
+      <a class="nav-link active shadow-sm" href="?page=pengguna-admin" aria-current="page">
+        <i class="fa-solid fa-users me-1" aria-hidden="true"></i>Manajemen Pengguna
+      </a>
     </nav>
 
-    <!-- Page Heading -->
-    <section class="mb-4">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-                <h1 class="h3 fw-bold text-dark mb-1">
-                    Manajemen Pengguna
-                </h1>
-                <p class="text-muted mb-0">
-                    Kelola akun, peran, dan hak akses pengguna RuangAman.
-                </p>
-            </div>
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Manajemen Pengguna</h1>
+        <p class="text-body-secondary mb-0">Kelola akun Admin, Satgas PPKS, dan Pelapor dari database.</p>
+      </div>
+      <a href="?page=form-pengguna-admin" class="btn btn-primary text-nowrap">
+        <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Tambah Pengguna
+      </a>
+    </div>
 
-            <a href="?page=form-pengguna-admin" class="btn btn-primary px-3">
-                <i class="fa-solid fa-user-plus me-2"></i>
-                Tambah Pengguna
-            </a>
-        </div>
+    <?php if (is_string($flashSuccess) && $flashSuccess !== ''): ?>
+      <div class="alert alert-success small" role="alert"><?= escape_html($flashSuccess) ?></div>
+    <?php endif; ?>
+    <?php if (is_string($flashError) && $flashError !== ''): ?>
+      <div class="alert alert-danger small" role="alert"><?= escape_html($flashError) ?></div>
+    <?php endif; ?>
+
+    <section class="row g-3 mb-4" aria-label="Ringkasan pengguna">
+      <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3"><div class="small text-body-secondary">Total Pengguna</div><div class="fs-4 fw-bold"><?= $counts['total'] ?></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3"><div class="small text-body-secondary">Admin</div><div class="fs-4 fw-bold text-primary"><?= $counts['admin'] ?></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3"><div class="small text-body-secondary">Satgas PPKS</div><div class="fs-4 fw-bold text-success"><?= $counts['satgas'] ?></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3"><div class="small text-body-secondary">Pelapor</div><div class="fs-4 fw-bold text-info"><?= $counts['pelapor'] ?></div></div></div>
     </section>
 
-    <!-- Summary -->
-    <section class="row g-3 mb-4">
-
-        <div class="col-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fs-5" style="width: 48px; height: 48px; min-width: 48px;">
-                        <i class="fa-solid fa-users"></i>
-                    </div>
-                    <div>
-                        <div class="fs-4 fw-bold text-dark lh-1 mb-1">128</div>
-                        <div class="text-muted small">Total Pengguna</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center fs-5" style="width: 48px; height: 48px; min-width: 48px;">
-                        <i class="fa-solid fa-user-check"></i>
-                    </div>
-                    <div>
-                        <div class="fs-4 fw-bold text-dark lh-1 mb-1">116</div>
-                        <div class="text-muted small">Akun Aktif</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-danger-subtle text-danger rounded-circle d-flex align-items-center justify-content-center fs-5" style="width: 48px; height: 48px; min-width: 48px;">
-                        <i class="fa-solid fa-user-shield"></i>
-                    </div>
-                    <div>
-                        <div class="fs-4 fw-bold text-dark lh-1 mb-1">2</div>
-                        <div class="text-muted small">Administrator</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-warning-subtle text-warning border border-warning-subtle rounded-circle d-flex align-items-center justify-content-center fs-5" style="width: 48px; height: 48px; min-width: 48px;">
-                        <i class="fa-solid fa-user-clock"></i>
-                    </div>
-                    <div>
-                        <div class="fs-4 fw-bold text-dark lh-1 mb-1">12</div>
-                        <div class="text-muted small">Akun Nonaktif</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </section>
-
-    <!-- User Table -->
-    <section class="card border-0 shadow-sm rounded-4 p-3 p-md-4">
-
-        <div class="mb-4">
-            <h2 class="fs-5 fw-bold text-dark mb-1">
-                Daftar Pengguna
-            </h2>
-            <p class="text-muted small mb-0">
-                Cari dan kelola akun yang terdaftar di sistem.
-            </p>
-        </div>
-
-        <!-- Search & Filters -->
-        <form method="get" class="mb-4">
-            <input type="hidden" name="page" value="pengguna-admin">
-            <div class="row g-3">
-
-                <div class="col-12 col-lg-5">
-                    <label for="search-user" class="form-label small fw-semibold text-dark">
-                        Cari Pengguna
-                    </label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border-0">
-                            <i class="fa-solid fa-magnifying-glass text-secondary"></i>
-                        </span>
-                        <input
-                            type="search"
-                            class="form-control bg-light border-0 shadow-none"
-                            id="search-user"
-                            name="q"
-                            placeholder="Nama atau email pengguna..."
-                        >
-                    </div>
-                </div>
-
-                <div class="col-6 col-lg-3">
-                    <label for="filter-role" class="form-label small fw-semibold text-dark">
-                        Peran
-                    </label>
-                    <select class="form-select bg-light border-0 shadow-none"
-                            id="filter-role"
-                            name="role">
-                        <option value="">Semua Peran</option>
-                        <option value="admin">Administrator</option>
-                        <option value="satgas">Satgas PPKS</option>
-                        <option value="pelapor">Pelapor</option>
-                    </select>
-                </div>
-
-                <div class="col-6 col-lg-2">
-                    <label for="filter-status" class="form-label small fw-semibold text-dark">
-                        Status
-                    </label>
-                    <select class="form-select bg-light border-0 shadow-none"
-                            id="filter-status"
-                            name="status">
-                        <option value="">Semua</option>
-                        <option value="aktif">Aktif</option>
-                        <option value="nonaktif">Nonaktif</option>
-                    </select>
-                </div>
-
-                <div class="col-12 col-lg-2 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="fa-solid fa-filter me-1"></i>
-                        Filter
-                    </button>
-                </div>
-
-            </div>
+    <section class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-3 p-md-4 border-bottom">
+        <form method="get" class="row g-2 align-items-end">
+          <input type="hidden" name="page" value="pengguna-admin">
+          <div class="col-12 col-md-5">
+            <label for="q-user" class="form-label small fw-semibold">Cari nama / email / NIM</label>
+            <input type="search" id="q-user" name="q" class="form-control" value="<?= escape_html($searchQuery) ?>" placeholder="Cari pengguna...">
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="role-filter" class="form-label small fw-semibold">Role</label>
+            <select id="role-filter" name="role" class="form-select">
+              <option value="">Semua Role</option>
+              <option value="admin"<?= $roleFilter === 'admin' ? ' selected' : '' ?>>Admin</option>
+              <option value="satgas"<?= $roleFilter === 'satgas' ? ' selected' : '' ?>>Satgas</option>
+              <option value="pelapor"<?= $roleFilter === 'pelapor' ? ' selected' : '' ?>>Pelapor</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label for="status-filter" class="form-label small fw-semibold">Status</label>
+            <select id="status-filter" name="status" class="form-select">
+              <option value="">Semua</option>
+              <option value="active"<?= $statusFilter === 'active' ? ' selected' : '' ?>>Aktif</option>
+              <option value="inactive"<?= $statusFilter === 'inactive' ? ' selected' : '' ?>>Nonaktif</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-2">
+            <button type="submit" class="btn btn-outline-primary w-100"><i class="fa-solid fa-filter me-1" aria-hidden="true"></i>Filter</button>
+          </div>
         </form>
+      </div>
 
-        <!-- Responsive Table -->
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-
-                <thead class="table-light text-secondary small text-uppercase">
-                    <tr>
-                        <th scope="col">Pengguna</th>
-                        <th scope="col">Peran</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Tanggal Dibuat</th>
-                        <th scope="col">Aksi</th>
-                    </tr>
-                </thead>
-
-                <tbody class="small">
-
-                    <!-- User 1 -->
-                    <tr>
-                        <td>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; min-width: 38px;">
-                                    SR
-                                </div>
-                                <div>
-                                    <div class="fw-semibold text-dark">Siti Rahma</div>
-                                    <div class="text-muted extra-small" style="font-size: 0.775rem;">siti.rahma@polibatam.ac.id</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill">
-                                Satgas PPKS
-                            </span>
-                        </td>
-                        <td>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">
-                                <i class="fa-solid fa-circle-check me-1"></i>
-                                Aktif
-                            </span>
-                        </td>
-                        <td>20 Sep 2026</td>
-                        <td>
-                            <a href="?page=detail-pengguna-admin"
-                               class="btn btn-sm btn-outline-primary me-1"
-                               aria-label="Detail Siti Rahma">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
-                            <a href="?page=form-pengguna-admin"
-                               class="btn btn-sm btn-outline-secondary"
-                               aria-label="Edit Siti Rahma">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-                        </td>
-                    </tr>
-
-                    <!-- User 2 -->
-                    <tr>
-                        <td>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; min-width: 38px; background-color: #7c3aed;">
-                                    AN
-                                </div>
-                                <div>
-                                    <div class="fw-semibold text-dark">Admin Nur</div>
-                                    <div class="text-muted extra-small" style="font-size: 0.775rem;">admin.nur@polibatam.ac.id</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <span class="badge text-white px-2 py-1 rounded-pill" style="background-color: #7c3aed;">
-                                Administrator
-                            </span>
-                        </td>
-                        <td>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">
-                                <i class="fa-solid fa-circle-check me-1"></i>
-                                Aktif
-                            </span>
-                        </td>
-                        <td>15 Sep 2026</td>
-                        <td>
-                            <a href="?page=detail-pengguna-admin"
-                               class="btn btn-sm btn-outline-primary me-1"
-                               aria-label="Detail Admin Nur">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
-                            <a href="?page=form-pengguna-admin"
-                               class="btn btn-sm btn-outline-secondary"
-                               aria-label="Edit Admin Nur">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-                        </td>
-                    </tr>
-
-                    <!-- User 3 -->
-                    <tr>
-                        <td>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; min-width: 38px;">
-                                    RN
-                                </div>
-                                <div>
-                                    <div class="fw-semibold text-dark">Raihan Nawawi</div>
-                                    <div class="text-muted extra-small" style="font-size: 0.775rem;">raihan@example.com</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 rounded-pill">
-                                Pelapor
-                            </span>
-                        </td>
-                        <td>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">
-                                <i class="fa-solid fa-circle-check me-1"></i>
-                                Aktif
-                            </span>
-                        </td>
-                        <td>10 Sep 2026</td>
-                        <td>
-                            <a href="?page=detail-pengguna-admin"
-                               class="btn btn-sm btn-outline-primary me-1"
-                               aria-label="Detail Raihan Nawawi">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
-                            <a href="?page=form-pengguna-admin"
-                               class="btn btn-sm btn-outline-secondary"
-                               aria-label="Edit Raihan Nawawi">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-                        </td>
-                    </tr>
-
-                    <!-- User 4 -->
-                    <tr>
-                        <td>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; min-width: 38px;">
-                                    MF
-                                </div>
-                                <div>
-                                    <div class="fw-semibold text-dark">Muhammad Farhan</div>
-                                    <div class="text-muted extra-small" style="font-size: 0.775rem;">farhan@example.com</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 rounded-pill">
-                                Pelapor
-                            </span>
-                        </td>
-                        <td>
-                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill">
-                                <i class="fa-solid fa-circle-xmark me-1"></i>
-                                Nonaktif
-                            </span>
-                        </td>
-                        <td>05 Sep 2026</td>
-                        <td>
-                            <a href="?page=detail-pengguna-admin"
-                               class="btn btn-sm btn-outline-primary me-1"
-                               aria-label="Detail Muhammad Farhan">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
-                            <a href="?page=form-pengguna-admin"
-                               class="btn btn-sm btn-outline-secondary"
-                               aria-label="Edit Muhammad Farhan">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-                        </td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-        </div>
-
-        <!-- Pagination -->
-        <nav class="mt-3" aria-label="Navigasi daftar pengguna">
-            <ul class="pagination pagination-sm justify-content-end mb-0">
-                <li class="page-item disabled">
-                    <a class="page-link" href="#" aria-label="Sebelumnya">
-                        <i class="fa-solid fa-chevron-left"></i>
-                    </a>
-                </li>
-
-                <li class="page-item active">
-                    <a class="page-link" href="#" aria-current="page">1</a>
-                </li>
-
-                <li class="page-item">
-                    <a class="page-link" href="#">2</a>
-                </li>
-
-                <li class="page-item">
-                    <a class="page-link" href="#">3</a>
-                </li>
-
-                <li class="page-item">
-                    <a class="page-link" href="#" aria-label="Berikutnya">
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                </li>
-            </ul>
-        </nav>
-
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-4">Pengguna</th>
+              <th>Role</th>
+              <th>NIM / NIP</th>
+              <th>Status</th>
+              <th>Terdaftar</th>
+              <th class="text-end pe-4">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php if (count($users) === 0): ?>
+              <tr><td colspan="6" class="text-center text-body-secondary py-4">Tidak ada pengguna ditemukan.</td></tr>
+            <?php else: ?>
+              <?php foreach ($users as $u):
+                $roleSlug = strtolower((string) $u['role_name']);
+                $roleBadge = $roleSlug === 'admin' ? 'text-bg-primary' : ($roleSlug === 'satgas' ? 'text-bg-success' : 'text-bg-info');
+                $isActive = ($u['account_status'] ?? '') === 'active';
+              ?>
+                <tr>
+                  <td class="ps-4">
+                    <div class="fw-semibold"><?= escape_html((string) ($u['name'] ?: '-')) ?></div>
+                    <div class="text-body-secondary text-break"><?= escape_html((string) $u['email']) ?></div>
+                  </td>
+                  <td><span class="badge rounded-pill <?= $roleBadge ?>"><?= escape_html((string) $u['role_name']) ?></span></td>
+                  <td><?= escape_html((string) ($u['identity_number'] ?: '-')) ?></td>
+                  <td>
+                    <span class="badge rounded-pill <?= $isActive ? 'text-bg-success' : 'text-bg-secondary' ?>">
+                      <?= $isActive ? 'Aktif' : 'Nonaktif' ?>
+                    </span>
+                  </td>
+                  <td><?= escape_html(tracking_format_indonesian_date((string) $u['created_at'])) ?></td>
+                  <td class="text-end pe-4 text-nowrap">
+                    <a href="?page=detail-pengguna-admin&id=<?= (int) $u['id_user'] ?>" class="btn btn-sm btn-outline-primary">Detail</a>
+                    <a href="?page=form-pengguna-admin&id=<?= (int) $u['id_user'] ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            <?php endif; ?>
+          </tbody>
+        </table>
+      </div>
     </section>
-
   </main>
 
-  <!-- Footer reusable -->
   <div id="app-footer"></div>
 </body>
 </html>

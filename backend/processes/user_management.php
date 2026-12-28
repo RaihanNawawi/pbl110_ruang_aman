@@ -1,0 +1,292 @@
+<?php
+
+/**
+ * Handler Manajemen Pengguna (Admin CRUD Users)
+ * RuangAman — PHP Native Procedural & PDO
+ *
+ * Mendukung aksi HTTP POST dengan proteksi CSRF dan RBAC (khusus Admin):
+ * - create_user   : Membuat akun baru (Admin / Satgas / Pelapor) dengan password di-hash.
+ * - update_user   : Memperbarui nama, email, role, NIM/NIP, status, dan (opsional) password.
+ * - toggle_status : Mengaktifkan atau menonaktifkan akun pengguna.
+ */
+
+require_once __DIR__ . '/../includes/database.php';
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/csrf.php';
+require_once __DIR__ . '/../includes/request.php';
+require_once __DIR__ . '/../includes/authorization.php';
+require_once __DIR__ . '/../includes/report_tracking.php';
+
+function user_mgmt_redirect(string $page, array $extraParams = []): void
+{
+    $basePath = tracking_project_base_path();
+    $params = array_merge(['page' => $page], $extraParams);
+    header('Location: ' . $basePath . '/index.php?' . http_build_query($params), true, 302);
+    exit;
+}
+
+function user_mgmt_handle_request(): void
+{
+    if (!is_post_request()) {
+        http_response_code(405);
+        header('Allow: POST');
+        exit('405 Method Not Allowed');
+    }
+
+    start_session();
+    csrf_require_valid_request();
+    require_role('Admin', tracking_project_base_path() . '/index.php?page=login-admin');
+
+    $action = is_string($_POST['action'] ?? null) ? trim($_POST['action']) : '';
+
+    if ($action === 'create_user') {
+        user_mgmt_create();
+        return;
+    }
+
+    if ($action === 'update_user') {
+        user_mgmt_update();
+        return;
+    }
+
+    if ($action === 'toggle_status') {
+        user_mgmt_toggle_status();
+        return;
+    }
+
+    http_response_code(400);
+    exit('400 Bad Request: Aksi tidak valid.');
+}
+
+function user_mgmt_create(): void
+{
+    $input = post_all();
+    $validation = validate_request(
+        $input,
+        [
+            'name' => ['required', 'string', 'min:2', 'max:100'],
+            'email' => ['required', 'string', 'email', 'max:100'],
+            'id_role' => ['required', 'int'],
+            'identity_number' => ['string', 'max:50'],
+            'password' => ['required', 'string', 'min:6', 'max:100'],
+            'account_status' => ['required', 'string', 'in:active,inactive'],
+        ],
+        [
+            'name' => 'Nama lengkap',
+            'email' => 'Email',
+            'id_role' => 'Role',
+            'identity_number' => 'NIM / NIP',
+            'password' => 'Password',
+            'account_status' => 'Status akun',
+        ]
+    );
+
+    $old = [
+        'name' => is_string($input['name'] ?? null) ? trim($input['name']) : '',
+        'email' => is_string($input['email'] ?? null) ? strtolower(trim($input['email'])) : '',
+        'id_role' => is_string($input['id_role'] ?? null) ? trim($input['id_role']) : '',
+        'identity_number' => is_string($input['identity_number'] ?? null) ? trim($input['identity_number']) : '',
+        'account_status' => is_string($input['account_status'] ?? null) ? trim($input['account_status']) : 'active',
+    ];
+
+    if (!$validation['valid']) {
+        $_SESSION['user_mgmt_errors'] = $validation['errors'];
+        $_SESSION['user_mgmt_old'] = $old;
+        user_mgmt_redirect('form-pengguna-admin');
+    }
+
+    try {
+        $pdo = getDBConnection();
+
+        $roleCheck = $pdo->prepare('SELECT 1 FROM roles WHERE id_role = :id_role LIMIT 1');
+        $roleCheck->execute(['id_role' => (int) $old['id_role']]);
+        if ($roleCheck->fetchColumn() === false) {
+            $_SESSION['user_mgmt_errors'] = ['id_role' => 'Role yang dipilih tidak valid.'];
+            $_SESSION['user_mgmt_old'] = $old;
+            user_mgmt_redirect('form-pengguna-admin');
+        }
+
+        $emailCheck = $pdo->prepare('SELECT 1 FROM users WHERE email = :email LIMIT 1');
+        $emailCheck->execute(['email' => $old['email']]);
+        if ($emailCheck->fetchColumn() !== false) {
+            $_SESSION['user_mgmt_errors'] = ['email' => 'Email tersebut sudah terdaftar.'];
+            $_SESSION['user_mgmt_old'] = $old;
+            user_mgmt_redirect('form-pengguna-admin');
+        }
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO users (id_role, name, email, password, identity_number, account_status)
+             VALUES (:id_role, :name, :email, :password, :identity_number, :account_status)'
+        );
+        $stmt->execute([
+            'id_role' => (int) $old['id_role'],
+            'name' => $old['name'],
+            'email' => $old['email'],
+            'password' => password_hash((string) $input['password'], PASSWORD_DEFAULT),
+            'identity_number' => $old['identity_number'] !== '' ? $old['identity_number'] : null,
+            'account_status' => $old['account_status'],
+        ]);
+
+        $newId = (int) $pdo->lastInsertId();
+        $_SESSION['user_mgmt_success'] = 'Pengguna baru berhasil ditambahkan.';
+        user_mgmt_redirect('detail-pengguna-admin', ['id' => $newId]);
+    } catch (Throwable $exception) {
+        error_log('Create user failed: ' . $exception->getMessage());
+        $_SESSION['user_mgmt_errors'] = ['_general' => 'Gagal menyimpan pengguna baru.'];
+        $_SESSION['user_mgmt_old'] = $old;
+        user_mgmt_redirect('form-pengguna-admin');
+    }
+}
+
+function user_mgmt_update(): void
+{
+    $input = post_all();
+    $rawId = $input['id_user'] ?? null;
+    if (!is_valid_int($rawId, 1)) {
+        $_SESSION['user_mgmt_error'] = 'ID pengguna tidak valid.';
+        user_mgmt_redirect('pengguna-admin');
+    }
+    $userId = (int) $rawId;
+
+    $rules = [
+        'name' => ['required', 'string', 'min:2', 'max:100'],
+        'email' => ['required', 'string', 'email', 'max:100'],
+        'id_role' => ['required', 'int'],
+        'identity_number' => ['string', 'max:50'],
+        'account_status' => ['required', 'string', 'in:active,inactive'],
+    ];
+    if (is_filled($input['password'] ?? null)) {
+        $rules['password'] = ['string', 'min:6', 'max:100'];
+    }
+
+    $validation = validate_request($input, $rules, [
+        'name' => 'Nama lengkap',
+        'email' => 'Email',
+        'id_role' => 'Role',
+        'identity_number' => 'NIM / NIP',
+        'password' => 'Password baru',
+        'account_status' => 'Status akun',
+    ]);
+
+    if (!$validation['valid']) {
+        $_SESSION['user_mgmt_errors'] = $validation['errors'];
+        user_mgmt_redirect('form-pengguna-admin', ['id' => $userId]);
+    }
+
+    $name = trim((string) $input['name']);
+    $email = strtolower(trim((string) $input['email']));
+    $roleId = (int) $input['id_role'];
+    $identityNumber = is_string($input['identity_number'] ?? null) ? trim($input['identity_number']) : '';
+    $accountStatus = trim((string) $input['account_status']);
+
+    $currentAdmin = get_authenticated_user();
+    if ($currentAdmin !== null && (int) $currentAdmin['id_user'] === $userId && $accountStatus !== 'active') {
+        $_SESSION['user_mgmt_errors'] = ['account_status' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.'];
+        user_mgmt_redirect('form-pengguna-admin', ['id' => $userId]);
+    }
+
+    try {
+        $pdo = getDBConnection();
+
+        $emailCheck = $pdo->prepare('SELECT 1 FROM users WHERE email = :email AND id_user <> :id_user LIMIT 1');
+        $emailCheck->execute(['email' => $email, 'id_user' => $userId]);
+        if ($emailCheck->fetchColumn() !== false) {
+            $_SESSION['user_mgmt_errors'] = ['email' => 'Email sudah digunakan oleh pengguna lain.'];
+            user_mgmt_redirect('form-pengguna-admin', ['id' => $userId]);
+        }
+
+        if (is_filled($input['password'] ?? null)) {
+            $stmt = $pdo->prepare(
+                'UPDATE users
+                 SET id_role = :id_role,
+                     name = :name,
+                     email = :email,
+                     password = :password,
+                     identity_number = :identity_number,
+                     account_status = :account_status
+                 WHERE id_user = :id_user'
+            );
+            $stmt->execute([
+                'id_role' => $roleId,
+                'name' => $name,
+                'email' => $email,
+                'password' => password_hash((string) $input['password'], PASSWORD_DEFAULT),
+                'identity_number' => $identityNumber !== '' ? $identityNumber : null,
+                'account_status' => $accountStatus,
+                'id_user' => $userId,
+            ]);
+        } else {
+            $stmt = $pdo->prepare(
+                'UPDATE users
+                 SET id_role = :id_role,
+                     name = :name,
+                     email = :email,
+                     identity_number = :identity_number,
+                     account_status = :account_status
+                 WHERE id_user = :id_user'
+            );
+            $stmt->execute([
+                'id_role' => $roleId,
+                'name' => $name,
+                'email' => $email,
+                'identity_number' => $identityNumber !== '' ? $identityNumber : null,
+                'account_status' => $accountStatus,
+                'id_user' => $userId,
+            ]);
+        }
+
+        $_SESSION['user_mgmt_success'] = 'Data pengguna berhasil diperbarui.';
+        user_mgmt_redirect('detail-pengguna-admin', ['id' => $userId]);
+    } catch (Throwable $exception) {
+        error_log('Update user failed: ' . $exception->getMessage());
+        $_SESSION['user_mgmt_errors'] = ['_general' => 'Gagal memperbarui data pengguna.'];
+        user_mgmt_redirect('form-pengguna-admin', ['id' => $userId]);
+    }
+}
+
+function user_mgmt_toggle_status(): void
+{
+    $rawId = post_input('id_user');
+    $newStatus = is_string(post_input('account_status')) ? trim((string) post_input('account_status')) : '';
+
+    if (!is_valid_int($rawId, 1) || !in_array($newStatus, ['active', 'inactive'], true)) {
+        $_SESSION['user_mgmt_error'] = 'Permintaan perubahan status tidak valid.';
+        user_mgmt_redirect('pengguna-admin');
+    }
+
+    $userId = (int) $rawId;
+    $currentAdmin = get_authenticated_user();
+    if ($currentAdmin !== null && (int) $currentAdmin['id_user'] === $userId && $newStatus !== 'active') {
+        $_SESSION['user_mgmt_error'] = 'Anda tidak dapat menonaktifkan akun Anda sendiri.';
+        user_mgmt_redirect('detail-pengguna-admin', ['id' => $userId]);
+    }
+
+    try {
+        $pdo = getDBConnection();
+        $stmt = $pdo->prepare('UPDATE users SET account_status = :status WHERE id_user = :id_user');
+        $stmt->execute([
+            'status' => $newStatus,
+            'id_user' => $userId,
+        ]);
+        $_SESSION['user_mgmt_success'] = $newStatus === 'active'
+            ? 'Akun pengguna berhasil diaktifkan.'
+            : 'Akun pengguna berhasil dinonaktifkan.';
+    } catch (Throwable $exception) {
+        error_log('Toggle user status failed: ' . $exception->getMessage());
+        $_SESSION['user_mgmt_error'] = 'Gagal mengubah status akun.';
+    }
+
+    user_mgmt_redirect('detail-pengguna-admin', ['id' => $userId]);
+}
+
+$executedScript = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
+$currentFile = realpath(__FILE__);
+if (
+    !defined('USER_MGMT_NO_EXECUTE')
+    && PHP_SAPI !== 'cli'
+    && $executedScript !== false
+    && $currentFile !== false
+    && strcasecmp($executedScript, $currentFile) === 0
+) {
+    user_mgmt_handle_request();
+}

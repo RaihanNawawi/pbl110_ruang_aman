@@ -1,3 +1,28 @@
+<?php
+
+require_once __DIR__ . '/../../backend/includes/session.php';
+require_once __DIR__ . '/../../backend/includes/csrf.php';
+require_once __DIR__ . '/../../backend/includes/helpers.php';
+require_once __DIR__ . '/../../backend/includes/authorization.php';
+require_once __DIR__ . '/../../backend/includes/report_tracking.php';
+
+start_session();
+
+$trackErrors = $_SESSION['track_report_errors'] ?? [];
+$trackOld = $_SESSION['track_report_old'] ?? [];
+unset($_SESSION['track_report_errors'], $_SESSION['track_report_old']);
+
+if (!is_array($trackErrors)) {
+    $trackErrors = [];
+}
+if (!is_array($trackOld)) {
+    $trackOld = [];
+}
+
+$oldTicket = is_string($trackOld['ticket'] ?? null) ? $trackOld['ticket'] : '';
+$trackAction = tracking_project_base_path() . '/backend/processes/track_report.php';
+$isPelaporLoggedIn = has_role('Pelapor');
+?>
 <!doctype html>
 <html lang="id">
 
@@ -66,8 +91,22 @@
             Gunakan data pada bukti laporan yang Anda terima.
           </p>
 
-          <form method="get">
-            <input type="hidden" name="page" value="detail-laporan">
+          <?php if (count($trackErrors) > 0): ?>
+            <div class="alert alert-danger small" role="alert">
+              <?php if (count($trackErrors) === 1): ?>
+                <?= escape_html((string) reset($trackErrors)) ?>
+              <?php else: ?>
+                <ul class="mb-0 ps-3">
+                  <?php foreach ($trackErrors as $errorMessage): ?>
+                    <li><?= escape_html((string) $errorMessage) ?></li>
+                  <?php endforeach; ?>
+                </ul>
+              <?php endif; ?>
+            </div>
+          <?php endif; ?>
+
+          <form action="<?= escape_html($trackAction) ?>" method="post">
+            <?= csrf_field() ?>
             <div class="row g-3">
               <div class="col-12 col-sm-6">
                 <label for="anonymous-ticket" class="form-label small fw-semibold">
@@ -78,7 +117,9 @@
                   class="form-control py-2"
                   id="anonymous-ticket"
                   name="ticket"
-                  placeholder="RA-20260928-7F3K9"
+                  value="<?= escape_html($oldTicket) ?>"
+                  placeholder="RA-20261228-7F3K9A2B"
+                  maxlength="30"
                   required>
               </div>
 
@@ -118,10 +159,17 @@
               Anda dapat login untuk melihat seluruh status dan perkembangan laporan Anda.
             </p>
           </div>
-          <a href="?page=login" class="btn btn-primary w-100 py-2 fw-semibold">
-            <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>
-            Login Sekarang
-          </a>
+          <?php if ($isPelaporLoggedIn): ?>
+            <a href="?page=dashboard-pelapor" class="btn btn-primary w-100 py-2 fw-semibold">
+              <i class="fa-solid fa-list-check me-2" aria-hidden="true"></i>
+              Buka Dashboard Pelapor
+            </a>
+          <?php else: ?>
+            <a href="?page=login" class="btn btn-primary w-100 py-2 fw-semibold">
+              <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>
+              Login Sekarang
+            </a>
+          <?php endif; ?>
         </div>
       </div>
     </section>
