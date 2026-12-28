@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../backend/includes/database.php';
 require_once __DIR__ . '/../../backend/includes/session.php';
 require_once __DIR__ . '/../../backend/includes/authorization.php';
+require_once __DIR__ . '/../../backend/includes/dashboard_data.php';
 
 start_session();
 
@@ -29,7 +30,8 @@ if (!isset($roleNames[$role])) {
 }
 
 try {
-    $statement = getDBConnection()->prepare(
+    $pdo = getDBConnection();
+    $statement = $pdo->prepare(
         'SELECT u.name, u.email, u.identity_number, u.created_at, r.role_name
          FROM users u
          INNER JOIN roles r ON r.id_role = u.id_role
@@ -70,161 +72,30 @@ $dashboardDescriptions = [
     'pelapor' => 'Pantau perkembangan laporan dan informasi akun Anda.',
 ];
 
-$statisticsByRole = [
-    'admin' => [
-        ['label' => 'Total Laporan', 'value' => '66', 'icon' => 'fa-file-lines', 'color' => 'primary'],
-        ['label' => 'Diterima', 'value' => '12', 'icon' => 'fa-file-circle-plus', 'color' => 'warning'],
-        ['label' => 'Dalam Proses', 'value' => '18', 'icon' => 'fa-spinner', 'color' => 'info'],
-        ['label' => 'Selesai', 'value' => '32', 'icon' => 'fa-circle-check', 'color' => 'success'],
-    ],
-    'satgas' => [
-        ['label' => 'Total Laporan', 'value' => '4', 'icon' => 'fa-file-lines', 'color' => 'primary'],
-        ['label' => 'Diterima', 'value' => '0', 'icon' => 'fa-file-circle-plus', 'color' => 'warning'],
-        ['label' => 'Dalam Proses', 'value' => '2', 'icon' => 'fa-spinner', 'color' => 'info'],
-        ['label' => 'Selesai', 'value' => '1', 'icon' => 'fa-circle-check', 'color' => 'success'],
-    ],
-    'pelapor' => [
-        ['label' => 'Total Laporan', 'value' => '3', 'icon' => 'fa-file-lines', 'color' => 'primary'],
-        ['label' => 'Diterima', 'value' => '0', 'icon' => 'fa-file-circle-plus', 'color' => 'warning'],
-        ['label' => 'Dalam Proses', 'value' => '2', 'icon' => 'fa-spinner', 'color' => 'info'],
-        ['label' => 'Selesai', 'value' => '1', 'icon' => 'fa-circle-check', 'color' => 'success'],
-    ],
-];
+$allowedPeriods = ['semua', 'bulan-ini', 'bulan-lalu', '3-bulan', 'tahun-ini'];
+$selectedPeriod = isset($_GET['periode']) && is_string($_GET['periode']) && in_array($_GET['periode'], $allowedPeriods, true)
+    ? $_GET['periode']
+    : 'semua';
+$selectedCategory = isset($_GET['kategori']) && is_string($_GET['kategori']) ? trim($_GET['kategori']) : '';
 
-$reportsByRole = [
-    'admin' => [
-        [
-            'ticket' => 'RA-20260928-7F3K9',
-            'status' => 'accepted',
-            'status_label' => 'Diterima',
-            'status_class' => 'text-bg-warning',
-            'category' => 'verbal',
-            'category_label' => 'Verbal',
-            'urgency' => '4',
-            'actions' => [
-                ['label' => 'Periksa', 'url' => '?page=detail-laporan-admin', 'class' => 'btn-primary'],
-            ],
-        ],
-        [
-            'ticket' => 'RA-20260928-2KBL1',
-            'status' => 'accepted',
-            'status_label' => 'Diterima',
-            'status_class' => 'text-bg-warning',
-            'category' => 'cyberbullying',
-            'category_label' => 'Cyberbullying',
-            'urgency' => '5',
-            'actions' => [
-                ['label' => 'Periksa', 'url' => '?page=detail-laporan-admin', 'class' => 'btn-primary'],
-            ],
-        ],
-        [
-            'ticket' => 'RA-20260927-9Q2M4',
-            'status' => 'accepted',
-            'status_label' => 'Diterima',
-            'status_class' => 'text-bg-warning',
-            'category' => 'nonverbal',
-            'category_label' => 'Nonverbal',
-            'urgency' => '3',
-            'actions' => [
-                ['label' => 'Periksa', 'url' => '?page=detail-laporan-admin', 'class' => 'btn-primary'],
-            ],
-        ],
-    ],
-    'satgas' => [
-        [
-            'ticket' => 'RA-20260928-7F3K9',
-            'status' => 'processing',
-            'status_label' => 'Diproses',
-            'status_class' => 'bg-success-subtle text-success-emphasis',
-            'category' => 'verbal',
-            'category_label' => 'Verbal',
-            'urgency' => '4',
-            'actions' => [
-                ['label' => 'Kasus', 'url' => '?page=detail-laporan-satgas', 'class' => 'btn-outline-primary'],
-                ['label' => 'Percakapan', 'url' => '?page=chat-detail&ticket=RA-20260928-7F3K9', 'class' => 'btn-primary'],
-            ],
-        ],
-        [
-            'ticket' => 'RA-20260927-9Q2M4',
-            'status' => 'processing',
-            'status_label' => 'Diproses',
-            'status_class' => 'bg-warning-subtle text-warning-emphasis',
-            'category' => 'nonverbal',
-            'category_label' => 'Nonverbal',
-            'urgency' => '3',
-            'actions' => [
-                ['label' => 'Kasus', 'url' => '?page=detail-laporan-satgas', 'class' => 'btn-outline-primary'],
-                ['label' => 'Percakapan', 'url' => '?page=chat-detail&ticket=RA-20260927-9Q2M4', 'class' => 'btn-primary'],
-            ],
-        ],
-        [
-            'ticket' => 'RA-20260926-1A8Q7',
-            'status' => 'processing',
-            'status_label' => 'Diproses',
-            'status_class' => 'bg-success-subtle text-success-emphasis',
-            'category' => 'cyberbullying',
-            'category_label' => 'Cyberbullying',
-            'urgency' => '5',
-            'actions' => [
-                ['label' => 'Kasus', 'url' => '?page=detail-laporan-satgas', 'class' => 'btn-outline-primary'],
-                ['label' => 'Percakapan', 'url' => '?page=chat-detail&ticket=RA-20260926-1A8Q7', 'class' => 'btn-primary'],
-            ],
-        ],
-        [
-            'ticket' => 'RA-20260925-5BC21',
-            'status' => 'completed',
-            'status_label' => 'Selesai',
-            'status_class' => 'bg-secondary-subtle text-secondary-emphasis',
-            'category' => 'verbal',
-            'category_label' => 'Verbal',
-            'urgency' => '2',
-            'actions' => [
-                ['label' => 'Kasus', 'url' => '?page=detail-laporan-satgas', 'class' => 'btn-outline-primary'],
-                ['label' => 'Percakapan', 'url' => '?page=chat-detail&ticket=RA-20260925-5BC21', 'class' => 'btn-primary'],
-            ],
-        ],
-    ],
-    'pelapor' => [
-        [
-            'ticket' => 'RA-20261018-4K7P2',
-            'status' => 'verified',
-            'status_label' => 'Diverifikasi',
-            'status_class' => 'text-bg-warning',
-            'category' => 'verbal',
-            'category_label' => 'Verbal',
-            'urgency' => '4',
-            'actions' => [
-                ['label' => 'Detail', 'url' => '?page=detail-laporan', 'class' => 'btn-outline-primary'],
-            ],
-        ],
-        [
-            'ticket' => 'RA-20261012-8M3Q1',
-            'status' => 'processing',
-            'status_label' => 'Diproses',
-            'status_class' => 'text-bg-primary',
-            'category' => 'nonverbal',
-            'category_label' => 'Nonverbal',
-            'urgency' => '3',
-            'actions' => [
-                ['label' => 'Detail', 'url' => '?page=detail-laporan', 'class' => 'btn-outline-primary'],
-            ],
-        ],
-        [
-            'ticket' => 'RA-20260928-7F3K9',
-            'status' => 'completed',
-            'status_label' => 'Selesai',
-            'status_class' => 'text-bg-success',
-            'category' => 'verbal',
-            'category_label' => 'Verbal',
-            'urgency' => '4',
-            'actions' => [
-                ['label' => 'Detail', 'url' => '?page=detail-laporan', 'class' => 'btn-outline-primary'],
-            ],
-        ],
-    ],
-];
+$reports = [];
+$statistics = dashboard_compute_statistics([]);
+$masterCategories = [];
+$adminRecap = null;
 
-$reportCount = count($reportsByRole[$role]);
+try {
+    $reports = dashboard_fetch_reports($pdo, $role, (int) $user['id_user']);
+    $statistics = dashboard_compute_statistics($reports);
+    $masterCategories = dashboard_fetch_categories($pdo);
+
+    if ($role === 'admin') {
+        $adminRecap = dashboard_fetch_admin_recap($pdo, $selectedPeriod, $selectedCategory);
+    }
+} catch (Throwable $exception) {
+    error_log('Unable to load dashboard reports: ' . $exception->getMessage());
+}
+
+$reportCount = count($reports);
 $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
 ?>
 <!doctype html>
@@ -298,7 +169,7 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
     </section>
 
     <section class="row g-3 mb-4" aria-label="Statistik laporan">
-      <?php foreach ($statisticsByRole[$role] as $statistic): ?>
+      <?php foreach ($statistics as $statistic): ?>
         <div class="col-6 col-lg-3">
           <article class="card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-3 d-flex align-items-center gap-3">
@@ -339,7 +210,7 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
         </div>
       </div>
       <div class="list-group list-group-flush">
-        <?php foreach ($reportsByRole[$role] as $report): ?>
+        <?php foreach ($reports as $report): ?>
           <article
             class="list-group-item p-3 p-md-4"
             data-report-card
@@ -374,8 +245,8 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
           </article>
         <?php endforeach; ?>
       </div>
-      <div class="d-none p-4 text-center text-body-secondary" data-report-empty>
-        Tidak ada laporan yang cocok dengan pencarian atau filter.
+      <div class="<?= $reportCount > 0 ? 'd-none ' : '' ?>p-4 text-center text-body-secondary" data-report-empty>
+        <?= $reportCount === 0 ? 'Belum ada laporan yang tercatat.' : 'Tidak ada laporan yang cocok dengan pencarian atau filter.' ?>
       </div>
       <div class="modal fade" id="filter-laporan" tabindex="-1" aria-labelledby="judul-filter-laporan" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -399,10 +270,9 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
                 <label for="filter-kategori-laporan" class="form-label">Kategori</label>
                 <select class="form-select" id="filter-kategori-laporan" data-report-category>
                   <option value="">Semua Kategori</option>
-                  <option value="verbal">Verbal</option>
-                  <option value="nonverbal">Nonverbal</option>
-                  <option value="cyberbullying">Cyberbullying</option>
-                  <option value="lainnya">Lainnya</option>
+                  <?php foreach ($masterCategories as $catName): ?>
+                    <option value="<?= htmlspecialchars(strtolower($catName), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($catName, ENT_QUOTES, 'UTF-8') ?></option>
+                  <?php endforeach; ?>
                 </select>
               </div>
               <div>
@@ -426,16 +296,13 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
       </div>
     </section>
 
-    <?php if ($role === 'admin'): ?>
+    <?php if ($role === 'admin' && is_array($adminRecap)): ?>
       <section class="mt-4" id="rekapitulasi" aria-labelledby="judul-rekapitulasi">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
           <div>
             <h2 class="h4 fw-bold text-dark mb-1" id="judul-rekapitulasi">Rekapitulasi Kasus</h2>
-            <p class="text-muted small mb-0">Ringkasan laporan, distribusi kasus, dan kinerja penanganan.</p>
+            <p class="text-muted small mb-0">Ringkasan laporan, distribusi kasus, dan kinerja penanganan dari database.</p>
           </div>
-          <button type="button" class="btn btn-outline-primary text-nowrap">
-            <i class="fa-solid fa-download me-2" aria-hidden="true"></i>Unduh Rekapitulasi
-          </button>
         </div>
         <section class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4" aria-label="Filter rekapitulasi">
           <form action="#rekapitulasi" method="get">
@@ -444,20 +311,22 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
               <div class="col-12 col-md-4">
                 <label for="periode-rekap" class="form-label small fw-semibold">Periode laporan</label>
                 <select id="periode-rekap" name="periode" class="form-select bg-light border-0">
-                  <option value="bulan-ini">Bulan Ini</option>
-                  <option value="bulan-lalu">Bulan Lalu</option>
-                  <option value="3-bulan">3 Bulan Terakhir</option>
-                  <option value="tahun-ini">Tahun Ini</option>
+                  <option value="semua"<?= $selectedPeriod === 'semua' ? ' selected' : '' ?>>Semua Periode</option>
+                  <option value="bulan-ini"<?= $selectedPeriod === 'bulan-ini' ? ' selected' : '' ?>>Bulan Ini</option>
+                  <option value="bulan-lalu"<?= $selectedPeriod === 'bulan-lalu' ? ' selected' : '' ?>>Bulan Lalu</option>
+                  <option value="3-bulan"<?= $selectedPeriod === '3-bulan' ? ' selected' : '' ?>>3 Bulan Terakhir</option>
+                  <option value="tahun-ini"<?= $selectedPeriod === 'tahun-ini' ? ' selected' : '' ?>>Tahun Ini</option>
                 </select>
               </div>
               <div class="col-12 col-md-4">
                 <label for="kategori-rekap" class="form-label small fw-semibold">Kategori kasus</label>
                 <select id="kategori-rekap" name="kategori" class="form-select bg-light border-0">
                   <option value="">Semua Kategori</option>
-                  <option value="verbal">Verbal</option>
-                  <option value="nonverbal">Nonverbal</option>
-                  <option value="cyberbullying">Cyberbullying</option>
-                  <option value="lainnya">Lainnya</option>
+                  <?php foreach ($masterCategories as $catName):
+                    $catSlug = strtolower($catName);
+                  ?>
+                    <option value="<?= htmlspecialchars($catSlug, ENT_QUOTES, 'UTF-8') ?>"<?= strtolower($selectedCategory) === $catSlug ? ' selected' : '' ?>><?= htmlspecialchars($catName, ENT_QUOTES, 'UTF-8') ?></option>
+                  <?php endforeach; ?>
                 </select>
               </div>
               <div class="col-12 col-md-4">
@@ -470,10 +339,10 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
         </section>
 
         <section class="row g-3 mb-4" aria-label="Ringkasan laporan berdasarkan status">
-          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Total Laporan</div><div class="fs-4 fw-bold">66</div></div></div>
-          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Diproses</div><div class="fs-4 fw-bold text-primary">24</div></div></div>
-          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Diverifikasi</div><div class="fs-4 fw-bold text-warning-emphasis">18</div></div></div>
-          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Selesai</div><div class="fs-4 fw-bold text-success">32</div></div></div>
+          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Total Laporan</div><div class="fs-4 fw-bold"><?= (int) $adminRecap['total'] ?></div></div></div>
+          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Diproses</div><div class="fs-4 fw-bold text-primary"><?= (int) $adminRecap['diproses'] ?></div></div></div>
+          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Diverifikasi</div><div class="fs-4 fw-bold text-warning-emphasis"><?= (int) $adminRecap['diverifikasi'] ?></div></div></div>
+          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Selesai</div><div class="fs-4 fw-bold text-success"><?= (int) $adminRecap['selesai'] ?></div></div></div>
         </section>
 
         <section class="row g-3 mb-4" aria-label="Distribusi laporan">
@@ -482,10 +351,17 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
               <h3 class="h5 fw-bold mb-1">Distribusi Kategori Kasus</h3>
               <p class="small text-muted mb-4">Jumlah laporan berdasarkan kategori kejadian.</p>
               <div class="d-flex flex-column gap-3">
-                <div><div class="d-flex justify-content-between small mb-1"><span>Verbal</span><strong>24</strong></div><div class="progress" role="progressbar" aria-label="Verbal 24 dari 66 laporan" aria-valuenow="36" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-primary" style="width:36.4%"></div></div></div>
-                <div><div class="d-flex justify-content-between small mb-1"><span>Nonverbal</span><strong>18</strong></div><div class="progress" role="progressbar" aria-label="Nonverbal 18 dari 66 laporan" aria-valuenow="27" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-success" style="width:27.3%"></div></div></div>
-                <div><div class="d-flex justify-content-between small mb-1"><span>Cyberbullying</span><strong>12</strong></div><div class="progress" role="progressbar" aria-label="Cyberbullying 12 dari 66 laporan" aria-valuenow="18" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-warning" style="width:18.2%"></div></div></div>
-                <div><div class="d-flex justify-content-between small mb-1"><span>Kategori Lainnya</span><strong>12</strong></div><div class="progress" role="progressbar" aria-label="Kategori lainnya 12 dari 66 laporan" aria-valuenow="18" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-info" style="width:18.2%"></div></div></div>
+                <?php foreach ($adminRecap['category_distribution'] as $catItem): ?>
+                  <div>
+                    <div class="d-flex justify-content-between small mb-1">
+                      <span><?= htmlspecialchars($catItem['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                      <strong><?= (int) $catItem['count'] ?></strong>
+                    </div>
+                    <div class="progress" role="progressbar" aria-label="<?= htmlspecialchars($catItem['label'], ENT_QUOTES, 'UTF-8') ?>" aria-valuenow="<?= (int) round($catItem['percent']) ?>" aria-valuemin="0" aria-valuemax="100">
+                      <div class="progress-bar <?= htmlspecialchars($catItem['bar_class'], ENT_QUOTES, 'UTF-8') ?>" style="width:<?= htmlspecialchars((string) $catItem['percent'], ENT_QUOTES, 'UTF-8') ?>%"></div>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
               </div>
             </div>
           </div>
@@ -494,10 +370,17 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
               <h3 class="h5 fw-bold mb-1">Distribusi Status Laporan</h3>
               <p class="small text-muted mb-4">Perkembangan laporan berdasarkan status penanganan.</p>
               <div class="d-flex flex-column gap-3">
-                <div><div class="d-flex justify-content-between small mb-1"><span>Diterima</span><strong>10</strong></div><div class="progress" role="progressbar" aria-label="10 laporan diterima dari 66" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-warning" style="width:15.2%"></div></div></div>
-                <div><div class="d-flex justify-content-between small mb-1"><span>Diverifikasi</span><strong>18</strong></div><div class="progress" role="progressbar" aria-label="18 laporan diverifikasi dari 66" aria-valuenow="27" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-info" style="width:27.3%"></div></div></div>
-                <div><div class="d-flex justify-content-between small mb-1"><span>Diproses</span><strong>24</strong></div><div class="progress" role="progressbar" aria-label="24 laporan diproses dari 66" aria-valuenow="36" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-primary" style="width:36.4%"></div></div></div>
-                <div><div class="d-flex justify-content-between small mb-1"><span>Selesai</span><strong>32</strong></div><div class="progress" role="progressbar" aria-label="32 laporan selesai dari 66" aria-valuenow="48" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar bg-success" style="width:48.5%"></div></div></div>
+                <?php foreach ($adminRecap['status_distribution'] as $statusItem): ?>
+                  <div>
+                    <div class="d-flex justify-content-between small mb-1">
+                      <span><?= htmlspecialchars($statusItem['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                      <strong><?= (int) $statusItem['count'] ?></strong>
+                    </div>
+                    <div class="progress" role="progressbar" aria-label="<?= htmlspecialchars($statusItem['label'], ENT_QUOTES, 'UTF-8') ?>" aria-valuenow="<?= (int) round($statusItem['percent']) ?>" aria-valuemin="0" aria-valuemax="100">
+                      <div class="progress-bar <?= htmlspecialchars($statusItem['bar_class'], ENT_QUOTES, 'UTF-8') ?>" style="width:<?= htmlspecialchars((string) $statusItem['percent'], ENT_QUOTES, 'UTF-8') ?>%"></div>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
               </div>
             </div>
           </div>
@@ -507,14 +390,14 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
           <h3 class="h5 fw-bold mb-1">Tren Laporan Bulanan</h3>
           <p class="small text-muted mb-3">Jumlah laporan dalam enam bulan terakhir.</p>
           <div class="row row-cols-6 g-2 align-items-end text-center" style="height:180px">
-            <div class="col d-flex flex-column align-items-center justify-content-end"><span class="small">8</span><div class="bg-primary rounded-top w-100 mt-2" style="height:55px;max-width:48px"></div><span class="small text-muted mt-2">Apr</span></div>
-            <div class="col d-flex flex-column align-items-center justify-content-end"><span class="small">12</span><div class="bg-primary rounded-top w-100 mt-2" style="height:82px;max-width:48px"></div><span class="small text-muted mt-2">Mei</span></div>
-            <div class="col d-flex flex-column align-items-center justify-content-end"><span class="small">10</span><div class="bg-primary rounded-top w-100 mt-2" style="height:68px;max-width:48px"></div><span class="small text-muted mt-2">Jun</span></div>
-            <div class="col d-flex flex-column align-items-center justify-content-end"><span class="small">15</span><div class="bg-primary rounded-top w-100 mt-2" style="height:100px;max-width:48px"></div><span class="small text-muted mt-2">Jul</span></div>
-            <div class="col d-flex flex-column align-items-center justify-content-end"><span class="small">9</span><div class="bg-primary rounded-top w-100 mt-2" style="height:62px;max-width:48px"></div><span class="small text-muted mt-2">Agu</span></div>
-            <div class="col d-flex flex-column align-items-center justify-content-end"><span class="small">12</span><div class="bg-primary rounded-top w-100 mt-2" style="height:82px;max-width:48px"></div><span class="small text-muted mt-2">Sep</span></div>
+            <?php foreach ($adminRecap['monthly_trend'] as $monthItem): ?>
+              <div class="col d-flex flex-column align-items-center justify-content-end">
+                <span class="small"><?= (int) $monthItem['count'] ?></span>
+                <div class="bg-primary rounded-top w-100 mt-2" style="height:<?= (int) $monthItem['height_px'] ?>px;max-width:48px"></div>
+                <span class="small text-muted mt-2"><?= htmlspecialchars($monthItem['label'], ENT_QUOTES, 'UTF-8') ?></span>
+              </div>
+            <?php endforeach; ?>
           </div>
-          <p class="small text-muted mb-0 mt-3">Catatan: data grafik merupakan ilustrasi untuk MVP.</p>
         </section>
       </section>
 
@@ -522,21 +405,21 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
         <div class="col-12 col-lg-6">
           <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 h-100">
             <h2 class="h5 fw-bold mb-4" id="distribusi-satgas">Distribusi Laporan Satgas</h2>
-            <div class="d-flex align-items-center gap-3 mb-3">
-              <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;min-width:40px"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
-              <div class="flex-grow-1"><div class="fw-semibold small">Siti Rahma</div><div class="text-muted small">3 laporan · 2 dalam proses</div><div class="progress mt-2" style="height:6px"><div class="progress-bar" style="width:60%"></div></div></div>
-              <span class="small fw-semibold">60%</span>
-            </div>
-            <div class="d-flex align-items-center gap-3 mb-3">
-              <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width:40px;height:40px;min-width:40px"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
-              <div class="flex-grow-1"><div class="fw-semibold small">Ahmad Fauzi</div><div class="text-muted small">5 laporan · 3 dalam proses</div><div class="progress mt-2" style="height:6px"><div class="progress-bar bg-success" style="width:60%"></div></div></div>
-              <span class="small fw-semibold">60%</span>
-            </div>
-            <div class="d-flex align-items-center gap-3">
-              <div class="rounded-circle bg-warning-subtle text-warning d-flex align-items-center justify-content-center" style="width:40px;height:40px;min-width:40px"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
-              <div class="flex-grow-1"><div class="fw-semibold small">Dewi Putri</div><div class="text-muted small">4 laporan · 1 dalam proses</div><div class="progress mt-2" style="height:6px"><div class="progress-bar bg-warning" style="width:25%"></div></div></div>
-              <span class="small fw-semibold">25%</span>
-            </div>
+            <?php if (count($adminRecap['satgas_distribution']) === 0): ?>
+              <p class="small text-muted mb-0">Belum ada akun Satgas aktif yang terdaftar.</p>
+            <?php else: ?>
+              <?php foreach ($adminRecap['satgas_distribution'] as $idx => $satgasItem): ?>
+                <div class="d-flex align-items-center gap-3<?= $idx < count($adminRecap['satgas_distribution']) - 1 ? ' mb-3' : '' ?>">
+                  <div class="rounded-circle bg-<?= htmlspecialchars($satgasItem['color'], ENT_QUOTES, 'UTF-8') ?>-subtle text-<?= htmlspecialchars($satgasItem['color'], ENT_QUOTES, 'UTF-8') ?> d-flex align-items-center justify-content-center" style="width:40px;height:40px;min-width:40px"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
+                  <div class="flex-grow-1">
+                    <div class="fw-semibold small"><?= htmlspecialchars($satgasItem['name'], ENT_QUOTES, 'UTF-8') ?></div>
+                    <div class="text-muted small"><?= (int) $satgasItem['total_assigned'] ?> laporan · <?= (int) $satgasItem['active_cases'] ?> dalam proses</div>
+                    <div class="progress mt-2" style="height:6px"><div class="progress-bar bg-<?= htmlspecialchars($satgasItem['color'], ENT_QUOTES, 'UTF-8') ?>" style="width:<?= (int) $satgasItem['percent'] ?>%"></div></div>
+                  </div>
+                  <span class="small fw-semibold"><?= (int) $satgasItem['percent'] ?>%</span>
+                </div>
+              <?php endforeach; ?>
+            <?php endif; ?>
           </div>
         </div>
       </section>
