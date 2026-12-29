@@ -173,8 +173,7 @@ Request dengan token valid diterima, sedangkan request yang gagal melewati pemer
    - Status yang disimpan pada laporan adalah status terkini; perubahan status tidak memiliki tabel riwayat.
    - Jika terjadi kegagalan di tengah proses, seluruh perubahan dibatalkan melalui `$pdo->rollBack()`.
 6. **Redirect berhasil**:
-   - Mode `anonymous` diarahkan ke `?page=berhasil` (menampilkan `ticket_code` dan `access_code` plaintext satu kali).
-   - Mode `identified` diarahkan ke `?page=berhasil-identitas` (menampilkan `ticket_code`).
+   - Semua mode diarahkan ke `?page=berhasil`; halaman yang sama menampilkan `ticket_code` dan, untuk mode anonim, `access_code` plaintext satu kali.
 
 ### Ringkasan pengerjaan sesi: akun Pelapor dari laporan teridentifikasi
 

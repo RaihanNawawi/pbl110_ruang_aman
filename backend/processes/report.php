@@ -776,11 +776,7 @@ function report_handle_request(): void
 
     $_SESSION['report_submission_result'] = $result;
 
-    $targetPage = $result['report_mode'] === 'identified'
-        ? 'berhasil-identitas'
-        : 'berhasil';
-
-    report_redirect_to($targetPage);
+    report_redirect_to('berhasil');
 }
 
 

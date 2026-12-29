@@ -52,11 +52,8 @@ switch ($page) {
 
     // Pelapor
     case 'berhasil':
-        require_once __DIR__ . '/frontend/pages/berhasil.php';
-        break;
-
     case 'berhasil-identitas':
-        require_once __DIR__ . '/frontend/pages/berhasil-identitas.php';
+        require_once __DIR__ . '/frontend/pages/berhasil.php';
         break;
 
     case 'detail-laporan':

@@ -6,14 +6,28 @@ require_once __DIR__ . '/../../backend/includes/helpers.php';
 start_session();
 
 $submission = $_SESSION['report_submission_result'] ?? null;
-$hasSubmission = is_array($submission) && ($submission['report_mode'] ?? '') === 'anonymous';
+$reportMode = is_array($submission) && in_array(
+    $submission['report_mode'] ?? null,
+    ['anonymous', 'identified'],
+    true
+)
+    ? $submission['report_mode']
+    : 'anonymous';
+$hasSubmission = is_array($submission)
+    && ($submission['report_mode'] ?? null) === $reportMode;
 
 $ticketCode = $hasSubmission && is_string($submission['ticket_code'] ?? null)
     ? $submission['ticket_code']
     : 'RA-DEMO-0001';
-$accessCode = $hasSubmission && is_string($submission['access_code'] ?? null)
+$accessCode = $reportMode === 'anonymous'
+    && $hasSubmission
+    && is_string($submission['access_code'] ?? null)
     ? $submission['access_code']
     : 'RAman2026';
+$isAnonymous = $reportMode === 'anonymous';
+$downloadFilename = $isAnonymous
+    ? 'Bukti_Laporan_RuangAman_Anonim.pdf'
+    : 'Bukti_Laporan_RuangAman.pdf';
 ?>
 <!doctype html>
 <html lang="id">
@@ -47,10 +61,23 @@ $accessCode = $hasSubmission && is_string($submission['access_code'] ?? null)
               Laporan Berhasil Dikirim!
             </h1>
 
-            <p class="text-body-secondary mb-4">
-              Laporan Anda berhasil dicatat. Simpan tiket dan kode akses untuk
-              memeriksa statusnya.
+            <p class="text-body-secondary mb-3">
+              Unduh & simpan bukti pelaporan
+              sebelum melanjutkan ke pelacakan.
             </p>
+
+            <div
+              class="alert alert-warning text-start mb-4"
+              id="download-required-warning"
+              role="alert"
+            >
+              <i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>
+              <?php if ($isAnonymous): ?>
+                Laporan anonim tidak terhubung ke akun. Simpan bukti laporan ini dengan aman agar Anda dapat melacak laporan.
+              <?php else: ?>
+                Jika ini laporan pertama Anda, unduh bukti laporan ini untuk melihat cara login ke akun Anda.
+              <?php endif; ?>
+            </div>
 
             <div class="border rounded-3 bg-body-tertiary p-3 text-start mb-4">
               <div class="row g-3">
@@ -59,33 +86,35 @@ $accessCode = $hasSubmission && is_string($submission['access_code'] ?? null)
                   <div class="fs-4 fw-bold font-monospace text-primary"><?= escape_html($ticketCode) ?></div>
                 </div>
 
-                <div class="col-12 col-md-6">
-                  <div class="small text-body-secondary">Kode Akses Tiket</div>
-                  <div class="fs-4 fw-bold font-monospace"><?= escape_html($accessCode) ?></div>
-                  <div class="form-text mt-2">
-                    <?php if ($hasSubmission): ?>
-                      Simpan kode akses ini dengan aman. Demi keamanan, kode akses tidak disimpan dalam bentuk plaintext dan tidak dapat dilihat kembali di kemudian hari.
-                    <?php else: ?>
-                      Contoh kode akses (minimal 8 karakter). Simpan dengan aman.
-                    <?php endif; ?>
+                <?php if ($isAnonymous): ?>
+                  <div class="col-12 col-md-6">
+                    <div class="small text-body-secondary">Kode Akses Tiket</div>
+                    <div class="fs-4 fw-bold font-monospace"><?= escape_html($accessCode) ?></div>
                   </div>
-                </div>
+                <?php endif; ?>
               </div>
 
             </div>
 
             <div class="d-grid gap-2">
               <a href="frontend/pdf/Bukti_Laporan_RuangAman_Anonim.pdf"
-                class="btn btn-outline-primary py-3 success-action-download"
-                download="Bukti_Laporan_RuangAman_Anonim.pdf">
+                class="btn btn-primary py-3 shadow-sm success-action-download"
+                data-success-download
+                aria-describedby="download-required-warning"
+                download="<?= escape_html($downloadFilename) ?>">
                 <i class="fa-solid fa-file-pdf me-2"></i>
                 Unduh Bukti Laporan
               </a>
 
-              <a href="?page=detail-laporan" class="btn btn-primary py-3">
+              <button
+                type="button"
+                class="btn btn-outline-primary py-3"
+                data-success-track
+                disabled
+              >
                 <i class="fa-solid fa-file-lines me-2"></i>
                 Lacak Laporan Saya
-              </a>
+              </button>
             </div>
 
           </div>
@@ -97,5 +126,6 @@ $accessCode = $hasSubmission && is_string($submission['access_code'] ?? null)
 
   <!-- Footer reusable -->
   <div id="app-footer"></div>
+  <script src="frontend/js/berhasil.js"></script>
 </body>
 </html>
