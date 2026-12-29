@@ -237,11 +237,19 @@ function evidence_store_uploads(
 
     $storageDirectory = $config['evidence_directory'];
 
-    // Memastikan direktori penyimpanan tersedia.
+    // Buat direktori penyimpanan saat upload pertama jika belum tersedia.
     if (
-        !is_dir($storageDirectory) ||
-        !is_writable($storageDirectory)
+        !is_dir($storageDirectory) &&
+        !mkdir($storageDirectory, 0700, true) &&
+        !is_dir($storageDirectory)
     ) {
+        throw new RuntimeException(
+            'Direktori penyimpanan bukti tidak dapat dibuat.'
+        );
+    }
+
+    // Memastikan direktori penyimpanan dapat digunakan.
+    if (!is_writable($storageDirectory)) {
         throw new RuntimeException(
             'Direktori penyimpanan bukti tidak tersedia.'
         );

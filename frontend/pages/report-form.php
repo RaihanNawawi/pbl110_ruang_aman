@@ -363,7 +363,7 @@ $todayDate = date('Y-m-d');
               <div class="mb-3">
                 <label for="evidence-files" class="form-label">Unggah Bukti Pendukung <span class="text-body-secondary">(Opsional)</span></label>
                 <input type="file" class="form-control" id="evidence-files" name="evidences[]" accept=".jpg,.jpeg,.png,.pdf" multiple>
-                <div class="form-text">Format JPG, PNG, atau PDF. Pemrosesan dan penyimpanan file bukti akan ditambahkan pada tahap berikutnya.</div>
+                <div class="form-text">Format JPG, PNG, atau PDF; maksimal 5 file dengan ukuran maksimal 10 MB per file.</div>
                 <div class="small mt-2" id="evidence-file-list" aria-live="polite">Belum ada file dipilih.</div>
               </div>
 

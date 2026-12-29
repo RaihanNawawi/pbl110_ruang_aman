@@ -235,6 +235,7 @@ Konfigurasi mencakup:
 - `allowed_mime_types`: daftar MIME type yang diperbolehkan.
 
 Pada lingkungan pengembangan lokal, direktori penyimpanan berada di luar folder `htdocs` agar file bukti tidak dapat diakses langsung melalui URL publik.
+Direktori tersebut dibuat otomatis saat bukti pertama kali diunggah; pastikan proses PHP memiliki izin untuk membuat dan menulis direktori di lokasi konfigurasi.
 
 ### Alur Proses Upload
 
