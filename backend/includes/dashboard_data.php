@@ -92,7 +92,7 @@ function dashboard_fetch_reports(PDO $pdo, string $role, int $userId): array
             $actions = [
                 [
                     'label' => 'Periksa',
-                    'url' => '?page=detail-laporan-admin&ticket=' . urlencode($ticket),
+                    'url' => '?page=detail-laporan&ticket=' . urlencode($ticket),
                     'class' => 'btn-primary',
                 ],
             ];
@@ -100,7 +100,7 @@ function dashboard_fetch_reports(PDO $pdo, string $role, int $userId): array
             $actions = [
                 [
                     'label' => 'Kasus',
-                    'url' => '?page=detail-laporan-satgas&ticket=' . urlencode($ticket),
+                    'url' => '?page=detail-laporan&ticket=' . urlencode($ticket),
                     'class' => 'btn-outline-primary',
                 ],
             ];

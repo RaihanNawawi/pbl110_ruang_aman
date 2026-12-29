@@ -2,46 +2,162 @@
 
 require_once __DIR__ . '/../../backend/includes/database.php';
 require_once __DIR__ . '/../../backend/includes/session.php';
+require_once __DIR__ . '/../../backend/includes/csrf.php';
 require_once __DIR__ . '/../../backend/includes/helpers.php';
 require_once __DIR__ . '/../../backend/includes/authorization.php';
+require_once __DIR__ . '/../../backend/includes/dashboard_data.php';
 require_once __DIR__ . '/../../backend/includes/report_tracking.php';
 
 start_session();
 
+$user = get_authenticated_user();
+$role = $user === null ? '' : normalize_role($user['role']);
+$roleNames = [
+    'admin' => 'Admin',
+    'satgas' => 'Satgas',
+    'pelapor' => 'Pelapor',
+];
+
+if ($user !== null && !isset($roleNames[$role])) {
+    render_forbidden('Role akun Anda tidak memiliki izin untuk mengakses detail laporan.');
+}
+
+$dashboardPage = $role !== '' ? 'dashboard-' . $role : 'lacak-laporan';
 $requestedTicket = isset($_GET['ticket']) && is_string($_GET['ticket']) ? $_GET['ticket'] : null;
 $report = null;
+$currentAssignment = null;
+$satgasList = [];
+$concernLevels = [];
+$verifications = [];
+$flashSuccess = null;
+$flashError = null;
 
 try {
     $pdo = getDBConnection();
-    $authorizedReportId = tracking_get_authorized_report_id($pdo, $requestedTicket);
+
+    if ($role === 'admin') {
+        if ($requestedTicket !== null && trim($requestedTicket) !== '') {
+            $reportStmt = $pdo->prepare('SELECT id_report FROM reports WHERE ticket_code = :ticket LIMIT 1');
+            $reportStmt->execute(['ticket' => strtoupper(trim($requestedTicket))]);
+            $authorizedReportId = $reportStmt->fetchColumn();
+        } else {
+            $authorizedReportId = $pdo->query(
+                'SELECT id_report FROM reports ORDER BY created_at DESC, id_report DESC LIMIT 1'
+            )->fetchColumn();
+        }
+        $authorizedReportId = $authorizedReportId === false ? null : (int) $authorizedReportId;
+    } elseif ($role === 'satgas') {
+        $satgasId = (int) $user['id_user'];
+        if ($requestedTicket !== null && trim($requestedTicket) !== '') {
+            $reportStmt = $pdo->prepare(
+                'SELECT r.id_report
+                 FROM reports r
+                 INNER JOIN assignments a ON a.id_report = r.id_report
+                 WHERE r.ticket_code = :ticket
+                   AND a.id_assignee = :id_assignee
+                   AND a.unassigned_at IS NULL
+                 LIMIT 1'
+            );
+            $reportStmt->execute([
+                'ticket' => strtoupper(trim($requestedTicket)),
+                'id_assignee' => $satgasId,
+            ]);
+        } else {
+            $reportStmt = $pdo->prepare(
+                'SELECT a.id_report
+                 FROM assignments a
+                 WHERE a.id_assignee = :id_assignee
+                   AND a.unassigned_at IS NULL
+                 ORDER BY a.assigned_at DESC
+                 LIMIT 1'
+            );
+            $reportStmt->execute(['id_assignee' => $satgasId]);
+        }
+        $authorizedReportId = $reportStmt->fetchColumn();
+        $authorizedReportId = $authorizedReportId === false ? null : (int) $authorizedReportId;
+    } else {
+        $authorizedReportId = tracking_get_authorized_report_id($pdo, $requestedTicket);
+    }
 
     if ($authorizedReportId === null) {
-        $_SESSION['track_report_errors'] = [
-            '_general' => 'Silakan masukkan kode tiket dan kode akses, atau login untuk melihat detail laporan Anda.',
-        ];
-        tracking_redirect_to('lacak-laporan');
+        if ($role === '') {
+            $_SESSION['track_report_errors'] = [
+                '_general' => 'Silakan masukkan kode tiket dan kode akses, atau login untuk melihat detail laporan Anda.',
+            ];
+        }
+        tracking_redirect_to($dashboardPage);
+    }
+
+    if (!tracking_can_access_report($pdo, $authorizedReportId)) {
+        render_forbidden('Anda tidak memiliki izin untuk melihat laporan ini.');
     }
 
     $report = tracking_fetch_report_detail($pdo, $authorizedReportId);
+
+    if ($role === 'admin') {
+        $satgasList = $pdo->query(
+            "SELECT u.id_user, u.name, u.email
+             FROM users u
+             INNER JOIN roles r ON r.id_role = u.id_role
+             WHERE LOWER(r.role_name) = 'satgas'
+               AND u.account_status = 'active'
+             ORDER BY u.name ASC"
+        )->fetchAll();
+
+        $assignStmt = $pdo->prepare(
+            'SELECT a.id_assignee, a.assigned_at, a.reason, u.name AS assignee_name
+             FROM assignments a
+             INNER JOIN users u ON u.id_user = a.id_assignee
+             WHERE a.id_report = :id_report AND a.unassigned_at IS NULL
+             ORDER BY a.assigned_at DESC
+             LIMIT 1'
+        );
+        $assignStmt->execute(['id_report' => $authorizedReportId]);
+        $currentAssignment = $assignStmt->fetch() ?: null;
+    }
+
+    if ($role === 'satgas') {
+        $concernLevels = $pdo->query(
+            'SELECT id_concern_level, level_value, level_name
+             FROM concern_level
+             ORDER BY level_value ASC'
+        )->fetchAll();
+    }
+
+    if ($role === 'admin' || $role === 'satgas') {
+        $verifStmt = $pdo->prepare(
+            'SELECT rv.*, u.name AS verifier_name
+             FROM report_verifications rv
+             INNER JOIN users u ON u.id_user = rv.verified_by
+             WHERE rv.id_report = :id_report
+             ORDER BY rv.verified_at DESC'
+        );
+        $verifStmt->execute(['id_report' => $authorizedReportId]);
+        $verifications = $verifStmt->fetchAll();
+    }
 } catch (Throwable $exception) {
     error_log('Detail laporan load failed: ' . $exception->getMessage());
-    $_SESSION['track_report_errors'] = [
-        '_general' => 'Gagal memuat detail laporan. Silakan coba beberapa saat lagi.',
-    ];
-    tracking_redirect_to('lacak-laporan');
+    if ($role === '') {
+        $_SESSION['track_report_errors'] = [
+            '_general' => 'Gagal memuat detail laporan. Silakan coba beberapa saat lagi.',
+        ];
+    }
+    tracking_redirect_to($dashboardPage);
 }
 
 if ($report === null) {
-    $_SESSION['track_report_errors'] = [
-        '_general' => 'Data laporan tidak ditemukan.',
-    ];
-    tracking_redirect_to('lacak-laporan');
+    tracking_redirect_to($dashboardPage);
 }
+
+$flashSuccess = $_SESSION['case_mgmt_success'] ?? null;
+$flashError = $_SESSION['case_mgmt_error'] ?? null;
+unset($_SESSION['case_mgmt_success'], $_SESSION['case_mgmt_error']);
 
 $ticketCode = (string) $report['ticket_code'];
 $isIdentified = ($report['report_mode'] ?? '') === 'identified';
 $levelValue = (int) ($report['level_value'] ?? 1);
 $levelName = (string) ($report['level_name'] ?? 'Rendah');
+$statusMeta = dashboard_status_meta((string) $report['status_name']);
 
 $urgencyBadgeClass = 'text-bg-info';
 if ($levelValue >= 4) {
@@ -68,27 +184,58 @@ $evidenceEndpointBase = tracking_project_base_path() . '/backend/processes/evide
 $assigneeName = is_array($report['assignee']) && is_string($report['assignee']['assignee_name'] ?? null)
     ? $report['assignee']['assignee_name']
     : null;
+$currentStatusId = (int) $report['id_status'];
+$caseMgmtAction = tracking_project_base_path() . '/backend/processes/case_management.php';
+$latestVerif = $verifications[0] ?? null;
+$pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
 ?>
 <!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Detail Laporan | RuangAman</title>
+  <title><?= escape_html($pageTitle) ?> | RuangAman</title>
   <script type="module" src="frontend/js/layout.js"></script>
 </head>
 <body class="bg-light">
   <div id="app-navbar"></div>
   <main class="container py-4">
+    <?php if ($role === 'admin'): ?>
+      <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Admin">
+        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-admin"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard</a>
+        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=pengguna-admin"><i class="fa-solid fa-users me-1" aria-hidden="true"></i>Manajemen Pengguna</a>
+      </nav>
+    <?php elseif ($role === 'satgas'): ?>
+      <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Satgas">
+        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-satgas"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard</a>
+      </nav>
+    <?php endif; ?>
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
       <div>
         <h1 class="h3 fw-bold mt-3 mb-1">Detail Laporan</h1>
-        <p class="text-body-secondary mb-0">Pantau status dan informasi laporan yang Anda kirimkan.</p>
+        <p class="text-body-secondary mb-0"><?php
+          if ($role === 'admin') {
+              echo 'Tinjau laporan, kelola penugasan Satgas, dan pantau perkembangannya.';
+          } elseif ($role === 'satgas') {
+              echo 'Periksa informasi dan bukti, lalu lakukan verifikasi serta tindak lanjut.';
+          } else {
+              echo 'Pantau status dan informasi laporan yang Anda kirimkan.';
+          }
+        ?></p>
       </div>
-      <a href="?page=lacak-laporan" class="btn btn-outline-secondary btn-sm">
-        <i class="fa-solid fa-magnifying-glass me-1" aria-hidden="true"></i>Lacak Laporan Lain
-      </a>
+      <?php if ($role === ''): ?>
+        <a href="?page=lacak-laporan" class="btn btn-outline-secondary btn-sm">
+          <i class="fa-solid fa-magnifying-glass me-1" aria-hidden="true"></i>Lacak Laporan Lain
+        </a>
+      <?php endif; ?>
     </div>
+
+    <?php if (is_string($flashSuccess) && $flashSuccess !== ''): ?>
+      <div class="alert alert-success small" role="alert"><?= escape_html($flashSuccess) ?></div>
+    <?php endif; ?>
+    <?php if (is_string($flashError) && $flashError !== ''): ?>
+      <div class="alert alert-danger small" role="alert"><?= escape_html($flashError) ?></div>
+    <?php endif; ?>
 
     <section class="card border-0 shadow-sm rounded-4 mb-3" aria-label="Ringkasan laporan">
       <div class="card-body p-3 p-md-4">
@@ -125,7 +272,7 @@ $assigneeName = is_array($report['assignee']) && is_string($report['assignee']['
       <div class="card-body p-3 p-md-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
           <h2 class="h6 fw-bold mb-0" id="status-laporan">Status Laporan</h2>
-          <span class="badge text-bg-primary"><?= escape_html((string) $report['status_name']) ?></span>
+          <span class="badge <?= escape_html($statusMeta['badge_class']) ?>"><?= escape_html((string) $report['status_name']) ?></span>
         </div>
         <p class="small text-body-secondary mb-3"><?= escape_html((string) $report['status_description']) ?></p>
 
@@ -141,7 +288,7 @@ $assigneeName = is_array($report['assignee']) && is_string($report['assignee']['
 
         <ol class="row row-cols-2 row-cols-md-4 g-3 list-unstyled text-center mb-0">
           <?php foreach ($statuses as $idx => $statusRow):
-            $isCompleted = $idx < $currentStepIndex || ($idx === $currentStepIndex && $idx === $totalStatuses - 1);
+            $isCompleted = $idx < $currentStepIndex || $idx === $currentStepIndex && $idx === $totalStatuses - 1;
             $isCurrent = $idx === $currentStepIndex && !$isCompleted;
           ?>
             <li class="col"<?= $isCurrent ? ' aria-current="step"' : '' ?>>
@@ -171,9 +318,19 @@ $assigneeName = is_array($report['assignee']) && is_string($report['assignee']['
           <i class="fa-solid fa-paperclip me-1" aria-hidden="true"></i>Lampiran
           <span class="badge rounded-pill text-bg-secondary ms-1"><?= count($evidences) ?></span>
         </button>
-        <button class="nav-link text-nowrap" id="percakapan-tab" data-bs-toggle="tab" data-bs-target="#percakapan" type="button" role="tab" aria-controls="percakapan" aria-selected="false">
-          <i class="fa-regular fa-message me-1" aria-hidden="true"></i>Percakapan
-        </button>
+        <?php if ($role === 'admin'): ?>
+          <button class="nav-link text-nowrap" id="kelola-tab" data-bs-toggle="tab" data-bs-target="#kelola" type="button" role="tab" aria-controls="kelola" aria-selected="false">
+            <i class="fa-solid fa-gear me-1" aria-hidden="true"></i>Kelola Kasus
+          </button>
+        <?php elseif ($role === 'satgas'): ?>
+          <button class="nav-link text-nowrap" id="verifikasi-tab" data-bs-toggle="tab" data-bs-target="#verifikasi" type="button" role="tab" aria-controls="verifikasi" aria-selected="false">
+            <i class="fa-solid fa-clipboard-check me-1" aria-hidden="true"></i>Verifikasi &amp; Penanganan
+          </button>
+        <?php else: ?>
+          <button class="nav-link text-nowrap" id="percakapan-tab" data-bs-toggle="tab" data-bs-target="#percakapan" type="button" role="tab" aria-controls="percakapan" aria-selected="false">
+            <i class="fa-regular fa-message me-1" aria-hidden="true"></i>Percakapan
+          </button>
+        <?php endif; ?>
       </nav>
 
       <div class="tab-content p-3 p-md-4">
@@ -216,9 +373,31 @@ $assigneeName = is_array($report['assignee']) && is_string($report['assignee']['
           <h3 class="h6 fw-bold mt-4 mb-2">Kronologi Kejadian</h3>
           <p class="small text-body-secondary text-break mb-0"><?= nl2br(escape_html((string) $report['chronology'])) ?></p>
 
+          <?php if ($role === 'admin' && count($verifications) > 0): ?>
+            <h3 class="h6 fw-bold mt-4 mb-2">Riwayat Verifikasi Satgas</h3>
+            <div class="list-group list-group-flush border rounded-3">
+              <?php foreach ($verifications as $verif): ?>
+                <div class="list-group-item small">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong><?= escape_html((string) $verif['verifier_name']) ?></strong>
+                    <span class="text-body-secondary"><?= escape_html(tracking_format_indonesian_date((string) $verif['verified_at'], true)) ?></span>
+                  </div>
+                  <span class="badge text-bg-<?= ($verif['verification_result'] ?? '') === 'verified' ? 'success' : 'warning' ?>">
+                    <?= ($verif['verification_result'] ?? '') === 'verified' ? 'Terverifikasi' : 'Butuh Klarifikasi' ?>
+                  </span>
+                  <p class="mb-0 mt-1 text-body-secondary"><?= nl2br(escape_html((string) ($verif['verification_notes'] ?? ''))) ?></p>
+                </div>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
+
           <div class="alert alert-info d-flex gap-3 small mt-4 mb-0" role="note">
             <i class="fa-solid fa-shield-halved fs-5" aria-hidden="true"></i>
-            <div><strong>Jaga kerahasiaan tiket.</strong> Jangan bagikan kode tiket atau kode akses kepada orang lain.</div>
+            <?php if ($role === 'admin' || $role === 'satgas'): ?>
+              <div><strong>Jaga kerahasiaan.</strong> Gunakan informasi laporan hanya untuk proses verifikasi dan penanganan.</div>
+            <?php else: ?>
+              <div><strong>Jaga kerahasiaan tiket.</strong> Jangan bagikan kode tiket atau kode akses kepada orang lain.</div>
+            <?php endif; ?>
           </div>
         </div>
 
@@ -273,6 +452,135 @@ $assigneeName = is_array($report['assignee']) && is_string($report['assignee']['
           <?php endif; ?>
         </div>
 
+        <?php if ($role === 'admin'): ?>
+          <div class="tab-pane fade" id="kelola" role="tabpanel" aria-labelledby="kelola-tab" tabindex="0">
+            <h2 class="h5 fw-bold mb-1">Pengelolaan Kasus</h2>
+            <p class="small text-body-secondary mb-3">Atur penanggung jawab Satgas, status laporan, dan catatan internal.</p>
+            <form action="<?= escape_html($caseMgmtAction) ?>" method="post">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="admin_update_case">
+              <input type="hidden" name="id_report" value="<?= (int) $report['id_report'] ?>">
+              <input type="hidden" name="ticket" value="<?= escape_html($ticketCode) ?>">
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-semibold" for="assigned-staff">Satgas penanggung jawab</label>
+                  <select class="form-select" id="assigned-staff" name="id_assignee">
+                    <option value="">Belum ditugaskan</option>
+                    <?php foreach ($satgasList as $satgas):
+                      $satgasId = (int) $satgas['id_user'];
+                      $selected = $currentAssignment !== null && (int) $currentAssignment['id_assignee'] === $satgasId;
+                    ?>
+                      <option value="<?= $satgasId ?>"<?= $selected ? ' selected' : '' ?>>
+                        <?= escape_html((string) ($satgas['name'] ?: $satgas['email'])) ?>
+                      </option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-semibold" for="admin-status">Status laporan</label>
+                  <select class="form-select" id="admin-status" name="id_status" required>
+                    <?php foreach ($statuses as $statusRow): ?>
+                      <option value="<?= (int) $statusRow['id_status'] ?>"<?= (int) $statusRow['id_status'] === $currentStatusId ? ' selected' : '' ?>>
+                        <?= escape_html((string) $statusRow['status_name']) ?>
+                      </option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-semibold" for="internal-note">Catatan penugasan / internal</label>
+                  <textarea class="form-control" id="internal-note" name="reason" rows="3" maxlength="500" placeholder="Catatan hanya untuk kebutuhan internal..."><?= escape_html((string) ($currentAssignment['reason'] ?? '')) ?></textarea>
+                </div>
+                <div class="col-12">
+                  <button class="btn btn-primary w-100" type="submit"><i class="fa-regular fa-floppy-disk me-1" aria-hidden="true"></i>Simpan Perubahan</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        <?php elseif ($role === 'satgas'): ?>
+          <div class="tab-pane fade" id="verifikasi" role="tabpanel" aria-labelledby="verifikasi-tab" tabindex="0">
+            <h2 class="h5 fw-bold mb-1">Verifikasi &amp; Penanganan</h2>
+            <p class="small text-body-secondary mb-3">Tandai informasi yang telah ditinjau dan catat hasil pemeriksaan.</p>
+            <form action="<?= escape_html($caseMgmtAction) ?>" method="post">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="satgas_update_case">
+              <input type="hidden" name="id_report" value="<?= (int) $report['id_report'] ?>">
+              <input type="hidden" name="ticket" value="<?= escape_html($ticketCode) ?>">
+              <div class="list-group mb-4">
+                <label class="list-group-item d-flex gap-3">
+                  <input class="form-check-input flex-shrink-0" type="checkbox" name="checks[]" value="informasi"<?= $latestVerif && (int) $latestVerif['is_info_complete'] === 1 ? ' checked' : '' ?>>
+                  <span><strong>Informasi laporan lengkap</strong><span class="d-block small text-body-secondary">Kategori, tanggal, lokasi, dan kronologi telah diperiksa.</span></span>
+                </label>
+                <label class="list-group-item d-flex gap-3">
+                  <input class="form-check-input flex-shrink-0" type="checkbox" name="checks[]" value="bukti"<?= $latestVerif && (int) $latestVerif['is_evidence_checked'] === 1 ? ' checked' : '' ?>>
+                  <span><strong>Bukti pendukung telah diperiksa</strong><span class="d-block small text-body-secondary">Lampiran dapat diakses dan sesuai dengan keterangan.</span></span>
+                </label>
+                <label class="list-group-item d-flex gap-3">
+                  <input class="form-check-input flex-shrink-0" type="checkbox" name="checks[]" value="kronologi"<?= $latestVerif && (int) $latestVerif['is_consistency_checked'] === 1 ? ' checked' : '' ?>>
+                  <span><strong>Konsistensi keterangan diperiksa</strong><span class="d-block small text-body-secondary">Tentukan apakah diperlukan klarifikasi tambahan.</span></span>
+                </label>
+              </div>
+              <?php
+              $defaultSelectStatusId = $currentStatusId;
+              if (strcasecmp((string) $report['status_name'], 'Diterima') === 0) {
+                  foreach ($statuses as $candidateStatus) {
+                      if (strcasecmp((string) $candidateStatus['status_name'], 'Diverifikasi') === 0) {
+                          $defaultSelectStatusId = (int) $candidateStatus['id_status'];
+                          break;
+                      }
+                  }
+              }
+              ?>
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-semibold" for="case-status">Status penanganan</label>
+                  <select class="form-select" id="case-status" name="id_status" required>
+                    <?php foreach ($statuses as $statusRow): ?>
+                      <option value="<?= (int) $statusRow['id_status'] ?>"<?= (int) $statusRow['id_status'] === $defaultSelectStatusId ? ' selected' : '' ?>>
+                        <?= escape_html((string) $statusRow['status_name']) ?>
+                      </option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-semibold" for="case-urgency">Tingkat urgensi</label>
+                  <select class="form-select" id="case-urgency" name="id_concern_level" required>
+                    <?php foreach ($concernLevels as $concernLevel): ?>
+                      <option value="<?= (int) $concernLevel['id_concern_level'] ?>"<?= (int) $concernLevel['level_value'] === $levelValue ? ' selected' : '' ?>>
+                        <?= (int) $concernLevel['level_value'] ?> / 5 (<?= escape_html((string) $concernLevel['level_name']) ?>)
+                      </option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-semibold" for="verification-note">Catatan penanganan</label>
+                  <textarea class="form-control" id="verification-note" name="verification_notes" rows="3" maxlength="500" required placeholder="Tuliskan hasil pemeriksaan atau informasi yang perlu diklarifikasi..."></textarea>
+                </div>
+                <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                  <button class="btn btn-outline-primary flex-fill" type="submit" name="verification_result" value="clarification"><i class="fa-regular fa-circle-question me-1" aria-hidden="true"></i>Minta Informasi Tambahan</button>
+                  <button class="btn btn-primary flex-fill" type="submit" name="verification_result" value="verified"><i class="fa-regular fa-floppy-disk me-1" aria-hidden="true"></i>Simpan Perubahan</button>
+                </div>
+              </div>
+            </form>
+
+            <?php if (count($verifications) > 0): ?>
+              <h3 class="h6 fw-bold mt-4 mb-2">Riwayat Verifikasi</h3>
+              <div class="list-group list-group-flush border rounded-3">
+                <?php foreach ($verifications as $verif): ?>
+                  <div class="list-group-item small">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <strong><?= escape_html((string) $verif['verifier_name']) ?></strong>
+                      <span class="text-body-secondary"><?= escape_html(tracking_format_indonesian_date((string) $verif['verified_at'], true)) ?></span>
+                    </div>
+                    <span class="badge text-bg-<?= ($verif['verification_result'] ?? '') === 'verified' ? 'success' : 'warning' ?>">
+                      <?= ($verif['verification_result'] ?? '') === 'verified' ? 'Terverifikasi' : 'Butuh Klarifikasi' ?>
+                    </span>
+                    <p class="mb-0 mt-1 text-body-secondary"><?= nl2br(escape_html((string) ($verif['verification_notes'] ?? ''))) ?></p>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+        <?php else: ?>
         <div class="tab-pane fade" id="percakapan" role="tabpanel" aria-labelledby="percakapan-tab" tabindex="0">
           <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-3">
             <span class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center p-3">
@@ -285,6 +593,7 @@ $assigneeName = is_array($report['assignee']) && is_string($report['assignee']['
               </span>
             </div>
           </div>
+          <?php endif; ?>
           <div class="alert alert-secondary small mb-0" role="note">
             <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i>
             Fitur percakapan langsung dengan petugas Satgas PPKS masih dalam tahap pengembangan.

@@ -96,7 +96,8 @@ function tracking_verify_anonymous_access(
  *
  * Prioritas otorisasi:
  * 1. Jika parameter ?ticket=... diberikan:
- *    - Admin / Satgas yang login boleh melihat laporan tersebut.
+ *    - Admin yang login boleh melihat laporan apa pun.
+ *    - Satgas yang login hanya boleh melihat laporan dengan penugasan aktif miliknya.
  *    - Pelapor yang login boleh melihat jika laporan miliknya (id_user cocok).
  *    - Session pelacakan anonim / hasil submit baru boleh melihat jika ticket_code cocok.
  * 2. Jika tanpa parameter ?ticket:
@@ -134,8 +135,26 @@ function tracking_get_authorized_report_id(PDO $pdo, ?string $requestedTicket = 
 
         if ($authUser !== null) {
             $role = normalize_role($authUser['role']);
-            if ($role === 'admin' || $role === 'satgas') {
+            if ($role === 'admin') {
                 return $reportId;
+            }
+            if ($role === 'satgas') {
+                $assignmentStmt = $pdo->prepare(
+                    'SELECT 1
+                     FROM assignments
+                     WHERE id_report = :id_report
+                       AND id_assignee = :id_assignee
+                       AND unassigned_at IS NULL
+                     LIMIT 1'
+                );
+                $assignmentStmt->execute([
+                    'id_report' => $reportId,
+                    'id_assignee' => (int) $authUser['id_user'],
+                ]);
+                if ($assignmentStmt->fetchColumn() !== false) {
+                    return $reportId;
+                }
+                return null;
             }
             if ($role === 'pelapor' && $row['id_user'] !== null && (int) $row['id_user'] === (int) $authUser['id_user']) {
                 return $reportId;
@@ -178,8 +197,27 @@ function tracking_can_access_report(PDO $pdo, int $reportId): bool
     $authUser = get_authenticated_user();
     if ($authUser !== null) {
         $role = normalize_role($authUser['role']);
-        if ($role === 'admin' || $role === 'satgas') {
+        if ($role === 'admin') {
             return true;
+        }
+
+        if ($role === 'satgas') {
+            $stmt = $pdo->prepare(
+                'SELECT 1
+                 FROM assignments
+                 WHERE id_report = :id_report
+                   AND id_assignee = :id_assignee
+                   AND unassigned_at IS NULL
+                 LIMIT 1'
+            );
+            $stmt->execute([
+                'id_report' => $reportId,
+                'id_assignee' => (int) $authUser['id_user'],
+            ]);
+            if ($stmt->fetchColumn() !== false) {
+                return true;
+            }
+            return false;
         }
 
         if ($role === 'pelapor') {

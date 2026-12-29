@@ -85,7 +85,7 @@ function case_mgmt_handle_admin_update(): void
 
     if (!is_valid_int($rawStatusId, 1)) {
         $_SESSION['case_mgmt_error'] = 'Status laporan tidak valid.';
-        case_mgmt_redirect('detail-laporan-admin', $ticket);
+        case_mgmt_redirect('detail-laporan', $ticket);
     }
     $statusId = (int) $rawStatusId;
 
@@ -93,14 +93,14 @@ function case_mgmt_handle_admin_update(): void
     if (is_filled($rawAssigneeId)) {
         if (!is_valid_int($rawAssigneeId, 1)) {
             $_SESSION['case_mgmt_error'] = 'Pilihan petugas Satgas tidak valid.';
-            case_mgmt_redirect('detail-laporan-admin', $ticket);
+            case_mgmt_redirect('detail-laporan', $ticket);
         }
         $assigneeId = (int) $rawAssigneeId;
     }
 
     if (string_length($note) > 500) {
         $_SESSION['case_mgmt_error'] = 'Catatan internal maksimal 500 karakter.';
-        case_mgmt_redirect('detail-laporan-admin', $ticket);
+        case_mgmt_redirect('detail-laporan', $ticket);
     }
 
     try {
@@ -120,7 +120,7 @@ function case_mgmt_handle_admin_update(): void
         $statusCheck->execute(['id' => $statusId]);
         if ($statusCheck->fetchColumn() === false) {
             $_SESSION['case_mgmt_error'] = 'Status laporan tidak terdaftar.';
-            case_mgmt_redirect('detail-laporan-admin', $ticket);
+            case_mgmt_redirect('detail-laporan', $ticket);
         }
 
         if ($assigneeId !== null) {
@@ -136,7 +136,7 @@ function case_mgmt_handle_admin_update(): void
             $satgasCheck->execute(['id_user' => $assigneeId]);
             if ($satgasCheck->fetchColumn() === false) {
                 $_SESSION['case_mgmt_error'] = 'Petugas Satgas tidak ditemukan atau tidak aktif.';
-                case_mgmt_redirect('detail-laporan-admin', $ticket);
+                case_mgmt_redirect('detail-laporan', $ticket);
             }
         }
 
@@ -201,7 +201,7 @@ function case_mgmt_handle_admin_update(): void
         $_SESSION['case_mgmt_error'] = 'Gagal menyimpan perubahan kasus. Silakan coba lagi.';
     }
 
-    case_mgmt_redirect('detail-laporan-admin', $ticket);
+    case_mgmt_redirect('detail-laporan', $ticket);
 }
 
 /**
@@ -236,7 +236,7 @@ function case_mgmt_handle_satgas_update(): void
 
     if (!is_valid_int($rawStatusId, 1) || !is_valid_int($rawConcernId, 1)) {
         $_SESSION['case_mgmt_error'] = 'Status atau tingkat urgensi tidak valid.';
-        case_mgmt_redirect('detail-laporan-satgas', $ticket);
+        case_mgmt_redirect('detail-laporan', $ticket);
     }
 
     if (!in_array($result, ['verified', 'clarification'], true)) {
@@ -245,7 +245,7 @@ function case_mgmt_handle_satgas_update(): void
 
     if ($notes === '' || string_length($notes) > 500) {
         $_SESSION['case_mgmt_error'] = 'Catatan penanganan wajib diisi (maksimal 500 karakter).';
-        case_mgmt_redirect('detail-laporan-satgas', $ticket);
+        case_mgmt_redirect('detail-laporan', $ticket);
     }
 
     try {
@@ -283,7 +283,7 @@ function case_mgmt_handle_satgas_update(): void
 
         if ($selectedStatusName === false || $concernCheck->fetchColumn() === false) {
             $_SESSION['case_mgmt_error'] = 'Status atau tingkat urgensi tidak terdaftar di database.';
-            case_mgmt_redirect('detail-laporan-satgas', $ticket);
+            case_mgmt_redirect('detail-laporan', $ticket);
         }
 
         // Jika Satgas menyimpan hasil verifikasi ('verified') sementara dropdown masih di "Diterima",
@@ -350,7 +350,7 @@ function case_mgmt_handle_satgas_update(): void
         $_SESSION['case_mgmt_error'] = 'Gagal menyimpan verifikasi kasus. Silakan coba lagi.';
     }
 
-    case_mgmt_redirect('detail-laporan-satgas', $ticket);
+    case_mgmt_redirect('detail-laporan', $ticket);
 }
 
 $executedScript = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');

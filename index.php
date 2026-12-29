@@ -73,7 +73,7 @@ switch ($page) {
 
     // Halaman Satgas PPKS
     case 'detail-laporan-satgas':
-        require_once __DIR__ . '/frontend/pages/detail-laporan-satgas.php';
+        require_once __DIR__ . '/frontend/pages/detail-laporan.php';
         break;
 
     case 'verifikasi-laporan-satgas':
@@ -94,7 +94,7 @@ switch ($page) {
 
     // Halaman Administrator
     case 'detail-laporan-admin':
-        require_once __DIR__ . '/frontend/pages/detail-laporan-admin.php';
+        require_once __DIR__ . '/frontend/pages/detail-laporan.php';
         break;
 
     case 'pengguna-admin':
