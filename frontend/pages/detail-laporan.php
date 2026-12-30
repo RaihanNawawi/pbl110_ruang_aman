@@ -379,6 +379,9 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
             <dt class="col-5 col-md-3 py-2 border-bottom text-body-secondary fw-normal">Lokasi kejadian</dt>
             <dd class="col-7 col-md-9 py-2 border-bottom mb-0"><?= escape_html((string) $report['location_name']) ?></dd>
 
+            <dt class="col-5 col-md-3 py-2 border-bottom text-body-secondary fw-normal">Kronologi Kejadian</dt>
+            <dd class="col-7 col-md-9 py-2 border-bottom mb-0 text-break"><?= nl2br(escape_html((string) $report['chronology'])) ?></dd>
+
             <dt class="col-5 col-md-3 py-2 border-bottom text-body-secondary fw-normal">Kategori pelaku</dt>
             <dd class="col-7 col-md-9 py-2 border-bottom mb-0"><?= escape_html((string) $report['perpetrator_category']) ?></dd>
 
@@ -388,9 +391,6 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
             <dt class="col-5 col-md-3 py-2 border-bottom text-body-secondary fw-normal">Petugas penanganan</dt>
             <dd class="col-7 col-md-9 py-2 border-bottom mb-0"><?= escape_html($assigneeName ?? 'Belum ditugaskan') ?></dd>
           </dl>
-
-          <h3 class="h6 fw-bold mt-4 mb-2">Kronologi Kejadian</h3>
-          <p class="small text-body-secondary text-break mb-0"><?= nl2br(escape_html((string) $report['chronology'])) ?></p>
 
           <?php if ($role === 'admin' && count($verifications) > 0): ?>
             <h3 class="h6 fw-bold mt-4 mb-2">Riwayat Verifikasi Satgas</h3>
@@ -464,7 +464,7 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
             <?php if ($role === 'admin' || $role === 'satgas'): ?>
               <div><strong>Jaga kerahasiaan.</strong> Gunakan informasi laporan hanya untuk proses verifikasi dan penanganan.</div>
             <?php else: ?>
-              <div><strong>Jaga kerahasiaan tiket.</strong> Jangan bagikan kode tiket atau kode akses kepada orang lain.</div>
+              <div><strong>Jaga kerahasiaan tiket.</strong> Jangan bagikan informasi laporan ini kepada orang lain.</div>
             <?php endif; ?>
           </div>
         </div>
