@@ -9,7 +9,6 @@ if (form) {
   const reporterName = document.getElementById("reporter-name");
   const identityNumber = document.getElementById("identity-number");
   const reporterEmail = document.getElementById("reporter-email");
-  const identityPdfNotice = document.querySelector("[data-identified-pdf-notice]");
   const otherCategoryWrapper = document.getElementById("other-category-wrapper");
   const otherCategory = document.getElementById("other-category");
   const concernLevel = document.getElementById("concern-level");
@@ -32,7 +31,6 @@ if (form) {
     reporterName.required = identified;
     identityNumber.disabled = !identified;
     reporterEmail.disabled = !identified;
-    identityPdfNotice.hidden = !identified;
   }
 
   function updateOtherCategory() {

@@ -28,7 +28,6 @@ RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkun
 - Logout, PHP session, dan pemeriksaan akses berbasis role (RBAC) untuk route yang dilindungi.
 - Formulir laporan empat tahap mendukung mode anonim maupun teridentifikasi.
 - Handler laporan memvalidasi input dan token CSRF, memeriksa kategori/lokasi/urgensi dari data master, dan menyimpan laporan beserta bukti dalam transaksi PDO.
-- Setelah pengiriman berhasil, endpoint backend membuat bukti PDF sesuai mode laporan dari data tersimpan; identitas teridentifikasi dan kode akses anonim hanya disertakan pada PDF yang sesuai.
 - Upload bukti menerima JPG/JPEG, PNG, dan PDF, maksimal 10 MB per file dan 5 file per laporan. File disimpan di luar direktori publik.
 - Laporan anonim dibuat tanpa akun pengguna. Kode akses dibuat acak dan disimpan sebagai hash; kode akses aslinya ditampilkan pada hasil pengiriman.
 - Laporan teridentifikasi dihubungkan ke akun berdasarkan email atau membuat akun Pelapor baru. Data nama, email, dan NIM/NIP disimpan pada `users`; password awal berupa NIM/NIP yang di-hash.
@@ -44,12 +43,11 @@ RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkun
 ## Teknologi
 
 - PHP native untuk router, autentikasi, validasi request, dan pemrosesan laporan.
-- Composer untuk mengelola Dompdf dan dependensi backend.
 - MySQL/MariaDB melalui PDO.
 - HTML, CSS, dan JavaScript ES Modules.
 - Bootstrap 5.3.8 dan Font Awesome 6.7.2 melalui CDN.
 
-Pustaka antarmuka dimuat dari CDN; dependensi PHP dikelola melalui `composer.json` dan `composer.lock`.
+Repository tidak menggunakan `composer.json` atau `package.json`; pustaka antarmuka dimuat dari CDN.
 
 ## Struktur proyek
 
@@ -85,14 +83,10 @@ File unggahan bukti disimpan di direktori di luar `htdocs`, sesuai konfigurasi `
 - Apache dan MySQL/MariaDB, misalnya melalui XAMPP; atau PHP built-in server dan MySQL/MariaDB.
 - Browser modern.
 - Koneksi internet untuk memuat Bootstrap dan Font Awesome dari CDN.
-- Composer 2 untuk memasang dependensi PHP.
-- Ekstensi PHP DOM dan MBString untuk Dompdf; GD diperlukan bila PDF memproses gambar.
 
 ## Menjalankan secara lokal
 
 ### XAMPP
-
-Setelah clone repository, jalankan `composer install` dari root proyek untuk memasang dependensi PHP sebelum menguji fitur PDF.
 
 1. Clone repository ke direktori `htdocs`, misalnya `C:\xampp\htdocs\ruang-aman`.
 2. Jalankan Apache dan MySQL melalui XAMPP Control Panel.
@@ -146,13 +140,14 @@ Migration `001_normalize_report_status_and_concern_level.sql` memperbarui databa
 
 ## Pemeriksaan manual
 
-Uji template PDF Dompdf tersedia sebagai skrip CLI mandiri dan tidak memerlukan database. Dari root proyek, jalankan:
+Repository tidak lagi menyertakan skrip di `backend/tests/`. Pemeriksaan manual yang tersedia dapat dijalankan melalui Apache/PHP setelah database disiapkan:
 
-```powershell
-php backend/processes/generate_report_pdf_samples.php
+```text
+http://localhost/ruang-aman/backend/processes/test_request_validation.php
+http://localhost/ruang-aman/backend/processes/test_rbac.php
 ```
 
-PDF contoh anonim dan teridentifikasi akan dibuat pada `backend/processes/pdf-samples/`. Generator menggunakan template PDF yang sama dengan endpoint unduhan dan memeriksa kode akses, NIM, serta urutan instruksi. Data pada kedua PDF adalah data uji, bukan laporan nyata; direktori output diabaikan oleh Git.
+Skrip tersebut bukan test suite otomatis. Ikuti instruksi dalam masing-masing halaman dan [backend/README.md](backend/README.md).
 
 ## Keamanan dan batasan yang diketahui
 

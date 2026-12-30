@@ -412,7 +412,6 @@ $todayDate = date('Y-m-d');
 
               <div class="alert alert-info mt-4 mb-0 small" role="note">
                 Pastikan seluruh informasi sudah benar. Setelah dikirim, laporan akan dicatat dan Anda akan menerima kode tiket pelaporan.
-                <p class="mt-2 mb-0" data-identified-pdf-notice hidden>NIM tercetak di PDF sebagai password awal akun baru. Jaga kerahasiaannya.</p>
               </div>
 
               <div class="d-flex justify-content-between gap-2 mt-4">
