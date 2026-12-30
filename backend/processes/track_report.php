@@ -9,7 +9,7 @@
  * 2. Memverifikasi CSRF token (403 jika tidak valid).
  * 3. Memvalidasi kode tiket & kode akses menggunakan request.php.
  * 4. Memverifikasi kode tiket & hash kode akses pada tabel reports.
- * 5. Menyimpan izin akses laporan ke $_SESSION['tracked_report'] dan redirect ke ?page=detail-laporan.
+ * 5. Menyimpan izin akses dan kode terverifikasi di session untuk melihat detail serta mengunduh bukti.
  */
 
 require_once __DIR__ . '/../includes/database.php';
@@ -47,6 +47,9 @@ function track_report_handle_request(): void
     );
 
     $ticketValue = is_string($input['ticket'] ?? null) ? trim($input['ticket']) : '';
+    $accessCode = is_string($input['access_code'] ?? null)
+        ? trim($input['access_code'])
+        : '';
 
     if (!$validation['valid']) {
         $_SESSION['track_report_errors'] = $validation['errors'];
@@ -59,7 +62,7 @@ function track_report_handle_request(): void
         $verified = tracking_verify_anonymous_access(
             $pdo,
             $ticketValue,
-            (string) ($input['access_code'] ?? '')
+            $accessCode
         );
     } catch (Throwable $exception) {
         error_log('Report tracking failed: ' . $exception->getMessage());
@@ -85,6 +88,8 @@ function track_report_handle_request(): void
         'ticket_code' => $verified['ticket_code'],
         'report_mode' => $verified['report_mode'],
         'authorized_at' => time(),
+        // Retain the verified secret server-side so the anonymous receipt can be downloaded again.
+        'access_code' => $accessCode,
     ];
 
     tracking_redirect_to('detail-laporan');

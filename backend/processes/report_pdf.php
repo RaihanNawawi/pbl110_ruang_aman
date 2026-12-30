@@ -26,50 +26,69 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
 $submission = is_array($_SESSION['report_submission_result'] ?? null)
     ? $_SESSION['report_submission_result']
     : null;
-$reportId = (int) ($submission['id_report'] ?? 0);
-$ticketCode = is_string($submission['ticket_code'] ?? null)
-    ? $submission['ticket_code']
+$trackedReport = is_array($_SESSION['tracked_report'] ?? null)
+    ? $_SESSION['tracked_report']
+    : null;
+$requestedTicket = isset($_GET['ticket']) && is_string($_GET['ticket'])
+    ? strtoupper(trim($_GET['ticket']))
     : '';
-$reportMode = is_string($submission['report_mode'] ?? null)
+$isDetailDownload = $requestedTicket !== '';
+$authenticatedUser = get_authenticated_user();
+$submittedMode = is_string($submission['report_mode'] ?? null)
     ? $submission['report_mode']
     : '';
 
-if (
-    $reportId <= 0
-    || $ticketCode === ''
-    || !in_array($reportMode, ['anonymous', 'identified'], true)
-) {
-    http_response_code(403);
-    exit('Akses bukti laporan tidak tersedia.');
-}
+if ($isDetailDownload) {
+    if (strlen($requestedTicket) > 30) {
+        http_response_code(400);
+        exit('Kode tiket tidak valid.');
+    }
 
-if (
-    $reportMode === 'anonymous'
-    && (!is_string($submission['access_code'] ?? null) || $submission['access_code'] === '')
-) {
-    http_response_code(403);
-    exit('Kode akses bukti laporan tidak tersedia.');
-}
+    $isReporterAccount = $authenticatedUser !== null
+        && normalize_role($authenticatedUser['role'] ?? null) === 'pelapor';
+    $isTrackedAnonymousReport = is_array($trackedReport)
+        && ($trackedReport['report_mode'] ?? null) === 'anonymous'
+        && strcasecmp((string) ($trackedReport['ticket_code'] ?? ''), $requestedTicket) === 0;
 
-if (
-    $reportMode === 'identified'
-    && (
-        !is_string($submission['reporter_name'] ?? null)
-        || !is_string($submission['email'] ?? null)
-        || !is_string($submission['identity_number'] ?? null)
-    )
-) {
-    http_response_code(403);
-    exit('Data identitas laporan tidak tersedia.');
+    if (!$isReporterAccount && !$isTrackedAnonymousReport) {
+        http_response_code(403);
+        exit('Akses bukti laporan ditolak.');
+    }
+
+    $reportId = 0;
+    $ticketCode = $requestedTicket;
+} else {
+    $reportId = (int) ($submission['id_report'] ?? 0);
+    $ticketCode = is_string($submission['ticket_code'] ?? null)
+        ? $submission['ticket_code']
+        : '';
+
+    if (
+        $reportId <= 0
+        || $ticketCode === ''
+        || !in_array($submittedMode, ['anonymous', 'identified'], true)
+    ) {
+        http_response_code(403);
+        exit('Akses bukti laporan tidak tersedia.');
+    }
 }
 
 try {
     $pdo = getDBConnection();
     $authorizedReportId = tracking_get_authorized_report_id($pdo, $ticketCode);
-    if (
-        $authorizedReportId !== $reportId
-        || !tracking_can_access_report($pdo, $reportId)
-    ) {
+    if ($authorizedReportId === null) {
+        http_response_code(403);
+        exit('Akses bukti laporan ditolak.');
+    }
+
+    if ($isDetailDownload) {
+        $reportId = $authorizedReportId;
+    } elseif ($authorizedReportId !== $reportId) {
+        http_response_code(403);
+        exit('Akses bukti laporan ditolak.');
+    }
+
+    if (!tracking_can_access_report($pdo, $reportId)) {
         http_response_code(403);
         exit('Akses bukti laporan ditolak.');
     }
@@ -84,19 +103,55 @@ try {
 if (
     $report === null
     || (string) $report['ticket_code'] !== $ticketCode
-    || (string) $report['report_mode'] !== $reportMode
 ) {
     http_response_code(404);
     exit('Data laporan tidak ditemukan.');
 }
 
-$submittedUserId = $submission['id_user'] ?? null;
-$storedUserId = $report['id_user'] ?? null;
+$reportMode = (string) ($report['report_mode'] ?? '');
 if (
-    ($reportMode === 'anonymous' && $storedUserId !== null)
-    || (
-        $reportMode === 'identified'
-        && ($submittedUserId === null || (int) $storedUserId !== (int) $submittedUserId)
+    !in_array($reportMode, ['anonymous', 'identified'], true)
+    || (!$isDetailDownload && $reportMode !== $submittedMode)
+) {
+    http_response_code(404);
+    exit('Data laporan tidak ditemukan.');
+}
+
+$submissionMatchesReport = is_array($submission)
+    && (int) ($submission['id_report'] ?? 0) === $reportId
+    && strcasecmp((string) ($submission['ticket_code'] ?? ''), $ticketCode) === 0;
+$trackedReportMatchesReport = is_array($trackedReport)
+    && (int) ($trackedReport['id_report'] ?? 0) === $reportId
+    && strcasecmp((string) ($trackedReport['ticket_code'] ?? ''), $ticketCode) === 0;
+$storedUserId = $report['id_user'] ?? null;
+$anonymousAccessCode = $submissionMatchesReport
+    ? ($submission['access_code'] ?? null)
+    : ($trackedReportMatchesReport ? ($trackedReport['access_code'] ?? null) : null);
+
+if ($reportMode === 'anonymous') {
+    if (
+        !is_string($anonymousAccessCode)
+        || $anonymousAccessCode === ''
+        || $storedUserId !== null
+    ) {
+        http_response_code(403);
+        exit('Kode akses untuk membuat bukti laporan tidak tersedia.');
+    }
+} elseif (
+    $storedUserId === null
+    || ($isDetailDownload && (int) $storedUserId !== (int) $authenticatedUser['id_user'])
+) {
+    http_response_code(403);
+    exit('Akses bukti laporan ditolak.');
+}
+
+$submittedUserId = $submission['id_user'] ?? null;
+if (
+    $reportMode === 'identified'
+    && $submissionMatchesReport
+    && (
+        $submittedUserId === null
+        || (int) $storedUserId !== (int) $submittedUserId
     )
 ) {
     http_response_code(403);
@@ -111,15 +166,21 @@ $logoPath = $projectRoot . '/frontend/images/ruang_aman_logo.jpeg';
 $pdfData = [
     'report_mode' => $reportMode,
     'ticket_code' => $ticketCode,
-    'access_code' => $submission['access_code'] ?? '',
+    'access_code' => is_string($anonymousAccessCode) ? $anonymousAccessCode : '',
     'submitted_at' => tracking_format_indonesian_date(
         is_string($report['created_at'] ?? null) ? $report['created_at'] : null,
         true
     ),
     'status' => (string) ($report['status_name'] ?? 'Diterima'),
-    'reporter_name' => $submission['reporter_name'] ?? '',
-    'email' => $submission['email'] ?? '',
-    'identity_number' => $submission['identity_number'] ?? '',
+    'reporter_name' => $submissionMatchesReport
+        ? (string) ($submission['reporter_name'] ?? '')
+        : (string) ($report['reporter_name'] ?? ''),
+    'email' => $submissionMatchesReport
+        ? (string) ($submission['email'] ?? '')
+        : (string) ($report['reporter_email'] ?? ''),
+    'identity_number' => $submissionMatchesReport
+        ? (string) ($submission['identity_number'] ?? '')
+        : (string) ($report['reporter_identity_number'] ?? ''),
     'category' => (string) ($report['category_name'] ?? ''),
     'incident_date' => tracking_format_indonesian_date(
         is_string($report['incident_date'] ?? null) ? $report['incident_date'] : null

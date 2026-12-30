@@ -155,6 +155,25 @@ unset($_SESSION['case_mgmt_success'], $_SESSION['case_mgmt_error']);
 
 $ticketCode = (string) $report['ticket_code'];
 $isIdentified = ($report['report_mode'] ?? '') === 'identified';
+$reportId = (int) $report['id_report'];
+$submissionForCurrentReport = is_array($_SESSION['report_submission_result'] ?? null)
+    && (int) ($_SESSION['report_submission_result']['id_report'] ?? 0) === $reportId;
+$trackedCurrentReport = is_array($_SESSION['tracked_report'] ?? null)
+    && (int) ($_SESSION['tracked_report']['id_report'] ?? 0) === $reportId;
+$hasAnonymousPdfAccess = !$isIdentified
+    && (
+        ($submissionForCurrentReport
+            && is_string($_SESSION['report_submission_result']['access_code'] ?? null)
+            && $_SESSION['report_submission_result']['access_code'] !== '')
+        || ($trackedCurrentReport
+            && is_string($_SESSION['tracked_report']['access_code'] ?? null)
+            && $_SESSION['tracked_report']['access_code'] !== '')
+    );
+$canDownloadReportPdf = ($role === 'pelapor' && $isIdentified)
+    || (in_array($role, ['', 'pelapor'], true) && $hasAnonymousPdfAccess);
+$reportPdfUrl = tracking_project_base_path()
+    . '/backend/processes/report_pdf.php?ticket='
+    . rawurlencode($ticketCode);
 $levelValue = (int) ($report['level_value'] ?? 1);
 $levelName = (string) ($report['level_name'] ?? 'Rendah');
 $statusMeta = dashboard_status_meta((string) $report['status_name']);
@@ -239,28 +258,20 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
 
     <section class="card border-0 shadow-sm rounded-4 mb-3" aria-label="Ringkasan laporan">
       <div class="card-body p-3 p-md-4">
-        <div class="row align-items-center g-2">
-          <div class="col">
+        <div class="row align-items-center g-3">
+          <div class="col-12 col-md">
             <div class="small text-body-secondary mb-1">Nomor Tiket</div>
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-              <i class="fa-regular fa-file-lines text-primary fs-4" aria-hidden="true"></i>
+              <i class="fa-regular fa-file-lines text-primary fs-4 flex-shrink-0" aria-hidden="true"></i>
               <h2 class="h5 font-monospace fw-bold text-break mb-0"><?= escape_html($ticketCode) ?></h2>
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-secondary"
-                id="copy-ticket-btn"
-                data-ticket="<?= escape_html($ticketCode) ?>"
-                aria-label="Salin nomor tiket">
-                <i class="fa-regular fa-copy" aria-hidden="true"></i>
-              </button>
             </div>
             <div class="small text-body-secondary">
               Dilaporkan pada <?= escape_html(tracking_format_indonesian_date((string) $report['created_at'], true)) ?>
             </div>
           </div>
-          <div class="col-auto text-end">
+          <div class="col-12 col-md-auto text-md-end">
             <div class="small text-body-secondary mb-1">Tingkat Urgensi Kasus</div>
-            <span class="badge rounded-pill <?= escape_html($urgencyBadgeClass) ?> fs-6">
+            <span class="badge rounded-pill <?= escape_html($urgencyBadgeClass) ?> fs-6 d-inline-flex align-items-center">
               <?= $levelValue ?> / 5 · <?= escape_html($levelName) ?>
             </span>
           </div>
@@ -314,10 +325,6 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
         <button class="nav-link active text-nowrap" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab" aria-controls="info" aria-selected="true">
           <i class="fa-regular fa-file-lines me-1" aria-hidden="true"></i>Informasi
         </button>
-        <button class="nav-link text-nowrap" id="lampiran-tab" data-bs-toggle="tab" data-bs-target="#lampiran" type="button" role="tab" aria-controls="lampiran" aria-selected="false">
-          <i class="fa-solid fa-paperclip me-1" aria-hidden="true"></i>Lampiran
-          <span class="badge rounded-pill text-bg-secondary ms-1"><?= count($evidences) ?></span>
-        </button>
         <?php if ($role === 'admin'): ?>
           <button class="nav-link text-nowrap" id="kelola-tab" data-bs-toggle="tab" data-bs-target="#kelola" type="button" role="tab" aria-controls="kelola" aria-selected="false">
             <i class="fa-solid fa-gear me-1" aria-hidden="true"></i>Kelola Kasus
@@ -335,7 +342,19 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
 
       <div class="tab-content p-3 p-md-4">
         <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab" tabindex="0">
-          <h2 class="h5 fw-bold mb-3">Informasi Laporan</h2>
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold mb-0">Informasi Laporan</h2>
+            <?php if ($canDownloadReportPdf): ?>
+              <a
+                href="<?= escape_html($reportPdfUrl) ?>"
+                class="btn btn-outline-primary btn-sm text-nowrap"
+                aria-label="Unduh Bukti Laporan"
+                download>
+                <i class="fa-solid fa-download me-2" aria-hidden="true"></i>
+                Bukti Laporan
+              </a>
+            <?php endif; ?>
+          </div>
           <dl class="row g-0 small mb-0">
             <dt class="col-5 col-md-3 py-2 border-bottom text-body-secondary fw-normal">Jenis pelaporan</dt>
             <dd class="col-7 col-md-9 py-2 border-bottom mb-0"><?= $isIdentified ? 'Teridentifikasi' : 'Anonim' ?></dd>
@@ -391,18 +410,7 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
             </div>
           <?php endif; ?>
 
-          <div class="alert alert-info d-flex gap-3 small mt-4 mb-0" role="note">
-            <i class="fa-solid fa-shield-halved fs-5" aria-hidden="true"></i>
-            <?php if ($role === 'admin' || $role === 'satgas'): ?>
-              <div><strong>Jaga kerahasiaan.</strong> Gunakan informasi laporan hanya untuk proses verifikasi dan penanganan.</div>
-            <?php else: ?>
-              <div><strong>Jaga kerahasiaan tiket.</strong> Jangan bagikan kode tiket atau kode akses kepada orang lain.</div>
-            <?php endif; ?>
-          </div>
-        </div>
-
-        <div class="tab-pane fade" id="lampiran" role="tabpanel" aria-labelledby="lampiran-tab" tabindex="0">
-          <h2 class="h5 fw-bold mb-3">Bukti Pendukung</h2>
+          <h3 class="h6 fw-bold mt-4 mb-2">Bukti Pendukung</h3>
           <?php if (count($evidences) === 0): ?>
             <p class="small text-body-secondary mb-0">Belum ada berkas bukti pendukung yang dilampirkan pada laporan ini.</p>
           <?php else: ?>
@@ -421,7 +429,7 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
               ?>
                 <div class="col-12 col-md-6">
                   <div class="d-flex align-items-center gap-3 border rounded-3 p-3">
-                    <i class="fa-regular <?= $isPdf ? 'fa-file-pdf text-danger' : 'fa-image text-primary' ?> fs-3" aria-hidden="true"></i>
+                    <i class="fa-regular <?= $isPdf ? 'fa-file-pdf text-danger' : 'fa-image text-primary' ?> fs-3 flex-shrink-0" aria-hidden="true"></i>
                     <div class="flex-grow-1 overflow-hidden">
                       <div class="fw-semibold text-truncate" title="<?= escape_html($fileName) ?>"><?= escape_html($fileName) ?></div>
                       <div class="small text-body-secondary"><?= escape_html($typeLabel) ?> · <?= escape_html($sizeLabel) ?></div>
@@ -450,6 +458,15 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
               <?php endforeach; ?>
             </div>
           <?php endif; ?>
+
+          <div class="alert alert-info d-flex gap-3 small mt-4 mb-0" role="note">
+            <i class="fa-solid fa-shield-halved fs-5" aria-hidden="true"></i>
+            <?php if ($role === 'admin' || $role === 'satgas'): ?>
+              <div><strong>Jaga kerahasiaan.</strong> Gunakan informasi laporan hanya untuk proses verifikasi dan penanganan.</div>
+            <?php else: ?>
+              <div><strong>Jaga kerahasiaan tiket.</strong> Jangan bagikan kode tiket atau kode akses kepada orang lain.</div>
+            <?php endif; ?>
+          </div>
         </div>
 
         <?php if ($role === 'admin'): ?>
@@ -621,23 +638,6 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
   </div>
 
   <script>
-    const copyTicketBtn = document.getElementById("copy-ticket-btn");
-    if (copyTicketBtn) {
-      copyTicketBtn.addEventListener("click", async () => {
-        const ticket = copyTicketBtn.dataset.ticket || "";
-        if (!ticket || !navigator.clipboard) return;
-        try {
-          await navigator.clipboard.writeText(ticket);
-          copyTicketBtn.innerHTML = '<i class="fa-solid fa-check text-success" aria-hidden="true"></i>';
-          setTimeout(() => {
-            copyTicketBtn.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i>';
-          }, 1500);
-        } catch {
-          // Abaikan jika clipboard diblokir browser.
-        }
-      });
-    }
-
     const previewModal = document.getElementById("preview-modal");
     const previewImage = document.getElementById("preview-image");
     const previewPdf = document.querySelector("#preview-pdf iframe");

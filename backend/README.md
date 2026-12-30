@@ -22,9 +22,9 @@ Direktori ini menyediakan struktur dan komponen bersama untuk pengembangan Backe
 | `processes/` | Proses yang menangani alur aplikasi. |
 | `processes/auth.php` | Login dengan satu form untuk Admin, Satgas, dan Pelapor; role menentukan dashboard. Juga menangani logout. |
 | `processes/report.php` | Pemrosesan pengiriman laporan anonim dan teridentifikasi, validasi server-side, integrasi secure evidence upload, dan penyimpanan atomik menggunakan PDO Transaction. |
-| `processes/report_pdf.php` | Membuat dan mengunduh bukti PDF dari laporan yang baru dikirim setelah pemeriksaan akses session. |
+| `processes/report_pdf.php` | Membuat dan mengunduh bukti PDF dari submit baru atau laporan yang diakses lewat detail setelah pemeriksaan otorisasi. |
 | `processes/generate_report_pdf_samples.php` | Generator PDF contoh untuk CLI; hanya untuk pengujian template, bukan endpoint aplikasi. |
-| `processes/track_report.php` | Handler `POST` pelacakan laporan anonim (CSRF, validasi input, verifikasi kode tiket + kode akses ter-hash). |
+| `processes/track_report.php` | Handler `POST` pelacakan laporan anonim (CSRF, validasi, verifikasi kode tiket + kode akses ter-hash, dan penyimpanan kode terverifikasi di session untuk unduh ulang PDF). |
 | `processes/evidence.php` | Endpoint `GET` aman untuk pratinjau (`inline`) dan unduh (`download=1`) berkas bukti di luar direktori publik. |
 | `processes/processes.php` | Berkas proses yang telah tersedia sebelumnya; dipertahankan dan tidak digantikan oleh kerangka baru. |
 
@@ -278,6 +278,7 @@ Fitur pelacakan laporan dan akses bukti pendukung menghubungkan halaman `fronten
 ### Aturan Keamanan & Otorisasi
 
 - **Verifikasi anonim**: `processes/track_report.php` hanya menerima `POST` dengan token CSRF valid, memvalidasi `ticket` dan `access_code`, lalu mencocokkan hash `reports.access_code` melalui `password_verify()`. Jika gagal, pesan error bersifat umum agar tidak membocorkan keberadaan tiket.
+- Setelah verifikasi berhasil, kode akses plaintext disimpan di session server agar pelapor anonim dapat membuat ulang bukti PDF dari detail laporan. Kode tidak dimasukkan ke URL atau disimpan ke database dalam bentuk plaintext.
 - **Otorisasi detail laporan & bukti**: Akses ke `detail-laporan.php` dan `processes/evidence.php` hanya diberikan kepada:
   1. Session pelacakan anonim yang sudah terverifikasi (`$_SESSION['tracked_report']`) atau baru saja mengirim laporan (`$_SESSION['report_submission_result']`);
   2. Akun `Pelapor` yang login sebagai pemilik laporan (`reports.id_user`);
@@ -286,9 +287,9 @@ Fitur pelacakan laporan dan akses bukti pendukung menghubungkan halaman `fronten
 
 ## Bukti Pengiriman Laporan PDF
 
-Setelah laporan berhasil disimpan, halaman `?page=berhasil` menyediakan unduhan melalui `processes/report_pdf.php`. Endpoint hanya mengizinkan laporan yang cocok dengan hasil submit aktif pada session dan memeriksa akses laporan sebelum mengambil detailnya.
+Setelah laporan berhasil disimpan, halaman `?page=berhasil` menyediakan unduhan melalui `processes/report_pdf.php`. Tab Informasi pada detail laporan juga menyediakan unduhan untuk pemilik laporan teridentifikasi dan session pelacakan anonim yang sudah diverifikasi. Endpoint memeriksa izin akses dan kecocokan pemilik sebelum mengambil detailnya.
 
-Template dan generator bersama berada di `includes/report_pdf.php`. Data kejadian, status, dan jumlah lampiran dibaca dari laporan tersimpan; nama, email, dan NIM teridentifikasi berasal dari nilai formulir yang disimpan pada hasil submit session. Kode akses anonim hanya tersedia pada session setelah pengiriman dan tidak dibaca dari hash database. PDF dikirim sebagai attachment dengan cache privat/no-store, tidak disimpan di direktori publik.
+Template dan generator bersama berada di `includes/report_pdf.php`. Data kejadian, status, dan jumlah lampiran dibaca dari laporan tersimpan; identitas teridentifikasi berasal dari snapshot form pada session submit atau profil pemilik laporan. Kode akses anonim diambil dari session server dan tidak dibaca dari hash database. PDF dikirim sebagai attachment dengan cache privat/no-store dan tidak disimpan di direktori publik.
 
 Jalankan `php backend/processes/generate_report_pdf_samples.php` dari root proyek untuk membuat dua contoh PDF dari template yang sama. Contoh tersebut tidak memerlukan database dan tidak menggunakan data laporan nyata.
 
