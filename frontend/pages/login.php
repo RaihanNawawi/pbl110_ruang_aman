@@ -63,15 +63,27 @@ $authUrl = ($projectBase ?: '') . '/backend/processes/auth.php';
 
         <div class="mb-4">
           <label for="password" class="form-label small fw-semibold">Password</label>
-          <input
-            type="password"
-            class="form-control py-2"
-            id="password"
-            name="password"
-            placeholder="Masukkan password"
-            autocomplete="current-password"
-            required
-          >
+          <div class="input-group">
+            <input
+              type="password"
+              class="form-control py-2"
+              id="password"
+              name="password"
+              placeholder="Masukkan password"
+              autocomplete="current-password"
+              required
+            >
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              id="toggle-password"
+              aria-label="Tampilkan password"
+              aria-controls="password"
+              aria-pressed="false"
+            >
+              <i class="fa-regular fa-eye" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
 
         <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
@@ -82,5 +94,19 @@ $authUrl = ($projectBase ?: '') . '/backend/processes/auth.php';
   </main>
 
   <div id="app-footer"></div>
+  <script type="module">
+    const passwordInput = document.getElementById("password");
+    const togglePasswordButton = document.getElementById("toggle-password");
+    const togglePasswordIcon = togglePasswordButton.querySelector("i");
+
+    togglePasswordButton.addEventListener("click", () => {
+      const isPasswordVisible = passwordInput.type === "text";
+      passwordInput.type = isPasswordVisible ? "password" : "text";
+      togglePasswordButton.setAttribute("aria-label", isPasswordVisible ? "Tampilkan password" : "Sembunyikan password");
+      togglePasswordButton.setAttribute("aria-pressed", String(!isPasswordVisible));
+      togglePasswordIcon.classList.toggle("fa-eye", isPasswordVisible);
+      togglePasswordIcon.classList.toggle("fa-eye-slash", !isPasswordVisible);
+    });
+  </script>
 </body>
 </html>
