@@ -43,11 +43,12 @@ RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkun
 ## Teknologi
 
 - PHP native untuk router, autentikasi, validasi request, dan pemrosesan laporan.
+- Composer untuk mengelola Dompdf dan dependensi backend.
 - MySQL/MariaDB melalui PDO.
 - HTML, CSS, dan JavaScript ES Modules.
 - Bootstrap 5.3.8 dan Font Awesome 6.7.2 melalui CDN.
 
-Repository tidak menggunakan `composer.json` atau `package.json`; pustaka antarmuka dimuat dari CDN.
+Pustaka antarmuka dimuat dari CDN; dependensi PHP dikelola melalui `composer.json` dan `composer.lock`.
 
 ## Struktur proyek
 
@@ -83,10 +84,14 @@ File unggahan bukti disimpan di direktori di luar `htdocs`, sesuai konfigurasi `
 - Apache dan MySQL/MariaDB, misalnya melalui XAMPP; atau PHP built-in server dan MySQL/MariaDB.
 - Browser modern.
 - Koneksi internet untuk memuat Bootstrap dan Font Awesome dari CDN.
+- Composer 2 untuk memasang dependensi PHP.
+- Ekstensi PHP DOM dan MBString untuk Dompdf; GD diperlukan bila PDF memproses gambar.
 
 ## Menjalankan secara lokal
 
 ### XAMPP
+
+Setelah clone repository, jalankan `composer install` dari root proyek untuk memasang dependensi PHP sebelum menguji fitur PDF.
 
 1. Clone repository ke direktori `htdocs`, misalnya `C:\xampp\htdocs\ruang-aman`.
 2. Jalankan Apache dan MySQL melalui XAMPP Control Panel.
@@ -140,7 +145,13 @@ Migration `001_normalize_report_status_and_concern_level.sql` memperbarui databa
 
 ## Pemeriksaan manual
 
-Repository tidak lagi menyertakan skrip di `backend/tests/`. Pemeriksaan manual yang tersedia dapat dijalankan melalui Apache/PHP setelah database disiapkan:
+Uji PDF Dompdf tersedia sebagai skrip CLI mandiri dan tidak memerlukan database. Pengujian integrasi laporan yang terdokumentasi memerlukan Apache/PHP setelah database disiapkan. Dari root proyek, jalankan:
+
+```powershell
+php backend/tests/pdf/generate_sample.php
+```
+
+PDF contoh akan dibuat pada `backend/tests/pdf/output/ruang-aman-dompdf-test.pdf`. Direktori output ini diabaikan oleh Git.
 
 ```text
 http://localhost/ruang-aman/backend/processes/test_request_validation.php
