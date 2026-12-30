@@ -28,6 +28,7 @@ RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkun
 - Logout, PHP session, dan pemeriksaan akses berbasis role (RBAC) untuk route yang dilindungi.
 - Formulir laporan empat tahap mendukung mode anonim maupun teridentifikasi.
 - Handler laporan memvalidasi input dan token CSRF, memeriksa kategori/lokasi/urgensi dari data master, dan menyimpan laporan beserta bukti dalam transaksi PDO.
+- Setelah pengiriman berhasil, endpoint backend membuat bukti PDF sesuai mode laporan dari data tersimpan; identitas teridentifikasi dan kode akses anonim hanya disertakan pada PDF yang sesuai.
 - Upload bukti menerima JPG/JPEG, PNG, dan PDF, maksimal 10 MB per file dan 5 file per laporan. File disimpan di luar direktori publik.
 - Laporan anonim dibuat tanpa akun pengguna. Kode akses dibuat acak dan disimpan sebagai hash; kode akses aslinya ditampilkan pada hasil pengiriman.
 - Laporan teridentifikasi dihubungkan ke akun berdasarkan email atau membuat akun Pelapor baru. Data nama, email, dan NIM/NIP disimpan pada `users`; password awal berupa NIM/NIP yang di-hash.
@@ -145,20 +146,13 @@ Migration `001_normalize_report_status_and_concern_level.sql` memperbarui databa
 
 ## Pemeriksaan manual
 
-Uji PDF Dompdf tersedia sebagai skrip CLI mandiri dan tidak memerlukan database. Pengujian integrasi laporan yang terdokumentasi memerlukan Apache/PHP setelah database disiapkan. Dari root proyek, jalankan:
+Uji template PDF Dompdf tersedia sebagai skrip CLI mandiri dan tidak memerlukan database. Dari root proyek, jalankan:
 
 ```powershell
-php backend/tests/pdf/generate_sample.php
+php backend/processes/generate_report_pdf_samples.php
 ```
 
-PDF contoh anonim dan teridentifikasi akan dibuat pada `backend/tests/pdf/output/`. Data pada kedua PDF adalah data uji, bukan laporan nyata; direktori output diabaikan oleh Git.
-
-```text
-http://localhost/ruang-aman/backend/processes/test_request_validation.php
-http://localhost/ruang-aman/backend/processes/test_rbac.php
-```
-
-Skrip tersebut bukan test suite otomatis. Ikuti instruksi dalam masing-masing halaman dan [backend/README.md](backend/README.md).
+PDF contoh anonim dan teridentifikasi akan dibuat pada `backend/processes/pdf-samples/`. Generator menggunakan template PDF yang sama dengan endpoint unduhan dan memeriksa kode akses, NIM, serta urutan instruksi. Data pada kedua PDF adalah data uji, bukan laporan nyata; direktori output diabaikan oleh Git.
 
 ## Keamanan dan batasan yang diketahui
 

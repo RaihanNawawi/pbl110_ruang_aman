@@ -625,6 +625,15 @@ function report_store_submission(
             'report_mode' => $reportMode,
             'ticket_code' => $ticketCode,
             'access_code' => $plainAccessCode,
+            'reporter_name' => $reportMode === 'identified'
+                ? (string) $payload['reporter_name']
+                : null,
+            'email' => $reportMode === 'identified'
+                ? (string) $payload['email']
+                : null,
+            'identity_number' => $reportMode === 'identified'
+                ? (string) $payload['identity_number']
+                : null,
             'submitted_at' => date('Y-m-d H:i:s'),
         ];
 

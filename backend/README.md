@@ -22,16 +22,17 @@ Direktori ini menyediakan struktur dan komponen bersama untuk pengembangan Backe
 | `processes/` | Proses yang menangani alur aplikasi. |
 | `processes/auth.php` | Login dengan satu form untuk Admin, Satgas, dan Pelapor; role menentukan dashboard. Juga menangani logout. |
 | `processes/report.php` | Pemrosesan pengiriman laporan anonim dan teridentifikasi, validasi server-side, integrasi secure evidence upload, dan penyimpanan atomik menggunakan PDO Transaction. |
+| `processes/report_pdf.php` | Membuat dan mengunduh bukti PDF dari laporan yang baru dikirim setelah pemeriksaan akses session. |
+| `processes/generate_report_pdf_samples.php` | Generator PDF contoh untuk CLI; hanya untuk pengujian template, bukan endpoint aplikasi. |
 | `processes/track_report.php` | Handler `POST` pelacakan laporan anonim (CSRF, validasi input, verifikasi kode tiket + kode akses ter-hash). |
 | `processes/evidence.php` | Endpoint `GET` aman untuk pratinjau (`inline`) dan unduh (`download=1`) berkas bukti di luar direktori publik. |
 | `processes/processes.php` | Berkas proses yang telah tersedia sebelumnya; dipertahankan dan tidak digantikan oleh kerangka baru. |
-| `tests/` | Skrip pengujian backend, termasuk pengujian database, session, CSRF, dan pengiriman laporan (`test_report.php`). |
 
 ## Menggunakan koneksi database dari file PHP
 
 Gunakan helper `getDBConnection()` agar seluruh kode aplikasi memakai konfigurasi dan pengaturan PDO yang sama. Jangan membuat koneksi PDO baru di setiap proses.
 
-Sertakan helper dengan `require_once` menggunakan path relatif terhadap file PHP yang sedang berjalan. Contohnya, dari file di `backend/processes/` atau `backend/tests/`:
+Sertakan helper dengan `require_once` menggunakan path relatif terhadap file PHP yang sedang berjalan. Contohnya, dari file di `backend/processes/`:
 
 ```php
 require_once __DIR__ . '/../includes/database.php';
@@ -55,8 +56,6 @@ $user = $stmt->fetch();
 
 Pengaturan koneksi berada di `config/database.php`. File tersebut harus mengembalikan array dengan kunci `host`, `port`, `database`, `username`, `password`, dan `charset`. Sesuaikan nilainya untuk lingkungan lokal. Jangan memasukkan kredensial produksi ke repository.
 
-Untuk memeriksa koneksi lokal, jalankan `backend/tests/test-db.php` melalui server PHP/XAMPP setelah MySQL aktif dan database sudah tersedia.
-
 ## Menggunakan session PHP
 
 `includes/session.php` menyediakan satu fungsi `start_session()`. Memuat file dengan `require_once` tidak otomatis memulai session; panggil fungsi secara eksplisit sebelum mengirim output HTML atau header.
@@ -68,7 +67,7 @@ Saat dipanggil, fungsi akan:
 3. Mengatur cookie session dengan path `/`, `HttpOnly`, dan `SameSite=Lax`. Atribut `Secure` aktif jika request menggunakan HTTPS.
 4. Memanggil `session_start()`. Jika konfigurasi atau inisialisasi gagal, fungsi melempar `RuntimeException`.
 
-Contoh penggunaan dari file di `backend/processes/` atau `backend/tests/`:
+Contoh penggunaan dari file di `backend/processes/`:
 
 ```php
 require_once __DIR__ . '/../includes/session.php';
@@ -80,7 +79,7 @@ $value = $_SESSION['example'];
 unset($_SESSION['example']);
 ```
 
-`$_SESSION` adalah array PHP untuk menyimpan dan membaca data di antara request dengan cookie Session ID yang sama. Jangan menyimpan data sensitif yang tidak diperlukan. Halaman uji tersedia di `backend/tests/session_test.php` dan dapat dibuka melalui XAMPP di `http://localhost/ruang-aman/backend/tests/session_test.php`.
+`$_SESSION` adalah array PHP untuk menyimpan dan membaca data di antara request dengan cookie Session ID yang sama. Jangan menyimpan data sensitif yang tidak diperlukan.
 
 
 ## Menggunakan CSRF Protection
@@ -135,25 +134,6 @@ csrf_require_valid_request();
 
 Jika token tidak tersedia atau tidak sesuai dengan token pada session aktif, request akan dihentikan dengan HTTP 403 Forbidden.
 
-### Pengujian CSRF
-
-Skrip pengujian tersedia pada:
-
-`backend/tests/test_csrf.php`
-
-Jalankan melalui XAMPP:
-
-`http://localhost/pbl110_ruang_aman/backend/tests/test_csrf.php`
-
-Skenario pengujian meliputi:
-
-1. Request POST menggunakan token valid.
-2. Request POST menggunakan token tidak valid.
-3. Request POST tanpa token.
-4. Request POST menggunakan token dari session berbeda.
-
-Request dengan token valid diterima, sedangkan request yang gagal melewati pemeriksaan CSRF ditolak dengan HTTP 403.
-
 ## Pengiriman Laporan (Report Submission)
 
 `processes/report.php` menangani pengiriman formulir pelaporan (`frontend/pages/report-form.php`) menggunakan HTTP `POST` dengan PHP Native dan koneksi PDO bersama (`getDBConnection()`).
@@ -185,14 +165,6 @@ Request dengan token valid diterima, sedangkan request yang gagal melewati pemer
 - Pemeriksaan yang dijalankan: lint PHP untuk handler dan halaman form, pemeriksaan sintaks JavaScript, serta diagnostik PHP. Uji integrasi database belum dijalankan.
 
 **Catatan keamanan:** NIM/NIP sebagai password awal mudah ditebak. Pelapor sebaiknya mengganti password tersebut setelah masuk.
-
-### Pengujian Manual Report Submission
-
-Halaman uji manual tersedia pada `backend/tests/test_report.php` (hanya aktif saat `$app_env === 'development'`):
-
-- `http://localhost/ruang-aman/backend/tests/test_report.php` (XAMPP) atau `http://localhost:8000/backend/tests/test_report.php` (PHP built-in server).
-
-Skenario yang diuji mencakup pengiriman laporan anonim, laporan teridentifikasi, penolakan CSRF token tidak valid (`403`), penolakan input/master tidak valid, serta simulasi rollback PDO Transaction.
 
 ## Secure Evidence Upload
 
@@ -311,4 +283,12 @@ Fitur pelacakan laporan dan akses bukti pendukung menghubungkan halaman `fronten
   2. Akun `Pelapor` yang login sebagai pemilik laporan (`reports.id_user`);
   3. Akun `Admin` atau `Satgas` yang sedang login.
 - **Perlindungan berkas**: `processes/evidence.php` memverifikasi `realpath()` file berada di dalam `evidence_directory` (`config/storage.php`), memeriksa MIME type aktual dengan `finfo_file()`, serta mengirim header `X-Content-Type-Options: nosniff` dan `Cache-Control: private, no-store, max-age=0`.
+
+## Bukti Pengiriman Laporan PDF
+
+Setelah laporan berhasil disimpan, halaman `?page=berhasil` menyediakan unduhan melalui `processes/report_pdf.php`. Endpoint hanya mengizinkan laporan yang cocok dengan hasil submit aktif pada session dan memeriksa akses laporan sebelum mengambil detailnya.
+
+Template dan generator bersama berada di `includes/report_pdf.php`. Data kejadian, status, dan jumlah lampiran dibaca dari laporan tersimpan; nama, email, dan NIM teridentifikasi berasal dari nilai formulir yang disimpan pada hasil submit session. Kode akses anonim hanya tersedia pada session setelah pengiriman dan tidak dibaca dari hash database. PDF dikirim sebagai attachment dengan cache privat/no-store, tidak disimpan di direktori publik.
+
+Jalankan `php backend/processes/generate_report_pdf_samples.php` dari root proyek untuk membuat dua contoh PDF dari template yang sama. Contoh tersebut tidak memerlukan database dan tidak menggunakan data laporan nyata.
 

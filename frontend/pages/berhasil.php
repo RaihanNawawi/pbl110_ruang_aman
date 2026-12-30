@@ -2,32 +2,41 @@
 
 require_once __DIR__ . '/../../backend/includes/session.php';
 require_once __DIR__ . '/../../backend/includes/helpers.php';
+require_once __DIR__ . '/../../backend/includes/report_tracking.php';
 
 start_session();
 
 $submission = $_SESSION['report_submission_result'] ?? null;
-$reportMode = is_array($submission) && in_array(
-    $submission['report_mode'] ?? null,
-    ['anonymous', 'identified'],
-    true
-)
+$reportMode = is_array($submission) && is_string($submission['report_mode'] ?? null)
     ? $submission['report_mode']
-    : 'anonymous';
-$hasSubmission = is_array($submission)
-    && ($submission['report_mode'] ?? null) === $reportMode;
-
-$ticketCode = $hasSubmission && is_string($submission['ticket_code'] ?? null)
+    : '';
+$ticketCode = is_array($submission) && is_string($submission['ticket_code'] ?? null)
     ? $submission['ticket_code']
-    : 'RA-DEMO-0001';
-$accessCode = $reportMode === 'anonymous'
-    && $hasSubmission
-    && is_string($submission['access_code'] ?? null)
-    ? $submission['access_code']
-    : 'RAman2026';
+    : '';
+$hasValidSubmission = is_array($submission)
+    && (int) ($submission['id_report'] ?? 0) > 0
+    && $ticketCode !== ''
+    && in_array($reportMode, ['anonymous', 'identified'], true)
+    && (
+        ($reportMode === 'anonymous'
+            && is_string($submission['access_code'] ?? null)
+            && $submission['access_code'] !== '')
+        || ($reportMode === 'identified'
+            && is_string($submission['reporter_name'] ?? null)
+            && is_string($submission['email'] ?? null)
+            && is_string($submission['identity_number'] ?? null))
+    );
+
+if (!$hasValidSubmission) {
+    tracking_redirect_to('report-form');
+}
+
+$accessCode = $reportMode === 'anonymous' ? $submission['access_code'] : '';
 $isAnonymous = $reportMode === 'anonymous';
+$downloadUrl = tracking_project_base_path() . '/backend/processes/report_pdf.php';
 $downloadFilename = $isAnonymous
     ? 'Bukti_Laporan_RuangAman_Anonim.pdf'
-    : 'Bukti_Laporan_RuangAman.pdf';
+    : 'Bukti_Laporan_RuangAman_Teridentifikasi.pdf';
 ?>
 <!doctype html>
 <html lang="id">
@@ -62,8 +71,7 @@ $downloadFilename = $isAnonymous
             </h1>
 
             <p class="text-body-secondary mb-3">
-              Unduh & simpan bukti pelaporan
-              sebelum melanjutkan ke pelacakan.
+              Unduh bukti PDF yang berisi ringkasan laporan dan petunjuk akses.
             </p>
 
             <div
@@ -73,9 +81,9 @@ $downloadFilename = $isAnonymous
             >
               <i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>
               <?php if ($isAnonymous): ?>
-                Laporan anonim tidak terhubung ke akun. Simpan bukti laporan ini dengan aman agar Anda dapat melacak laporan.
+                Laporan anonim tidak terhubung ke akun. Simpan bukti ini; kode tiket dan kode akses diperlukan untuk pelacakan.
               <?php else: ?>
-                Jika ini laporan pertama Anda, unduh bukti laporan ini untuk melihat cara login ke akun Anda.
+                Bukti PDF memuat NIM yang digunakan sebagai password awal untuk akun baru. Simpan dokumen ini secara pribadi.
               <?php endif; ?>
             </div>
 
@@ -97,7 +105,7 @@ $downloadFilename = $isAnonymous
             </div>
 
             <div class="d-grid gap-2">
-              <a href="frontend/pdf/Bukti_Laporan_RuangAman_Anonim.pdf"
+              <a href="<?= escape_html($downloadUrl) ?>"
                 class="btn btn-primary py-3 shadow-sm success-action-download"
                 data-success-download
                 aria-describedby="download-required-warning"
