@@ -172,6 +172,9 @@ async function loadComponent(selector, path) {
 function setActiveNavigation() {
   const currentPage = getCurrentPage();
   const currentHash = window.location.hash;
+  const navbarRole = document.querySelector(
+    "#app-navbar [data-navbar-role]"
+  )?.dataset.navbarRole;
   const pageAliases = {
     "detail-edukasi": "edukasi",
     "detail-kontak": "kontak-darurat",
@@ -183,6 +186,7 @@ function setActiveNavigation() {
   document.querySelectorAll("#app-navbar .navbar-animated-link").forEach((link) => {
     const linkPage = new URL(link.href, window.location.href).searchParams.get("page");
     const pelaporNav = link.dataset.pelaporNav;
+    const satgasNav = link.dataset.satgasNav;
     let isActive = linkPage === activePage;
 
     if (pelaporNav === "reports") {
@@ -194,6 +198,21 @@ function setActiveNavigation() {
       isActive =
         currentPage === "dashboard-pelapor" &&
         currentHash === "#profil-pelapor";
+    } else if (satgasNav === "cases") {
+      isActive =
+        navbarRole === "satgas" &&
+        [
+          "dashboard-satgas",
+          "detail-laporan",
+          "detail-laporan-satgas",
+          "verifikasi-laporan-satgas",
+          "hasil-verifikasi-laporan-satgas"
+        ].includes(currentPage);
+    } else if (satgasNav === "profile") {
+      isActive =
+        navbarRole === "satgas" &&
+        currentPage === "dashboard-satgas" &&
+        currentHash === "#profil-pengguna";
     }
 
     link.classList.toggle("active", isActive);
@@ -238,16 +257,16 @@ function initializeNavbarInteractions() {
     });
   }
 
-  const pelaporSidebar = document.getElementById("menuPelapor");
-  if (pelaporSidebar) {
-    pelaporSidebar.addEventListener("click", (event) => {
+  const userSidebar = document.getElementById("menuPengguna");
+  if (userSidebar) {
+    userSidebar.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) {
         return;
       }
 
       const link = event.target.closest('a[href*="#"]');
       if (link) {
-        window.bootstrap.Offcanvas.getOrCreateInstance(pelaporSidebar).hide();
+        window.bootstrap.Offcanvas.getOrCreateInstance(userSidebar).hide();
       }
     });
   }

@@ -1,8 +1,15 @@
 <?php
 require_once __DIR__ . '/../../backend/includes/authorization.php';
 $authenticatedUser = get_authenticated_user();
-$isPelapor = $authenticatedUser !== null
-    && normalize_role($authenticatedUser['role']) === 'pelapor';
+$role = $authenticatedUser === null
+    ? ''
+    : normalize_role($authenticatedUser['role']);
+$isPelapor = $role === 'pelapor';
+$isSatgas = $role === 'satgas';
+$isAuthenticatedNavbar = $isPelapor || $isSatgas;
+$roleName = $isPelapor ? 'Pelapor' : 'Satgas';
+$roleSlug = $isPelapor ? 'pelapor' : 'satgas';
+$dashboardHref = '?page=dashboard-' . $roleSlug;
 
 if ($isPelapor) {
     $pelaporNotifications = [
@@ -52,8 +59,8 @@ if ($isPelapor) {
 }
 ?>
 
-<?php if ($isPelapor): ?>
-  <nav class="navbar sticky-top" data-navbar-role="pelapor">
+<?php if ($isAuthenticatedNavbar): ?>
+  <nav class="navbar sticky-top" data-navbar-role="<?= htmlspecialchars($roleSlug, ENT_QUOTES, 'UTF-8') ?>">
     <div class="container">
       <div class="navbar-brand d-flex align-items-center gap-2 mb-0">
         <a
@@ -75,12 +82,12 @@ if ($isPelapor) {
         </a>
       </div>
 
-      <nav class="pelapor-desktop-nav" aria-label="Navigasi Pelapor">
+      <nav class="pelapor-desktop-nav" aria-label="Navigasi <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?>">
         <a
           class="nav-link navbar-animated-link"
-          data-pelapor-nav="reports"
-          href="?page=dashboard-pelapor"
-        >Laporan Saya</a>
+          <?= $isPelapor ? 'data-pelapor-nav="reports"' : 'data-satgas-nav="cases"' ?>
+          href="<?= htmlspecialchars($dashboardHref, ENT_QUOTES, 'UTF-8') ?>"
+        ><?= $isPelapor ? 'Laporan Saya' : 'Laporan Ditugaskan' ?></a>
         <a class="nav-link navbar-animated-link" href="?page=edukasi">Edukasi</a>
         <a
           class="nav-link navbar-animated-link"
@@ -89,6 +96,33 @@ if ($isPelapor) {
       </nav>
 
       <div class="d-flex align-items-center gap-2 ms-auto pelapor-navbar-actions">
+        <?php if ($isSatgas): ?>
+        <div class="dropdown pelapor-notifications">
+          <button
+            class="btn btn-link link-secondary position-relative p-2"
+            type="button"
+            id="tombolNotifikasiSatgas"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-controls="notifikasiSatgas"
+            aria-label="Buka notifikasi"
+          >
+            <i class="fa-regular fa-bell fs-5" aria-hidden="true"></i>
+          </button>
+          <div
+            class="dropdown-menu dropdown-menu-end p-0 shadow-sm"
+            id="notifikasiSatgas"
+            aria-labelledby="tombolNotifikasiSatgas"
+            aria-label="Daftar notifikasi"
+          >
+            <div class="p-3">
+              <h2 class="h6 fw-semibold mb-1">Notifikasi</h2>
+              <p class="small text-body-secondary mb-0">Belum ada notifikasi untuk ditampilkan.</p>
+            </div>
+          </div>
+        </div>
+        <?php endif; ?>
+        <?php if ($isPelapor): ?>
         <div class="dropdown pelapor-notifications">
           <button
             class="btn btn-link link-secondary position-relative p-2"
@@ -202,31 +236,32 @@ if ($isPelapor) {
             </button>
           </div>
         </div>
+        <?php endif; ?>
         <span class="pelapor-navbar-divider" aria-hidden="true"></span>
         <div class="dropdown pelapor-desktop-profile">
           <button
             class="btn btn-link link-secondary text-decoration-none d-inline-flex align-items-center gap-2 p-2"
             type="button"
-            id="tombolProfilPelapor"
+            id="tombolProfilPengguna"
             data-bs-toggle="dropdown"
             aria-expanded="false"
             aria-haspopup="true"
-            aria-label="Buka menu Profil Pelapor"
+            aria-label="Buka menu Profil <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?>"
           >
-            <span class="pelapor-profile-avatar" aria-hidden="true">PP</span>
-            <span>Profil Pelapor</span>
+            <span class="pelapor-profile-avatar" aria-hidden="true"><?= $isPelapor ? 'PP' : 'ST' ?></span>
+            <span>Profil <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?></span>
             <span class="pelapor-profile-chevron" aria-hidden="true"></span>
           </button>
           <ul
             class="dropdown-menu dropdown-menu-end shadow-sm"
-            aria-labelledby="tombolProfilPelapor"
+            aria-labelledby="tombolProfilPengguna"
           >
             <li>
               <a
                 class="dropdown-item"
-                data-pelapor-nav="profile"
-                href="?page=dashboard-pelapor"
-              >Profil Saya</a>
+                <?= $isPelapor ? 'data-pelapor-nav="profile"' : 'data-satgas-nav="profile"' ?>
+                href="<?= htmlspecialchars($dashboardHref, ENT_QUOTES, 'UTF-8') ?><?= $isPelapor ? '' : '#profil-pengguna' ?>"
+              >Profil <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?></a>
             </li>
             <li><hr class="dropdown-divider" /></li>
             <li>
@@ -243,8 +278,8 @@ if ($isPelapor) {
           class="btn btn-link link-secondary p-2 pelapor-mobile-menu-trigger"
           type="button"
           data-bs-toggle="offcanvas"
-          data-bs-target="#menuPelapor"
-          aria-controls="menuPelapor"
+          data-bs-target="#menuPengguna"
+          aria-controls="menuPengguna"
           aria-label="Buka menu navigasi"
         >
           <i class="fa-solid fa-bars fs-5" aria-hidden="true"></i>
@@ -256,12 +291,11 @@ if ($isPelapor) {
   <div
     class="offcanvas offcanvas-end pelapor-sidebar"
     tabindex="-1"
-    id="menuPelapor"
-    aria-labelledby="judulMenuPelapor"
+    id="menuPengguna"
+    aria-labelledby="judulMenuPengguna"
   >
     <div class="offcanvas-header border-bottom py-3">
       <div class="d-flex align-items-center gap-2">
-      <div class="navbar-brand d-flex align-items-center gap-2 mb-0">
         <a
           class="navbar-brand d-flex align-items-center gap-2 mb-0"
           href="?page=beranda"
@@ -275,11 +309,10 @@ if ($isPelapor) {
             height="42"
           />
           <span>
-            <span class="brand-name d-block">RuangAman</span>
+            <span class="brand-name d-block" id="judulMenuPengguna">RuangAman</span>
             <span class="brand-subtitle d-block">by Politeknik Negeri Batam</span>
           </span>
         </a>
-      </div>
       </div>
       <button
         type="button"
@@ -289,7 +322,14 @@ if ($isPelapor) {
       ></button>
     </div>
     <div class="offcanvas-body d-flex flex-column">
-      <nav class="nav flex-column" aria-label="Menu Pelapor">
+      <nav class="nav flex-column" aria-label="Menu <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?>">
+        <?php if ($isSatgas): ?>
+          <a
+            class="nav-link navbar-animated-link"
+            data-satgas-nav="cases"
+            href="<?= htmlspecialchars($dashboardHref, ENT_QUOTES, 'UTF-8') ?>"
+          >Laporan Ditugaskan</a>
+        <?php endif; ?>
         <a class="nav-link navbar-animated-link" href="?page=edukasi">Edukasi</a>
         <a class="nav-link navbar-animated-link" href="?page=kontak-darurat">
           Kontak Darurat
@@ -297,14 +337,16 @@ if ($isPelapor) {
         <hr class="my-3" />
         <a
           class="nav-link navbar-animated-link"
-          data-pelapor-nav="profile"
-          href="?page=dashboard-pelapor"
-        >Profil Saya</a>
-        <a
-          class="nav-link navbar-animated-link"
-          data-pelapor-nav="reports"
-          href="?page=dashboard-pelapor"
-        >Laporan Saya</a>
+          <?= $isPelapor ? 'data-pelapor-nav="profile"' : 'data-satgas-nav="profile"' ?>
+          href="<?= htmlspecialchars($dashboardHref, ENT_QUOTES, 'UTF-8') ?><?= $isPelapor ? '' : '#profil-pengguna' ?>"
+        >Profil <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?></a>
+        <?php if ($isPelapor): ?>
+          <a
+            class="nav-link navbar-animated-link"
+            data-pelapor-nav="reports"
+            href="<?= htmlspecialchars($dashboardHref, ENT_QUOTES, 'UTF-8') ?>"
+          >Laporan Saya</a>
+        <?php endif; ?>
         <form action="backend/processes/auth.php" method="post">
           <input type="hidden" name="action" value="logout" />
           <button class="nav-link text-danger w-100 text-start" type="submit">

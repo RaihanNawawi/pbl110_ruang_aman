@@ -224,10 +224,6 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
         <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-admin"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard</a>
         <a class="nav-link text-secondary bg-white shadow-sm" href="?page=pengguna-admin"><i class="fa-solid fa-users me-1" aria-hidden="true"></i>Manajemen Pengguna</a>
       </nav>
-    <?php elseif ($role === 'satgas'): ?>
-      <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Satgas">
-        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-satgas"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard</a>
-      </nav>
     <?php endif; ?>
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
       <div>
@@ -572,15 +568,14 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
                   <label class="form-label small fw-semibold" for="verification-note">Catatan penanganan</label>
                   <textarea class="form-control" id="verification-note" name="verification_notes" rows="3" maxlength="500" required placeholder="Tuliskan hasil pemeriksaan atau informasi yang perlu diklarifikasi..."></textarea>
                 </div>
-                <div class="col-12 d-flex flex-column flex-sm-row gap-2">
-                  <button class="btn btn-outline-primary flex-fill" type="submit" name="verification_result" value="clarification"><i class="fa-regular fa-circle-question me-1" aria-hidden="true"></i>Minta Informasi Tambahan</button>
-                  <button class="btn btn-primary flex-fill" type="submit" name="verification_result" value="verified"><i class="fa-regular fa-floppy-disk me-1" aria-hidden="true"></i>Simpan Perubahan</button>
+                <div class="col-12">
+                  <button class="btn btn-primary w-100" type="submit" name="verification_result" value="verified"><i class="fa-regular fa-floppy-disk me-1" aria-hidden="true"></i>Simpan Perubahan</button>
                 </div>
               </div>
             </form>
 
             <?php if (count($verifications) > 0): ?>
-              <h3 class="h6 fw-bold mt-4 mb-2">Riwayat Verifikasi</h3>
+              <h3 class="h6 fw-bold mt-4 mb-2">Riwayat Penanganan</h3>
               <div class="list-group list-group-flush border rounded-3">
                 <?php foreach ($verifications as $verif): ?>
                   <div class="list-group-item small">
@@ -611,10 +606,6 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
             </div>
           </div>
           <?php endif; ?>
-          <div class="alert alert-secondary small mb-0" role="note">
-            <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i>
-            Fitur percakapan langsung dengan petugas Satgas PPKS masih dalam tahap pengembangan.
-          </div>
         </div>
       </div>
     </section>

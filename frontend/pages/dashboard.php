@@ -95,6 +95,16 @@ try {
     error_log('Unable to load dashboard reports: ' . $exception->getMessage());
 }
 
+if ($role === 'satgas') {
+    $statistics = array_values(array_filter(
+        $statistics,
+        static function (array $statistic): bool {
+            return $statistic['label'] !== 'Diterima';
+        }
+    ));
+}
+
+$statisticsColumnClass = $role === 'satgas' ? 'col-6 col-lg-4' : 'col-6 col-lg-3';
 $reportCount = count($reports);
 $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
 ?>
@@ -132,7 +142,7 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
         <h1 class="h3 fw-bold mb-1">Dashboard <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?></h1>
         <p class="text-body-secondary mb-0"><?= htmlspecialchars($dashboardDescriptions[$role], ENT_QUOTES, 'UTF-8') ?></p>
       </div>
-      <?php if ($role !== 'pelapor'): ?>
+      <?php if ($role === 'admin'): ?>
         <form action="<?= htmlspecialchars($authUrl, ENT_QUOTES, 'UTF-8') ?>" method="post">
           <input type="hidden" name="action" value="logout">
           <button type="submit" class="btn btn-outline-secondary">
@@ -158,7 +168,7 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
             <dt class="text-body-secondary fw-normal mb-1">Terdaftar sejak</dt>
             <dd class="mb-0 fw-semibold"><?= htmlspecialchars($registeredAt, ENT_QUOTES, 'UTF-8') ?></dd>
           </div>
-          <?php if ($role === 'pelapor'): ?>
+          <?php if ($role === 'pelapor' || $role === 'satgas'): ?>
             <div class="<?= htmlspecialchars($profileColumnClass, ENT_QUOTES, 'UTF-8') ?>">
               <dt class="text-body-secondary fw-normal mb-1">NIM/NIP</dt>
               <dd class="mb-0 fw-semibold"><?= htmlspecialchars($identityNumber, ENT_QUOTES, 'UTF-8') ?></dd>
@@ -170,7 +180,7 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
 
     <section class="row g-3 mb-4" aria-label="Statistik laporan">
       <?php foreach ($statistics as $statistic): ?>
-        <div class="col-6 col-lg-3">
+        <div class="<?= htmlspecialchars($statisticsColumnClass, ENT_QUOTES, 'UTF-8') ?>">
           <article class="card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-3 d-flex align-items-center gap-3">
               <span class="rounded-circle bg-<?= htmlspecialchars($statistic['color'], ENT_QUOTES, 'UTF-8') ?>-subtle text-<?= htmlspecialchars($statistic['color'], ENT_QUOTES, 'UTF-8') ?> d-flex align-items-center justify-content-center fs-5 flex-shrink-0" style="width: 44px; height: 44px;">
