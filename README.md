@@ -151,7 +151,7 @@ Uji PDF Dompdf tersedia sebagai skrip CLI mandiri dan tidak memerlukan database.
 php backend/tests/pdf/generate_sample.php
 ```
 
-PDF contoh akan dibuat pada `backend/tests/pdf/output/ruang-aman-dompdf-test.pdf`. Direktori output ini diabaikan oleh Git.
+PDF contoh anonim dan teridentifikasi akan dibuat pada `backend/tests/pdf/output/`. Data pada kedua PDF adalah data uji, bukan laporan nyata; direktori output diabaikan oleh Git.
 
 ```text
 http://localhost/ruang-aman/backend/processes/test_request_validation.php
