@@ -346,10 +346,12 @@ if ($isPelapor) {
             href="<?= htmlspecialchars($dashboardHref, ENT_QUOTES, 'UTF-8') ?>"
           >Laporan Ditugaskan</a>
         <?php endif; ?>
-        <a class="nav-link navbar-animated-link" href="?page=edukasi">Edukasi</a>
-        <a class="nav-link navbar-animated-link" href="?page=kontak-darurat">
-          Kontak Darurat
-        </a>
+        <?php if (!$isAdmin): ?>
+          <a class="nav-link navbar-animated-link" href="?page=edukasi">Edukasi</a>
+          <a class="nav-link navbar-animated-link" href="?page=kontak-darurat">
+            Kontak Darurat
+          </a>
+        <?php endif; ?>
         <hr class="my-3" />
         <a
           class="nav-link navbar-animated-link"
