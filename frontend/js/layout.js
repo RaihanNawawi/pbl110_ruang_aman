@@ -92,10 +92,14 @@ const PAGE_CONFIG = {
       "Kelola laporan, penugasan Satgas, dan perkembangan penanganan."
   },
 
-  "konten-admin": {
+  "manajemen-konten": {
     title: "Manajemen Konten | RuangAman",
-    description:
-      "Kelola konten edukasi RuangAman."
+    description: "Kelola kategori kasus dan konten RuangAman."
+  },
+
+  "form-kategori-kasus": {
+    title: "Form Kategori Kasus | RuangAman",
+    description: "Tambah atau edit kategori kasus RuangAman."
   },
 
   "dashboard-pelapor": {
@@ -212,7 +216,9 @@ function setActiveNavigation() {
         navbarRole === "admin" &&
         ["manajemen-pengguna", "detail-pengguna", "form-pengguna"].includes(currentPage);
     } else if (adminNav === "content") {
-      isActive = navbarRole === "admin" && currentPage === "konten-admin";
+      isActive =
+        navbarRole === "admin" &&
+        ["manajemen-konten", "form-kategori-kasus"].includes(currentPage);
     } else if (adminNav === "profile") {
       isActive =
         navbarRole === "admin" &&

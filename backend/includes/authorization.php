@@ -216,7 +216,11 @@ function get_route_access_map(): array
             'roles' => ['Admin'],
             'login_redirect' => '?page=login',
         ],
-        'konten-admin' => [
+        'manajemen-konten' => [
+            'roles' => ['Admin'],
+            'login_redirect' => '?page=login',
+        ],
+        'form-kategori-kasus' => [
             'roles' => ['Admin'],
             'login_redirect' => '?page=login',
         ],

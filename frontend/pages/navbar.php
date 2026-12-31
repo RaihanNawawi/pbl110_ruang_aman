@@ -87,7 +87,7 @@ if ($isPelapor) {
         <?php if ($isAdmin): ?>
         <a class="nav-link navbar-animated-link" data-admin-nav="dashboard" href="?page=dashboard-admin">Dashboard</a>
         <a class="nav-link navbar-animated-link" data-admin-nav="users" href="?page=manajemen-pengguna">Manajemen Pengguna</a>
-        <a class="nav-link navbar-animated-link" data-admin-nav="content" href="?page=konten-admin">Manajemen Konten</a>
+        <a class="nav-link navbar-animated-link" data-admin-nav="content" href="?page=manajemen-konten">Manajemen Konten</a>
         <?php else: ?>
         <a
           class="nav-link navbar-animated-link"
@@ -338,7 +338,7 @@ if ($isPelapor) {
         <?php if ($isAdmin): ?>
           <a class="nav-link navbar-animated-link" data-admin-nav="dashboard" href="?page=dashboard-admin">Dashboard</a>
           <a class="nav-link navbar-animated-link" data-admin-nav="users" href="?page=manajemen-pengguna">Manajemen Pengguna</a>
-          <a class="nav-link navbar-animated-link" data-admin-nav="content" href="?page=konten-admin">Manajemen Konten</a>
+          <a class="nav-link navbar-animated-link" data-admin-nav="content" href="?page=manajemen-konten">Manajemen Konten</a>
         <?php elseif ($isSatgas): ?>
           <a
             class="nav-link navbar-animated-link"

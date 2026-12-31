@@ -106,8 +106,12 @@ switch ($page) {
         require_once __DIR__ . '/frontend/pages/form-pengguna.php';
         break;
 
-    case 'konten-admin':
-        require_once __DIR__ . '/frontend/pages/konten-admin.php';
+    case 'manajemen-konten':
+        require_once __DIR__ . '/frontend/pages/manajemen-konten.php';
+        break;
+
+    case 'form-kategori-kasus':
+        require_once __DIR__ . '/frontend/pages/form-kategori-kasus.php';
         break;
 
     default:
