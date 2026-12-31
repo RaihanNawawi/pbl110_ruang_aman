@@ -15,6 +15,27 @@
  * 8. Membersihkan file jika proses penyimpanan database gagal.
  */
 
+/**
+ * Memastikan path file berada di dalam direktori penyimpanan yang dikonfigurasi.
+ */
+function evidence_resolve_safe_path(string $filePath, string $storageDirectory): ?string
+{
+    $realStorageDir = realpath($storageDirectory);
+    $realFilePath = realpath($filePath);
+
+    if ($realStorageDir === false || $realFilePath === false || !is_file($realFilePath)) {
+        return null;
+    }
+
+    $normalizedBase = rtrim(str_replace('\\', '/', $realStorageDir), '/') . '/';
+    $normalizedTarget = str_replace('\\', '/', $realFilePath);
+
+    if (stripos($normalizedTarget, $normalizedBase) !== 0) {
+        return null;
+    }
+
+    return $realFilePath;
+}
 
 /**
  * Memvalidasi file bukti yang diunggah.

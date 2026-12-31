@@ -1,10 +1,16 @@
 <?php
 require_once __DIR__ . '/../../backend/includes/database.php';
 require_once __DIR__ . '/../../backend/includes/session.php';
+require_once __DIR__ . '/../../backend/includes/csrf.php';
 require_once __DIR__ . '/../../backend/includes/authorization.php';
 require_once __DIR__ . '/../../backend/includes/dashboard_data.php';
+require_once __DIR__ . '/../../backend/includes/report_tracking.php';
 
 start_session();
+
+$reportMgmtSuccess = $_SESSION['report_mgmt_success'] ?? null;
+$reportMgmtError = $_SESSION['report_mgmt_error'] ?? null;
+unset($_SESSION['report_mgmt_success'], $_SESSION['report_mgmt_error']);
 
 $loginUrl = defined('RUANG_AMAN_ENTRY') ? '?page=login' : '../../?page=login';
 $allowedRoles = ['Admin', 'Satgas', 'Pelapor'];
@@ -59,6 +65,7 @@ $profileEmail = $profileEmail !== '' ? $profileEmail : '-';
 $identityNumber = $identityNumber !== '' ? $identityNumber : '-';
 $profileColumnClass = $role === 'pelapor' ? 'col-12 col-md-3' : 'col-12 col-md-4';
 $roleName = $roleNames[$role];
+$reportMgmtAction = tracking_project_base_path() . '/backend/processes/report_management.php';
 $dashboardDescriptions = [
     'admin' => 'Kelola laporan, tetapkan Satgas, dan pantau perkembangan penanganan kasus RuangAman.',
     'satgas' => 'Pantau kasus yang ditugaskan dan tindak lanjuti laporan dari satu halaman.',
@@ -123,6 +130,13 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
         <p class="text-body-secondary mb-0"><?= htmlspecialchars($dashboardDescriptions[$role], ENT_QUOTES, 'UTF-8') ?></p>
       </div>
     </header>
+
+    <?php if (is_string($reportMgmtSuccess) && $reportMgmtSuccess !== ''): ?>
+      <div class="alert alert-success small" role="alert"><?= htmlspecialchars($reportMgmtSuccess, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php endif; ?>
+    <?php if (is_string($reportMgmtError) && $reportMgmtError !== ''): ?>
+      <div class="alert alert-danger small" role="alert"><?= htmlspecialchars($reportMgmtError, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php endif; ?>
 
     <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="profil-pengguna">
       <div class="card-body p-3 p-md-4">
@@ -222,6 +236,16 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
                 <?php foreach ($report['actions'] as $action): ?>
                   <a href="<?= htmlspecialchars($action['url'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm px-1 py-1 text-nowrap <?= htmlspecialchars($action['class'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($action['label'], ENT_QUOTES, 'UTF-8') ?></a>
                 <?php endforeach; ?>
+                <?php if ($role === 'admin'): ?>
+                  <form action="<?= htmlspecialchars($reportMgmtAction, ENT_QUOTES, 'UTF-8') ?>" method="post" class="m-0" data-report-delete data-report-ticket="<?= htmlspecialchars($report['ticket'], ENT_QUOTES, 'UTF-8') ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="delete_report">
+                    <input type="hidden" name="id_report" value="<?= (int) $report['id_report'] ?>">
+                    <button type="submit" class="btn btn-sm px-1 py-1 text-nowrap btn-outline-danger" aria-label="Hapus laporan tiket <?= htmlspecialchars($report['ticket'], ENT_QUOTES, 'UTF-8') ?>">
+                      <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Hapus
+                    </button>
+                  </form>
+                <?php endif; ?>
               </div>
             </div>
           </article>

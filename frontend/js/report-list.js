@@ -7,6 +7,17 @@ document.querySelectorAll("[data-report-list]").forEach((reportList) => {
   const emptyMessage = reportList.querySelector("[data-report-empty]");
   const applyButton = reportList.querySelector("[data-report-apply]");
   const resetButton = reportList.querySelector("[data-report-reset]");
+  const deleteForms = [...reportList.querySelectorAll("[data-report-delete]")];
+
+  deleteForms.forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      const ticket = form.dataset.reportTicket || "ini";
+      const confirmation = `Yakin ingin menghapus laporan ${ticket}? Laporan, bukti, pesan, penugasan, dan riwayat verifikasi akan dihapus permanen.`;
+      if (!window.confirm(confirmation)) {
+        event.preventDefault();
+      }
+    });
+  });
 
   if (!searchInput || !statusFilter || !categoryFilter || !urgencyFilter || !emptyMessage || !applyButton || !resetButton) {
     console.error("Elemen pencarian dan filter daftar laporan tidak lengkap.");

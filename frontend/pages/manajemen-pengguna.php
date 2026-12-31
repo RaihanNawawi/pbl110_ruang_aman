@@ -6,10 +6,14 @@ if (!defined('RUANG_AMAN_ENTRY')) {
 
 require_once __DIR__ . '/../../backend/includes/database.php';
 require_once __DIR__ . '/../../backend/includes/session.php';
+require_once __DIR__ . '/../../backend/includes/csrf.php';
 require_once __DIR__ . '/../../backend/includes/helpers.php';
 require_once __DIR__ . '/../../backend/includes/report_tracking.php';
 
 start_session();
+$currentAdmin = get_authenticated_user();
+$currentAdminId = (int) ($currentAdmin['id_user'] ?? 0);
+$userMgmtAction = tracking_project_base_path() . '/backend/processes/user_management.php';
 
 $flashSuccess = $_SESSION['user_mgmt_success'] ?? null;
 $flashError = $_SESSION['user_mgmt_error'] ?? null;
@@ -196,6 +200,16 @@ try {
               <div class="col-12 col-lg-auto ms-lg-auto d-flex align-items-center justify-content-end gap-2">
                 <a href="?page=detail-pengguna&id=<?= (int) $u['id_user'] ?>" class="btn btn-sm px-1 py-1 text-nowrap btn-outline-primary">Detail</a>
                 <a href="?page=form-pengguna&id=<?= (int) $u['id_user'] ?>" class="btn btn-sm px-1 py-1 text-nowrap btn-outline-secondary">Edit</a>
+                <?php if ((int) $u['id_user'] !== $currentAdminId): ?>
+                  <form action="<?= escape_html($userMgmtAction) ?>" method="post" class="m-0" data-user-delete data-user-name="<?= escape_html((string) ($u['name'] ?: $u['email'])) ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="delete_user">
+                    <input type="hidden" name="id_user" value="<?= (int) $u['id_user'] ?>">
+                    <button type="submit" class="btn btn-sm px-1 py-1 text-nowrap btn-outline-danger" aria-label="Hapus pengguna <?= escape_html((string) ($u['name'] ?: $u['email'])) ?>">
+                      <i class="fa-solid fa-trash-can me-1" aria-hidden="true"></i>Hapus
+                    </button>
+                  </form>
+                <?php endif; ?>
               </div>
             </div>
           </article>

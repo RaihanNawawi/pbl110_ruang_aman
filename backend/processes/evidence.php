@@ -13,28 +13,7 @@ require_once __DIR__ . '/../includes/database.php';
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/request.php';
 require_once __DIR__ . '/../includes/report_tracking.php';
-
-/**
- * Memastikan path file bukti benar-benar berada di dalam direktori penyimpanan yang dikonfigurasi.
- */
-function evidence_resolve_safe_path(string $filePath, string $storageDirectory): ?string
-{
-    $realStorageDir = realpath($storageDirectory);
-    $realFilePath = realpath($filePath);
-
-    if ($realStorageDir === false || $realFilePath === false || !is_file($realFilePath)) {
-        return null;
-    }
-
-    $normalizedBase = rtrim(str_replace('\\', '/', $realStorageDir), '/') . '/';
-    $normalizedTarget = str_replace('\\', '/', $realFilePath);
-
-    if (stripos($normalizedTarget, $normalizedBase) !== 0) {
-        return null;
-    }
-
-    return $realFilePath;
-}
+require_once __DIR__ . '/../includes/evidence_upload.php';
 
 /**
  * Entry point HTTP GET untuk pratinjau atau unduh file bukti.

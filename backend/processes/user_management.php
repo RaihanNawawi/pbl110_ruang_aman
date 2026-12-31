@@ -7,6 +7,7 @@
  * Mendukung aksi HTTP POST dengan proteksi CSRF dan RBAC (khusus Admin):
  * - create_user   : Membuat akun baru (Admin / Satgas / Pelapor) dengan password di-hash.
  * - update_user   : Memperbarui nama, email, role, NIM/NIP, status, dan (opsional) password.
+ * - delete_user   : Menghapus akun yang tidak sedang digunakan dalam riwayat penanganan.
  * - toggle_status : Mengaktifkan atau menonaktifkan akun pengguna.
  */
 
@@ -46,6 +47,11 @@ function user_mgmt_handle_request(): void
 
     if ($action === 'update_user') {
         user_mgmt_update();
+        return;
+    }
+
+    if ($action === 'delete_user') {
+        user_mgmt_delete();
         return;
     }
 
@@ -242,6 +248,72 @@ function user_mgmt_update(): void
         $_SESSION['user_mgmt_errors'] = ['_general' => 'Gagal memperbarui data pengguna.'];
         user_mgmt_redirect('form-pengguna', ['id' => $userId]);
     }
+}
+
+function user_mgmt_delete(): void
+{
+    $rawId = post_input('id_user');
+    if (!is_valid_int($rawId, 1)) {
+        $_SESSION['user_mgmt_error'] = 'ID pengguna tidak valid.';
+        user_mgmt_redirect('manajemen-pengguna');
+    }
+    $userId = (int) $rawId;
+
+    $currentAdmin = get_authenticated_user();
+    if ($currentAdmin !== null && (int) $currentAdmin['id_user'] === $userId) {
+        $_SESSION['user_mgmt_error'] = 'Anda tidak dapat menghapus akun yang sedang digunakan.';
+        user_mgmt_redirect('manajemen-pengguna');
+    }
+
+    try {
+        $pdo = getDBConnection();
+        $userCheck = $pdo->prepare('SELECT 1 FROM users WHERE id_user = :id_user LIMIT 1');
+        $userCheck->execute(['id_user' => $userId]);
+        if ($userCheck->fetchColumn() === false) {
+            $_SESSION['user_mgmt_error'] = 'Pengguna tidak ditemukan.';
+            user_mgmt_redirect('manajemen-pengguna');
+        }
+
+        $historyCheck = $pdo->prepare(
+            'SELECT
+                EXISTS(SELECT 1 FROM assignments WHERE id_assignee = :assignee_id) AS is_assignee,
+                EXISTS(SELECT 1 FROM assignments WHERE assigned_by = :assigner_id) AS is_assigner,
+                EXISTS(SELECT 1 FROM report_verifications WHERE verified_by = :verifier_id) AS is_verifier'
+        );
+        $historyCheck->execute([
+            'assignee_id' => $userId,
+            'assigner_id' => $userId,
+            'verifier_id' => $userId,
+        ]);
+        $hasCaseHistory = $historyCheck->fetch(PDO::FETCH_ASSOC);
+        if (
+            (int) ($hasCaseHistory['is_assignee'] ?? 0) === 1
+            || (int) ($hasCaseHistory['is_assigner'] ?? 0) === 1
+            || (int) ($hasCaseHistory['is_verifier'] ?? 0) === 1
+        ) {
+            $_SESSION['user_mgmt_error'] = 'Pengguna tidak dapat dihapus karena tercatat dalam riwayat penugasan atau verifikasi kasus. Nonaktifkan akun sebagai gantinya.';
+            user_mgmt_redirect('manajemen-pengguna');
+        }
+
+        $deleteStmt = $pdo->prepare('DELETE FROM users WHERE id_user = :id_user');
+        $deleteStmt->execute(['id_user' => $userId]);
+        if ($deleteStmt->rowCount() !== 1) {
+            $_SESSION['user_mgmt_error'] = 'Pengguna tidak ditemukan.';
+            user_mgmt_redirect('manajemen-pengguna');
+        }
+
+        $_SESSION['user_mgmt_success'] = 'Pengguna berhasil dihapus.';
+    } catch (PDOException $exception) {
+        error_log('Delete user failed: ' . $exception->getMessage());
+        $_SESSION['user_mgmt_error'] = (string) $exception->getCode() === '23000'
+            ? 'Pengguna tidak dapat dihapus karena masih terkait dengan data lain.'
+            : 'Gagal menghapus pengguna. Silakan coba lagi.';
+    } catch (Throwable $exception) {
+        error_log('Delete user failed: ' . $exception->getMessage());
+        $_SESSION['user_mgmt_error'] = 'Gagal menghapus pengguna. Silakan coba lagi.';
+    }
+
+    user_mgmt_redirect('manajemen-pengguna');
 }
 
 function user_mgmt_toggle_status(): void
