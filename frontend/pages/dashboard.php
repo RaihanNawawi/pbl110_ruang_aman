@@ -6,13 +6,6 @@ require_once __DIR__ . '/../../backend/includes/dashboard_data.php';
 
 start_session();
 
-$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-$marker = '/frontend/pages/';
-$position = strpos($scriptName, $marker);
-$projectBase = $position !== false
-    ? substr($scriptName, 0, $position)
-    : rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
-$authUrl = ($projectBase ?: '') . '/backend/processes/auth.php';
 $loginUrl = defined('RUANG_AMAN_ENTRY') ? '?page=login' : '../../?page=login';
 $allowedRoles = ['Admin', 'Satgas', 'Pelapor'];
 
@@ -120,36 +113,11 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
   <div id="app-navbar"></div>
 
   <main class="container py-4">
-    <?php if ($role === 'admin'): ?>
-      <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Admin">
-        <a class="nav-link active shadow-sm" href="?page=dashboard-admin" aria-current="page">
-          <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard
-        </a>
-        <a class="nav-link text-secondary bg-white shadow-sm" href="#daftar-laporan">
-          <i class="fa-solid fa-file-lines me-1" aria-hidden="true"></i>Laporan
-        </a>
-        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=pengguna-admin">
-          <i class="fa-solid fa-users me-1" aria-hidden="true"></i>Manajemen Pengguna
-        </a>
-        <a class="nav-link text-secondary bg-white shadow-sm" href="#rekapitulasi">
-          <i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>Rekapitulasi
-        </a>
-      </nav>
-    <?php endif; ?>
-
     <header class="mb-4 d-flex flex-column flex-md-row justify-content-between gap-3">
       <div>
         <h1 class="h3 fw-bold mb-1">Dashboard <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?></h1>
         <p class="text-body-secondary mb-0"><?= htmlspecialchars($dashboardDescriptions[$role], ENT_QUOTES, 'UTF-8') ?></p>
       </div>
-      <?php if ($role === 'admin'): ?>
-        <form action="<?= htmlspecialchars($authUrl, ENT_QUOTES, 'UTF-8') ?>" method="post">
-          <input type="hidden" name="action" value="logout">
-          <button type="submit" class="btn btn-outline-secondary">
-            <i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i>Logout
-          </button>
-        </form>
-      <?php endif; ?>
     </header>
 
     <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="profil-pengguna">
@@ -168,7 +136,7 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
             <dt class="text-body-secondary fw-normal mb-1">Terdaftar sejak</dt>
             <dd class="mb-0 fw-semibold"><?= htmlspecialchars($registeredAt, ENT_QUOTES, 'UTF-8') ?></dd>
           </div>
-          <?php if ($role === 'pelapor' || $role === 'satgas'): ?>
+          <?php if (in_array($role, ['admin', 'pelapor', 'satgas'], true)): ?>
             <div class="<?= htmlspecialchars($profileColumnClass, ENT_QUOTES, 'UTF-8') ?>">
               <dt class="text-body-secondary fw-normal mb-1">NIM/NIP</dt>
               <dd class="mb-0 fw-semibold"><?= htmlspecialchars($identityNumber, ENT_QUOTES, 'UTF-8') ?></dd>
@@ -234,11 +202,11 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
                 <div class="small text-body-secondary mb-1">Nomor Tiket</div>
                 <h3 class="h6 font-monospace fw-bold text-primary mb-0"><?= htmlspecialchars($report['ticket'], ENT_QUOTES, 'UTF-8') ?></h3>
               </div>
-              <div class="col-6 col-lg-3">
+              <div class="col-6 col-lg-2">
                 <div class="small text-body-secondary mb-1">Status Laporan</div>
                 <span class="badge rounded-pill <?= htmlspecialchars($report['status_class'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($report['status_label'], ENT_QUOTES, 'UTF-8') ?></span>
               </div>
-              <div class="col-6 col-lg-3">
+              <div class="col-6 col-lg-2">
                 <div class="small text-body-secondary mb-1">Kategori</div>
                 <span class="small fw-semibold"><?= htmlspecialchars($report['category_label'], ENT_QUOTES, 'UTF-8') ?></span>
               </div>
@@ -246,9 +214,9 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
                 <div class="small text-body-secondary mb-1">Urgensi</div>
                 <span class="small fw-semibold"><?= htmlspecialchars($report['urgency'], ENT_QUOTES, 'UTF-8') ?> / 5</span>
               </div>
-              <div class="col-6 col-lg-1 d-flex flex-column gap-2 text-sm-end">
+              <div class="col-6 col-lg-auto ms-lg-auto d-flex align-items-center justify-content-end gap-2">
                 <?php foreach ($report['actions'] as $action): ?>
-                  <a href="<?= htmlspecialchars($action['url'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm <?= htmlspecialchars($action['class'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($action['label'], ENT_QUOTES, 'UTF-8') ?></a>
+                  <a href="<?= htmlspecialchars($action['url'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm px-1 py-1 text-nowrap <?= htmlspecialchars($action['class'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($action['label'], ENT_QUOTES, 'UTF-8') ?></a>
                 <?php endforeach; ?>
               </div>
             </div>

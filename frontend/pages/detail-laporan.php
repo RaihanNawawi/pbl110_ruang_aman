@@ -219,12 +219,6 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
 <body class="bg-light">
   <div id="app-navbar"></div>
   <main class="container py-4">
-    <?php if ($role === 'admin'): ?>
-      <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Admin">
-        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-admin"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard</a>
-        <a class="nav-link text-secondary bg-white shadow-sm" href="?page=pengguna-admin"><i class="fa-solid fa-users me-1" aria-hidden="true"></i>Manajemen Pengguna</a>
-      </nav>
-    <?php endif; ?>
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
       <div>
         <h1 class="h3 fw-bold mt-3 mb-1">Detail Laporan</h1>

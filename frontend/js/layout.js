@@ -92,6 +92,12 @@ const PAGE_CONFIG = {
       "Kelola laporan, penugasan Satgas, dan perkembangan penanganan."
   },
 
+  "konten-admin": {
+    title: "Manajemen Konten | RuangAman",
+    description:
+      "Kelola konten edukasi RuangAman."
+  },
+
   "dashboard-pelapor": {
     title: "Dashboard Pelapor | RuangAman",
     description:
@@ -179,7 +185,9 @@ function setActiveNavigation() {
     "detail-edukasi": "edukasi",
     "detail-kontak": "kontak-darurat",
     "berhasil": "report-form",
-    "berhasil-identitas": "report-form"
+    "berhasil-identitas": "report-form",
+    "detail-pengguna-admin": "pengguna-admin",
+    "form-pengguna-admin": "pengguna-admin"
   };
   const activePage = pageAliases[currentPage] || currentPage;
 
@@ -187,9 +195,30 @@ function setActiveNavigation() {
     const linkPage = new URL(link.href, window.location.href).searchParams.get("page");
     const pelaporNav = link.dataset.pelaporNav;
     const satgasNav = link.dataset.satgasNav;
+    const adminNav = link.dataset.adminNav;
     let isActive = linkPage === activePage;
 
-    if (pelaporNav === "reports") {
+    if (adminNav === "dashboard") {
+      isActive =
+        navbarRole === "admin" &&
+        [
+          "dashboard",
+          "dashboard-admin",
+          "detail-laporan",
+          "detail-laporan-admin"
+        ].includes(currentPage);
+    } else if (adminNav === "users") {
+      isActive =
+        navbarRole === "admin" &&
+        ["pengguna-admin", "detail-pengguna-admin", "form-pengguna-admin"].includes(currentPage);
+    } else if (adminNav === "content") {
+      isActive = navbarRole === "admin" && currentPage === "konten-admin";
+    } else if (adminNav === "profile") {
+      isActive =
+        navbarRole === "admin" &&
+        currentPage === "dashboard-admin" &&
+        currentHash === "#profil-pengguna";
+    } else if (pelaporNav === "reports") {
       isActive =
         currentPage === "detail-laporan" ||
         (currentPage === "dashboard-pelapor" &&

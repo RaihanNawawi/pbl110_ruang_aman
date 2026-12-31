@@ -6,9 +6,10 @@ $role = $authenticatedUser === null
     : normalize_role($authenticatedUser['role']);
 $isPelapor = $role === 'pelapor';
 $isSatgas = $role === 'satgas';
-$isAuthenticatedNavbar = $isPelapor || $isSatgas;
-$roleName = $isPelapor ? 'Pelapor' : 'Satgas';
-$roleSlug = $isPelapor ? 'pelapor' : 'satgas';
+$isAdmin = $role === 'admin';
+$isAuthenticatedNavbar = $isPelapor || $isSatgas || $isAdmin;
+$roleName = $isPelapor ? 'Pelapor' : ($isAdmin ? 'Admin' : 'Satgas');
+$roleSlug = $isPelapor ? 'pelapor' : ($isAdmin ? 'admin' : 'satgas');
 $dashboardHref = '?page=dashboard-' . $roleSlug;
 
 if ($isPelapor) {
@@ -83,6 +84,11 @@ if ($isPelapor) {
       </div>
 
       <nav class="pelapor-desktop-nav" aria-label="Navigasi <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?>">
+        <?php if ($isAdmin): ?>
+        <a class="nav-link navbar-animated-link" data-admin-nav="dashboard" href="?page=dashboard-admin">Dashboard</a>
+        <a class="nav-link navbar-animated-link" data-admin-nav="users" href="?page=pengguna-admin">Manajemen Pengguna</a>
+        <a class="nav-link navbar-animated-link" data-admin-nav="content" href="?page=konten-admin">Manajemen Konten</a>
+        <?php else: ?>
         <a
           class="nav-link navbar-animated-link"
           <?= $isPelapor ? 'data-pelapor-nav="reports"' : 'data-satgas-nav="cases"' ?>
@@ -93,26 +99,32 @@ if ($isPelapor) {
           class="nav-link navbar-animated-link"
           href="?page=kontak-darurat"
         >Kontak Darurat</a>
+        <?php endif; ?>
       </nav>
 
       <div class="d-flex align-items-center gap-2 ms-auto pelapor-navbar-actions">
-        <?php if ($isSatgas): ?>
+        <?php if ($isSatgas || $isAdmin): ?>
+        <?php
+          $notificationId = $isAdmin ? 'Admin' : 'Satgas';
+          $notificationButtonId = 'tombolNotifikasi' . $notificationId;
+          $notificationMenuId = 'notifikasi' . $notificationId;
+        ?>
         <div class="dropdown pelapor-notifications">
           <button
             class="btn btn-link link-secondary position-relative p-2"
             type="button"
-            id="tombolNotifikasiSatgas"
+            id="<?= htmlspecialchars($notificationButtonId, ENT_QUOTES, 'UTF-8') ?>"
             data-bs-toggle="dropdown"
             aria-expanded="false"
-            aria-controls="notifikasiSatgas"
+            aria-controls="<?= htmlspecialchars($notificationMenuId, ENT_QUOTES, 'UTF-8') ?>"
             aria-label="Buka notifikasi"
           >
             <i class="fa-regular fa-bell fs-5" aria-hidden="true"></i>
           </button>
           <div
             class="dropdown-menu dropdown-menu-end p-0 shadow-sm"
-            id="notifikasiSatgas"
-            aria-labelledby="tombolNotifikasiSatgas"
+            id="<?= htmlspecialchars($notificationMenuId, ENT_QUOTES, 'UTF-8') ?>"
+            aria-labelledby="<?= htmlspecialchars($notificationButtonId, ENT_QUOTES, 'UTF-8') ?>"
             aria-label="Daftar notifikasi"
           >
             <div class="p-3">
@@ -248,7 +260,7 @@ if ($isPelapor) {
             aria-haspopup="true"
             aria-label="Buka menu Profil <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?>"
           >
-            <span class="pelapor-profile-avatar" aria-hidden="true"><?= $isPelapor ? 'PP' : 'ST' ?></span>
+            <span class="pelapor-profile-avatar" aria-hidden="true"><?= $isPelapor ? 'PP' : ($isAdmin ? 'AD' : 'ST') ?></span>
             <span>Profil <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?></span>
             <span class="pelapor-profile-chevron" aria-hidden="true"></span>
           </button>
@@ -259,7 +271,7 @@ if ($isPelapor) {
             <li>
               <a
                 class="dropdown-item"
-                <?= $isPelapor ? 'data-pelapor-nav="profile"' : 'data-satgas-nav="profile"' ?>
+                <?= $isPelapor ? 'data-pelapor-nav="profile"' : ($isAdmin ? 'data-admin-nav="profile"' : 'data-satgas-nav="profile"') ?>
                 href="<?= htmlspecialchars($dashboardHref, ENT_QUOTES, 'UTF-8') ?><?= $isPelapor ? '' : '#profil-pengguna' ?>"
               >Profil <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?></a>
             </li>
@@ -323,7 +335,11 @@ if ($isPelapor) {
     </div>
     <div class="offcanvas-body d-flex flex-column">
       <nav class="nav flex-column" aria-label="Menu <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?>">
-        <?php if ($isSatgas): ?>
+        <?php if ($isAdmin): ?>
+          <a class="nav-link navbar-animated-link" data-admin-nav="dashboard" href="?page=dashboard-admin">Dashboard</a>
+          <a class="nav-link navbar-animated-link" data-admin-nav="users" href="?page=pengguna-admin">Manajemen Pengguna</a>
+          <a class="nav-link navbar-animated-link" data-admin-nav="content" href="?page=konten-admin">Manajemen Konten</a>
+        <?php elseif ($isSatgas): ?>
           <a
             class="nav-link navbar-animated-link"
             data-satgas-nav="cases"
@@ -337,7 +353,7 @@ if ($isPelapor) {
         <hr class="my-3" />
         <a
           class="nav-link navbar-animated-link"
-          <?= $isPelapor ? 'data-pelapor-nav="profile"' : 'data-satgas-nav="profile"' ?>
+          <?= $isPelapor ? 'data-pelapor-nav="profile"' : ($isAdmin ? 'data-admin-nav="profile"' : 'data-satgas-nav="profile"') ?>
           href="<?= htmlspecialchars($dashboardHref, ENT_QUOTES, 'UTF-8') ?><?= $isPelapor ? '' : '#profil-pengguna' ?>"
         >Profil <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?></a>
         <?php if ($isPelapor): ?>

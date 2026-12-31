@@ -84,15 +84,6 @@ try {
   <div id="app-navbar"></div>
 
   <main class="container py-4">
-    <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Admin">
-      <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-admin">
-        <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard
-      </a>
-      <a class="nav-link active shadow-sm" href="?page=pengguna-admin" aria-current="page">
-        <i class="fa-solid fa-users me-1" aria-hidden="true"></i>Manajemen Pengguna
-      </a>
-    </nav>
-
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
       <div>
         <h1 class="h3 fw-bold mb-1">Manajemen Pengguna</h1>

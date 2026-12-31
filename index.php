@@ -106,6 +106,10 @@ switch ($page) {
         require_once __DIR__ . '/frontend/pages/form-pengguna-admin.php';
         break;
 
+    case 'konten-admin':
+        require_once __DIR__ . '/frontend/pages/konten-admin.php';
+        break;
+
     default:
         http_response_code(404);
         echo "404 - Page Not Found";

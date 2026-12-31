@@ -73,15 +73,6 @@ $pageHeading = $isEdit ? 'Edit Pengguna' : 'Tambah Pengguna Baru';
   <div id="app-navbar"></div>
 
   <main class="container py-4">
-    <nav class="nav nav-pills gap-2 mb-4" aria-label="Navigasi Admin">
-      <a class="nav-link text-secondary bg-white shadow-sm" href="?page=dashboard-admin">
-        <i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Dashboard
-      </a>
-      <a class="nav-link active shadow-sm" href="?page=pengguna-admin" aria-current="page">
-        <i class="fa-solid fa-users me-1" aria-hidden="true"></i>Manajemen Pengguna
-      </a>
-    </nav>
-
     <div class="row justify-content-center">
       <div class="col-lg-7">
         <div class="mb-4">
