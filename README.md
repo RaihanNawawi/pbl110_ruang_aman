@@ -126,7 +126,7 @@ Route halaman ditentukan oleh parameter `page` pada `index.php`. Contoh: `http:/
 | Pelaporan dan pelacakan | `report-form`, `berhasil`, `lacak-laporan`, `detail-laporan` |
 | Dashboard umum | `dashboard` (Admin, Satgas, dan Pelapor yang sudah login) |
 | Dashboard Pelapor | `dashboard-pelapor` |
-| Dashboard dan halaman Admin | `dashboard-admin`, `detail-laporan-admin`, `pengguna-admin`, `detail-pengguna-admin`, `form-pengguna-admin`, `konten-admin` |
+| Dashboard dan halaman Admin | `dashboard-admin`, `detail-laporan-admin`, `manajemen-pengguna`, `detail-pengguna`, `form-pengguna`, `konten-admin` |
 | Dashboard dan halaman Satgas | `dashboard-satgas`, `detail-laporan-satgas` |
 
 Route `verifikasi-laporan-satgas`, `hasil-verifikasi-laporan-satgas`, `chat-list`, dan `chat-detail` masih tercantum pada router, tetapi file halaman tujuannya belum tersedia sehingga belum dapat digunakan. Route `magic-link` sudah dihapus karena halaman tujuannya tidak tersedia. Formulir pelaporan dimulai dari `report-form` dan dikirim ke `backend/processes/report.php`; penjelasan UI tersedia di [frontend/README.md](frontend/README.md).

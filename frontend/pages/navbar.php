@@ -86,7 +86,7 @@ if ($isPelapor) {
       <nav class="pelapor-desktop-nav" aria-label="Navigasi <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?>">
         <?php if ($isAdmin): ?>
         <a class="nav-link navbar-animated-link" data-admin-nav="dashboard" href="?page=dashboard-admin">Dashboard</a>
-        <a class="nav-link navbar-animated-link" data-admin-nav="users" href="?page=pengguna-admin">Manajemen Pengguna</a>
+        <a class="nav-link navbar-animated-link" data-admin-nav="users" href="?page=manajemen-pengguna">Manajemen Pengguna</a>
         <a class="nav-link navbar-animated-link" data-admin-nav="content" href="?page=konten-admin">Manajemen Konten</a>
         <?php else: ?>
         <a
@@ -337,7 +337,7 @@ if ($isPelapor) {
       <nav class="nav flex-column" aria-label="Menu <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?>">
         <?php if ($isAdmin): ?>
           <a class="nav-link navbar-animated-link" data-admin-nav="dashboard" href="?page=dashboard-admin">Dashboard</a>
-          <a class="nav-link navbar-animated-link" data-admin-nav="users" href="?page=pengguna-admin">Manajemen Pengguna</a>
+          <a class="nav-link navbar-animated-link" data-admin-nav="users" href="?page=manajemen-pengguna">Manajemen Pengguna</a>
           <a class="nav-link navbar-animated-link" data-admin-nav="content" href="?page=konten-admin">Manajemen Konten</a>
         <?php elseif ($isSatgas): ?>
           <a

@@ -40,12 +40,12 @@ try {
         $stmt->execute(['id_user' => (int) $rawId]);
         $editUser = $stmt->fetch() ?: null;
         if ($editUser === null) {
-            tracking_redirect_to('pengguna-admin');
+            tracking_redirect_to('manajemen-pengguna');
         }
     }
 } catch (Throwable $exception) {
     error_log('Load user form failed: ' . $exception->getMessage());
-    tracking_redirect_to('pengguna-admin');
+    tracking_redirect_to('manajemen-pengguna');
 }
 
 $val = static function (string $key, string $default = '') use ($oldInput, $editUser): string {
@@ -76,7 +76,7 @@ $pageHeading = $isEdit ? 'Edit Pengguna' : 'Tambah Pengguna Baru';
     <div class="row justify-content-center">
       <div class="col-lg-7">
         <div class="mb-4">
-          <a href="?page=pengguna-admin" class="small text-secondary text-decoration-none">
+          <a href="?page=manajemen-pengguna" class="small text-secondary text-decoration-none">
             <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Kembali ke Manajemen Pengguna
           </a>
           <h1 class="h3 fw-bold mt-3 mb-1"><?= escape_html($pageHeading) ?></h1>
@@ -145,7 +145,7 @@ $pageHeading = $isEdit ? 'Edit Pengguna' : 'Tambah Pengguna Baru';
             </div>
 
             <div class="d-flex gap-2">
-              <a href="?page=pengguna-admin" class="btn btn-outline-secondary">Batal</a>
+              <a href="?page=manajemen-pengguna" class="btn btn-outline-secondary">Batal</a>
               <button type="submit" class="btn btn-primary flex-fill">
                 <i class="fa-regular fa-floppy-disk me-1" aria-hidden="true"></i>
                 <?= $isEdit ? 'Simpan Perubahan' : 'Tambah Pengguna' ?>

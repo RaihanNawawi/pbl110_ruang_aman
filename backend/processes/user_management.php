@@ -92,7 +92,7 @@ function user_mgmt_create(): void
     if (!$validation['valid']) {
         $_SESSION['user_mgmt_errors'] = $validation['errors'];
         $_SESSION['user_mgmt_old'] = $old;
-        user_mgmt_redirect('form-pengguna-admin');
+        user_mgmt_redirect('form-pengguna');
     }
 
     try {
@@ -103,7 +103,7 @@ function user_mgmt_create(): void
         if ($roleCheck->fetchColumn() === false) {
             $_SESSION['user_mgmt_errors'] = ['id_role' => 'Role yang dipilih tidak valid.'];
             $_SESSION['user_mgmt_old'] = $old;
-            user_mgmt_redirect('form-pengguna-admin');
+            user_mgmt_redirect('form-pengguna');
         }
 
         $emailCheck = $pdo->prepare('SELECT 1 FROM users WHERE email = :email LIMIT 1');
@@ -111,7 +111,7 @@ function user_mgmt_create(): void
         if ($emailCheck->fetchColumn() !== false) {
             $_SESSION['user_mgmt_errors'] = ['email' => 'Email tersebut sudah terdaftar.'];
             $_SESSION['user_mgmt_old'] = $old;
-            user_mgmt_redirect('form-pengguna-admin');
+            user_mgmt_redirect('form-pengguna');
         }
 
         $stmt = $pdo->prepare(
@@ -129,12 +129,12 @@ function user_mgmt_create(): void
 
         $newId = (int) $pdo->lastInsertId();
         $_SESSION['user_mgmt_success'] = 'Pengguna baru berhasil ditambahkan.';
-        user_mgmt_redirect('detail-pengguna-admin', ['id' => $newId]);
+        user_mgmt_redirect('detail-pengguna', ['id' => $newId]);
     } catch (Throwable $exception) {
         error_log('Create user failed: ' . $exception->getMessage());
         $_SESSION['user_mgmt_errors'] = ['_general' => 'Gagal menyimpan pengguna baru.'];
         $_SESSION['user_mgmt_old'] = $old;
-        user_mgmt_redirect('form-pengguna-admin');
+        user_mgmt_redirect('form-pengguna');
     }
 }
 
@@ -144,7 +144,7 @@ function user_mgmt_update(): void
     $rawId = $input['id_user'] ?? null;
     if (!is_valid_int($rawId, 1)) {
         $_SESSION['user_mgmt_error'] = 'ID pengguna tidak valid.';
-        user_mgmt_redirect('pengguna-admin');
+        user_mgmt_redirect('manajemen-pengguna');
     }
     $userId = (int) $rawId;
 
@@ -170,7 +170,7 @@ function user_mgmt_update(): void
 
     if (!$validation['valid']) {
         $_SESSION['user_mgmt_errors'] = $validation['errors'];
-        user_mgmt_redirect('form-pengguna-admin', ['id' => $userId]);
+        user_mgmt_redirect('form-pengguna', ['id' => $userId]);
     }
 
     $name = trim((string) $input['name']);
@@ -182,7 +182,7 @@ function user_mgmt_update(): void
     $currentAdmin = get_authenticated_user();
     if ($currentAdmin !== null && (int) $currentAdmin['id_user'] === $userId && $accountStatus !== 'active') {
         $_SESSION['user_mgmt_errors'] = ['account_status' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.'];
-        user_mgmt_redirect('form-pengguna-admin', ['id' => $userId]);
+        user_mgmt_redirect('form-pengguna', ['id' => $userId]);
     }
 
     try {
@@ -192,7 +192,7 @@ function user_mgmt_update(): void
         $emailCheck->execute(['email' => $email, 'id_user' => $userId]);
         if ($emailCheck->fetchColumn() !== false) {
             $_SESSION['user_mgmt_errors'] = ['email' => 'Email sudah digunakan oleh pengguna lain.'];
-            user_mgmt_redirect('form-pengguna-admin', ['id' => $userId]);
+            user_mgmt_redirect('form-pengguna', ['id' => $userId]);
         }
 
         if (is_filled($input['password'] ?? null)) {
@@ -236,11 +236,11 @@ function user_mgmt_update(): void
         }
 
         $_SESSION['user_mgmt_success'] = 'Data pengguna berhasil diperbarui.';
-        user_mgmt_redirect('detail-pengguna-admin', ['id' => $userId]);
+        user_mgmt_redirect('detail-pengguna', ['id' => $userId]);
     } catch (Throwable $exception) {
         error_log('Update user failed: ' . $exception->getMessage());
         $_SESSION['user_mgmt_errors'] = ['_general' => 'Gagal memperbarui data pengguna.'];
-        user_mgmt_redirect('form-pengguna-admin', ['id' => $userId]);
+        user_mgmt_redirect('form-pengguna', ['id' => $userId]);
     }
 }
 
@@ -251,14 +251,14 @@ function user_mgmt_toggle_status(): void
 
     if (!is_valid_int($rawId, 1) || !in_array($newStatus, ['active', 'inactive'], true)) {
         $_SESSION['user_mgmt_error'] = 'Permintaan perubahan status tidak valid.';
-        user_mgmt_redirect('pengguna-admin');
+        user_mgmt_redirect('manajemen-pengguna');
     }
 
     $userId = (int) $rawId;
     $currentAdmin = get_authenticated_user();
     if ($currentAdmin !== null && (int) $currentAdmin['id_user'] === $userId && $newStatus !== 'active') {
         $_SESSION['user_mgmt_error'] = 'Anda tidak dapat menonaktifkan akun Anda sendiri.';
-        user_mgmt_redirect('detail-pengguna-admin', ['id' => $userId]);
+        user_mgmt_redirect('detail-pengguna', ['id' => $userId]);
     }
 
     try {
@@ -276,7 +276,7 @@ function user_mgmt_toggle_status(): void
         $_SESSION['user_mgmt_error'] = 'Gagal mengubah status akun.';
     }
 
-    user_mgmt_redirect('detail-pengguna-admin', ['id' => $userId]);
+    user_mgmt_redirect('detail-pengguna', ['id' => $userId]);
 }
 
 $executedScript = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');

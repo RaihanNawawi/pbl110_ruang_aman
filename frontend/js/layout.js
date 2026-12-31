@@ -186,8 +186,8 @@ function setActiveNavigation() {
     "detail-kontak": "kontak-darurat",
     "berhasil": "report-form",
     "berhasil-identitas": "report-form",
-    "detail-pengguna-admin": "pengguna-admin",
-    "form-pengguna-admin": "pengguna-admin"
+    "detail-pengguna": "manajemen-pengguna",
+    "form-pengguna": "manajemen-pengguna"
   };
   const activePage = pageAliases[currentPage] || currentPage;
 
@@ -210,7 +210,7 @@ function setActiveNavigation() {
     } else if (adminNav === "users") {
       isActive =
         navbarRole === "admin" &&
-        ["pengguna-admin", "detail-pengguna-admin", "form-pengguna-admin"].includes(currentPage);
+        ["manajemen-pengguna", "detail-pengguna", "form-pengguna"].includes(currentPage);
     } else if (adminNav === "content") {
       isActive = navbarRole === "admin" && currentPage === "konten-admin";
     } else if (adminNav === "profile") {

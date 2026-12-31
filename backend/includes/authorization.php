@@ -204,15 +204,15 @@ function get_route_access_map(): array
             'roles' => ['Admin'],
             'login_redirect' => '?page=login',
         ],
-        'pengguna-admin' => [
+        'manajemen-pengguna' => [
             'roles' => ['Admin'],
             'login_redirect' => '?page=login',
         ],
-        'detail-pengguna-admin' => [
+        'detail-pengguna' => [
             'roles' => ['Admin'],
             'login_redirect' => '?page=login',
         ],
-        'form-pengguna-admin' => [
+        'form-pengguna' => [
             'roles' => ['Admin'],
             'login_redirect' => '?page=login',
         ],

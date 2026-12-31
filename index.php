@@ -94,16 +94,16 @@ switch ($page) {
         require_once __DIR__ . '/frontend/pages/detail-laporan.php';
         break;
 
-    case 'pengguna-admin':
-        require_once __DIR__ . '/frontend/pages/pengguna-admin.php';
+    case 'manajemen-pengguna':
+        require_once __DIR__ . '/frontend/pages/manajemen-pengguna.php';
         break;
 
-    case 'detail-pengguna-admin':
-        require_once __DIR__ . '/frontend/pages/detail-pengguna-admin.php';
+    case 'detail-pengguna':
+        require_once __DIR__ . '/frontend/pages/detail-pengguna.php';
         break;
 
-    case 'form-pengguna-admin':
-        require_once __DIR__ . '/frontend/pages/form-pengguna-admin.php';
+    case 'form-pengguna':
+        require_once __DIR__ . '/frontend/pages/form-pengguna.php';
         break;
 
     case 'konten-admin':

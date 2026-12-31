@@ -36,7 +36,7 @@ try {
     }
 
     if ($userRecord === null) {
-        tracking_redirect_to('pengguna-admin');
+        tracking_redirect_to('manajemen-pengguna');
     }
 
     $uid = (int) $userRecord['id_user'];
@@ -51,7 +51,7 @@ try {
     }
 } catch (Throwable $exception) {
     error_log('Load user detail failed: ' . $exception->getMessage());
-    tracking_redirect_to('pengguna-admin');
+    tracking_redirect_to('manajemen-pengguna');
 }
 
 $isActive = ($userRecord['account_status'] ?? '') === 'active';
@@ -72,7 +72,7 @@ $isSelf = $currentAdmin !== null && (int) $currentAdmin['id_user'] === (int) $us
 
   <main class="container py-4">
     <div class="mb-4">
-      <a href="?page=pengguna-admin" class="small text-secondary text-decoration-none">
+      <a href="?page=manajemen-pengguna" class="small text-secondary text-decoration-none">
         <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Kembali ke Manajemen Pengguna
       </a>
       <h1 class="h3 fw-bold mt-3 mb-1">Detail Pengguna</h1>
@@ -97,7 +97,7 @@ $isSelf = $currentAdmin !== null && (int) $currentAdmin['id_user'] === (int) $us
           </div>
         </div>
         <div class="d-flex gap-2">
-          <a href="?page=form-pengguna-admin&id=<?= (int) $userRecord['id_user'] ?>" class="btn btn-primary btn-sm">
+          <a href="?page=form-pengguna&id=<?= (int) $userRecord['id_user'] ?>" class="btn btn-primary btn-sm">
             <i class="fa-regular fa-pen-to-square me-1" aria-hidden="true"></i>Edit Pengguna
           </a>
           <?php if (!$isSelf): ?>
