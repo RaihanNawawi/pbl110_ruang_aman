@@ -122,6 +122,14 @@ switch ($page) {
         require_once __DIR__ . '/frontend/pages/form-kontak-darurat.php';
         break;
 
+    case 'form-kategori-edukasi':
+        require_once __DIR__ . '/frontend/pages/form-kategori-edukasi.php';
+        break;
+
+    case 'form-edukasi-artikel':
+        require_once __DIR__ . '/frontend/pages/form-edukasi-artikel.php';
+        break;
+
     default:
         http_response_code(404);
         echo "404 - Page Not Found";

@@ -56,7 +56,7 @@ $showCreateReportLink = $footerUser === null
             <div class="footer-links">
               <a href="?page=kontak-darurat"> Kontak Darurat </a>
 
-              <a href="?page=detail-edukasi"> Panduan Pelaporan </a>
+              <a href="?page=edukasi"> Panduan Pelaporan </a>
             </div>
           </div>
         </div>

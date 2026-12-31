@@ -28,6 +28,26 @@ const listConfigs = [
     searchValue: (row) => row.dataset.contactSearch || "",
     deleteSelector: "[data-contact-delete]",
     confirmation: "Yakin ingin menghapus kontak ini?"
+  },
+  {
+    listSelector: "[data-education-category-list]",
+    searchSelector: "[data-education-category-search]",
+    rowSelector: "[data-education-category-row]",
+    emptySelector: "[data-education-category-empty]",
+    noMatchSelector: "[data-education-category-no-match]",
+    searchValue: (row) => row.dataset.educationCategorySearch || "",
+    deleteSelector: "[data-education-category-delete]",
+    confirmation: "Yakin ingin menghapus kategori edukasi ini?"
+  },
+  {
+    listSelector: "[data-education-content-list]",
+    searchSelector: "[data-education-content-search]",
+    rowSelector: "[data-education-content-row]",
+    emptySelector: "[data-education-content-empty]",
+    noMatchSelector: "[data-education-content-no-match]",
+    searchValue: (row) => row.dataset.educationContentSearch || "",
+    deleteSelector: "[data-education-content-delete]",
+    confirmation: "Yakin ingin menghapus artikel edukasi ini?"
   }
 ];
 

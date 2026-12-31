@@ -41,6 +41,7 @@ database/
 │   ├── 00_seed.sql
 │   ├── 01_add_account-admin-satgas-pelapor_to_users.sql
 │   └── 02_seed_emergency_contacts.sql
+│   └── 03_seed_education_articles.sql
 ├── README.md
 └── schema.sql
 ```
@@ -53,6 +54,7 @@ Keterangan:
 - `00_seed.sql`: Berisi data awal untuk tabel master.
 - `01_add_account-admin-satgas-pelapor_to_users.sql`: Menambahkan akun uji untuk login Admin, Satgas, dan Pelapor.
 - `02_seed_emergency_contacts.sql`: Menambahkan tiga kanal kontak darurat di Batam.
+- `03_seed_education_articles.sql`: Menambahkan empat artikel edukasi contoh yang berstatus terbit.
 - `README.md`: Berisi panduan setup dan pengelolaan database.
 
 
@@ -93,6 +95,8 @@ Pada project RuangAman, file `00_seed.sql` berisi data awal untuk enam tabel mas
 Data tersebut digunakan sebagai data awal untuk kebutuhan pengelolaan akun, kategori dan lokasi pelaporan, status, tingkat urgensi, serta kategori edukasi.
 
 Seed `02_seed_emergency_contacts.sql` menambahkan Batam Siaga 112 untuk darurat medis/ambulans, Call Center Polri 110, dan kontak umum Polibatam sebagai jalur untuk meminta sambungan ke Satgas PPKS/PPKPT. Nomor Polibatam yang dicantumkan adalah kanal umum kampus, bukan hotline langsung Satgas. Data kontak dapat diimpor ulang tanpa membuat duplikat berdasarkan nama layanan dan tidak menimpa perubahan yang sudah tersimpan.
+
+Seed `03_seed_education_articles.sql` menambahkan empat artikel edukasi contoh yang berstatus `published`, memakai kategori dari `00_seed.sql`, dan tidak menggunakan thumbnail eksternal. Seed ini aman dijalankan ulang berdasarkan slug dan tidak menimpa artikel yang sudah ada.
 
 ## 4. Cara Membuat Database dan Mengimpor Schema
 
@@ -138,6 +142,8 @@ Untuk memasukkan kontak darurat yang ditampilkan pada halaman publik, ulangi lan
 
 Seed `00_seed.sql` menggunakan `ON DUPLICATE KEY UPDATE` sehingga data master dengan ID yang sama tidak dimasukkan ulang sebagai data baru. Seed kontak `02_seed_emergency_contacts.sql` mencegah duplikat berdasarkan nama layanan.
 
+Untuk mengisi artikel edukasi contoh, import `database/seeds/03_seed_education_articles.sql` setelah `00_seed.sql`. Artikel contoh langsung berstatus terbit dan dapat dilihat pada halaman Beranda dan Edukasi. Seed ini memakai slug unik agar dapat dijalankan ulang tanpa menambahkan salinan artikel yang sama.
+
 Untuk memastikan data berhasil dimasukkan, buka tab SQL dan jalankan:
 
 ```sql
@@ -150,6 +156,19 @@ SELECT * FROM concern_level;
 ```
 
 Pastikan data awal sudah muncul pada masing-masing tabel.
+
+Periksa artikel edukasi seed dengan:
+
+```sql
+SELECT `title`, `slug`, `status`, `published_at`
+FROM `education_contents`
+WHERE `slug` IN (
+  'mengenali-bentuk-kekerasan-di-kampus',
+  'menjaga-batas-pribadi-dan-mencegah-kekerasan',
+  'cara-menyampaikan-laporan-dengan-aman',
+  'dukungan-awal-untuk-penyintas'
+);
+```
 
 Periksa kontak seed dengan:
 

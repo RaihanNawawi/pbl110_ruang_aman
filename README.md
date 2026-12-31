@@ -2,7 +2,7 @@
 
 RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkungan Politeknik Negeri Batam. Proyek ini menggunakan PHP native, MySQL/MariaDB, HTML, CSS, dan JavaScript.
 
-> **Status proyek:** masih dalam pengembangan dan belum siap digunakan untuk menangani laporan nyata atau sebagai layanan produksi. Pengiriman laporan, autentikasi, sesi, dan pemeriksaan akses route tertentu sudah terhubung ke backend/database. Pelacakan, pengelolaan kasus/pengguna, percakapan, edukasi, kontak, serta sebagian besar statistik dashboard masih berupa prototype atau belum terintegrasi penuh.
+> **Status proyek:** masih dalam pengembangan dan belum siap digunakan untuk menangani laporan nyata atau sebagai layanan produksi. Pengiriman laporan, autentikasi, sesi, dan pemeriksaan akses route tertentu sudah terhubung ke backend/database. Pelacakan laporan, pengelolaan kasus dan percakapan, serta sebagian besar statistik dashboard masih berupa prototype atau belum terintegrasi penuh.
 
 ![Mockup antarmuka RuangAman](docs/mockups/mockup_RuangAman.png)
 
@@ -33,12 +33,14 @@ RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkun
 - Laporan anonim dibuat tanpa akun pengguna. Kode akses dibuat acak dan disimpan sebagai hash; kode akses aslinya ditampilkan pada hasil pengiriman.
 - Laporan teridentifikasi dihubungkan ke akun berdasarkan email atau membuat akun Pelapor baru. Data nama, email, dan NIM/NIP disimpan pada `users`; password awal berupa NIM/NIP yang di-hash.
 - Setiap laporan baru menggunakan status awal **Diterima** dan tingkat urgensi dari tabel master `status` dan `concern_level`.
+- Admin dapat mengelola kategori edukasi dan artikel melalui CMS. Thumbnail artikel diunggah sebagai satu file lokal JPG, PNG, atau WebP dengan ukuran maksimal 5 MB. Halaman publik membaca artikel berstatus `published`; isi artikel ditampilkan sebagai teks biasa.
+- CMS kontak darurat mengelola data `emergency_contacts`; halaman publik hanya menampilkan kontak aktif.
 
 ### Prototype atau belum terintegrasi penuh
 
 - Dashboard mengambil profil pengguna dari database, tetapi statistik dan daftar laporan yang ditampilkan masih menggunakan data contoh.
 - Halaman lacak menerima kode tiket/kode akses dan mengarahkan pengguna ke halaman detail, tetapi pencarian dan verifikasi laporan dari database belum menjadi alur yang terintegrasi.
-- Halaman detail laporan, manajemen pengguna, verifikasi, chat, edukasi, dan kontak darurat belum seluruhnya membaca atau mengubah data melalui backend.
+- Halaman detail laporan, verifikasi, chat, serta sebagian besar statistik dashboard belum seluruhnya membaca atau mengubah data melalui backend.
 - QR dan halaman magic-link tidak lagi menjadi bagian dari alur aktif.
 
 ## Teknologi
@@ -67,7 +69,8 @@ ruang-aman/
 │   ├── seeds/                         # Data master dan akun contoh
 │   │   ├── 00_seed.sql                # Data master
 │   │   ├── 01_add_account-admin-satgas-pelapor_to_users.sql # Akun contoh lokal
-│   │   └── 02_seed_emergency_contacts.sql # Kontak layanan Batam
+│   │   ├── 02_seed_emergency_contacts.sql # Kontak layanan Batam
+│   │   └── 03_seed_education_articles.sql # Artikel edukasi contoh
 │   └── README.md                      # Panduan setup dan migration
 ├── frontend/
 │   ├── css/                           # Gaya global
@@ -103,9 +106,10 @@ Setelah clone repository, jalankan `composer install` dari root proyek untuk mem
 4. Import `database/schema.sql` untuk membuat database `ruang_aman` beserta tabel-tabelnya.
 5. Pilih database `ruang_aman`, lalu import `database/seeds/00_seed.sql` untuk mengisi role, kategori laporan, kategori edukasi, lokasi, status, dan tingkat urgensi.
 6. Import `database/seeds/02_seed_emergency_contacts.sql` untuk mengisi kontak darurat Batam yang ditampilkan pada halaman Kontak Darurat.
-7. Opsional: import `database/seeds/01_add_account-admin-satgas-pelapor_to_users.sql` untuk membuat akun contoh lokal. Akun tersebut hanya untuk pengembangan.
-8. Periksa `backend/config/database.php` dan sesuaikan koneksi lokal jika diperlukan. Nilai bawaan: host `localhost`, port `3306`, database `ruang_aman`, username `root`, password kosong.
-9. Buka `http://localhost/ruang-aman/`. Tanpa parameter `page`, aplikasi menampilkan halaman login.
+7. Import `database/seeds/03_seed_education_articles.sql` untuk menambahkan empat artikel edukasi contoh yang tampil di halaman publik.
+8. Opsional: import `database/seeds/01_add_account-admin-satgas-pelapor_to_users.sql` untuk membuat akun contoh lokal. Akun tersebut hanya untuk pengembangan.
+9. Periksa `backend/config/database.php` dan sesuaikan koneksi lokal jika diperlukan. Nilai bawaan: host `localhost`, port `3306`, database `ruang_aman`, username `root`, password kosong.
+10. Buka `http://localhost/ruang-aman/`. Tanpa parameter `page`, aplikasi menampilkan halaman login.
 
 ### PHP built-in server
 
@@ -130,7 +134,7 @@ Route halaman ditentukan oleh parameter `page` pada `index.php`. Contoh: `http:/
 | Pelaporan dan pelacakan | `report-form`, `berhasil`, `lacak-laporan`, `detail-laporan` |
 | Dashboard umum | `dashboard` (Admin, Satgas, dan Pelapor yang sudah login) |
 | Dashboard Pelapor | `dashboard-pelapor` |
-| Dashboard dan halaman Admin | `dashboard-admin`, `detail-laporan-admin`, `manajemen-pengguna`, `detail-pengguna`, `form-pengguna`, `konten-admin` |
+| Dashboard dan halaman Admin | `dashboard-admin`, `detail-laporan-admin`, `manajemen-pengguna`, `detail-pengguna`, `form-pengguna`, `manajemen-konten`, `form-kategori-edukasi`, `form-edukasi-artikel` |
 | Dashboard dan halaman Satgas | `dashboard-satgas`, `detail-laporan-satgas` |
 
 Route `verifikasi-laporan-satgas`, `hasil-verifikasi-laporan-satgas`, `chat-list`, dan `chat-detail` masih tercantum pada router, tetapi file halaman tujuannya belum tersedia sehingga belum dapat digunakan. Route `magic-link` sudah dihapus karena halaman tujuannya tidak tersedia. Formulir pelaporan dimulai dari `report-form` dan dikirim ke `backend/processes/report.php`; penjelasan UI tersedia di [frontend/README.md](frontend/README.md).
@@ -144,7 +148,7 @@ Route `verifikasi-laporan-satgas`, `hasil-verifikasi-laporan-satgas`, `chat-list
 - Laporan dan penanganan: `reports`, `evidences`, `assignments`, `report_verifications`, `messages`, `notifications`.
 - Edukasi dan layanan: `education_categories`, `education_contents`, `emergency_contacts`.
 
-Seed `00_seed.sql` mengisi data master. Seed `02_seed_emergency_contacts.sql` menambahkan kanal ambulans Batam Siaga 112, Call Center Polri 110, dan kontak umum Polibatam untuk meminta sambungan ke Satgas PPKS/PPKPT. Seed kontak ini aman dijalankan ulang dan tidak menimpa perubahan kontak yang sudah ada. Seed `01_add_account-admin-satgas-pelapor_to_users.sql` bersifat opsional dan hanya untuk akun pengembangan.
+Seed `00_seed.sql` mengisi data master. Seed `02_seed_emergency_contacts.sql` menambahkan kanal ambulans Batam Siaga 112, Call Center Polri 110, dan kontak umum Polibatam untuk meminta sambungan ke Satgas PPKS/PPKPT. Seed kontak ini aman dijalankan ulang dan tidak menimpa perubahan kontak yang sudah ada. Seed `03_seed_education_articles.sql` menambahkan empat artikel contoh yang diterbitkan dan aman dijalankan ulang berdasarkan slug. Seed `01_add_account-admin-satgas-pelapor_to_users.sql` bersifat opsional dan hanya untuk akun pengembangan.
 
 Migration `001_normalize_report_status_and_concern_level.sql` memperbarui database yang dibuat dari skema lama: menambah tabel master status/urgensi, menghubungkannya ke laporan, serta menghapus kolom status/urgensi lama dan ketergantungan QR/status history. Jalankan migration ini **satu kali** hanya pada database lama yang belum menerapkannya. Instalasi baru cukup mengimpor `schema.sql` dan seed. Cadangkan database sebelum menjalankan migration. Detail tersedia di [database/README.md](database/README.md).
 

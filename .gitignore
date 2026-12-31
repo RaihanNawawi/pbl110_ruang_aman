@@ -1,2 +1,4 @@
 /vendor/
 /backend/processes/pdf-samples/
+/frontend/uploads/education/*
+!/frontend/uploads/education/.htaccess

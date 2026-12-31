@@ -1,230 +1,107 @@
+<?php
+require_once __DIR__ . '/../../backend/includes/database.php';
+require_once __DIR__ . '/../../backend/includes/helpers.php';
+require_once __DIR__ . '/../../backend/includes/request.php';
+
+$rawSlug = get_input('slug');
+$slug = is_string($rawSlug) ? trim($rawSlug) : '';
+$article = null;
+$loadFailed = false;
+
+if ($slug === '') {
+    http_response_code(404);
+} else {
+    try {
+        $stmt = getDBConnection()->prepare(
+            "SELECT e.title, e.content, e.thumbnail, e.published_at, e.created_at, ec.category_name
+             FROM education_contents e
+             INNER JOIN education_categories ec ON ec.id_edu_category = e.id_edu_category
+             WHERE e.slug = :slug
+               AND e.status = 'published'
+               AND (e.published_at IS NULL OR e.published_at <= CURRENT_TIMESTAMP)
+             LIMIT 1"
+        );
+        $stmt->execute(['slug' => $slug]);
+        $article = $stmt->fetch() ?: null;
+        if ($article === null) {
+            http_response_code(404);
+        }
+    } catch (Throwable $exception) {
+        error_log('Load public education article failed: ' . $exception->getMessage());
+        $loadFailed = true;
+        http_response_code(500);
+    }
+}
+
+$articleDate = '';
+if (is_array($article)) {
+    $rawDate = $article['published_at'] ?? $article['created_at'] ?? null;
+    $timestamp = is_string($rawDate) ? strtotime($rawDate) : false;
+    if ($timestamp !== false) {
+        $articleDate = date('d-m-Y', $timestamp);
+    }
+}
+?>
 <!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <script
-    type="module"
-    src="frontend/js/layout.js"
-  ></script>
+  <script type="module" src="frontend/js/layout.js"></script>
 </head>
-
 <body>
-  <!-- Navbar reusable -->
   <div id="app-navbar"></div>
 
-  <!-- Main Content -->
   <main class="container py-4">
-
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb">
-          <ol class="breadcrumb small">
-
-            <li class="breadcrumb-item">
-              <a href="?page=beranda">Beranda</a>
-            </li>
-
-            <li class="breadcrumb-item">
-              <a href="?page=edukasi">Blog Edukasi</a>
-            </li>
-
-            <li class="breadcrumb-item active" aria-current="page">
-              Mengenal Bentuk Kekerasan
-            </li>
-
-          </ol>
-        </nav>
-
-        <!-- Article -->
-        <article class="card border-0 shadow-sm">
-
-          <div class="card-body p-3 p-md-5">
-
-            <!-- Category -->
-            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
-              Bentuk Kekerasan
-            </span>
-
-            <!-- Title -->
-            <h1 class="h3 fw-bold mt-3">
-
-              Mengenal Bentuk Kekerasan di Kampus
-
-            </h1>
-
-            <!-- Metadata -->
+    <?php if ($loadFailed): ?>
+      <div class="alert alert-warning" role="alert">Artikel edukasi tidak dapat dimuat saat ini.</div>
+    <?php elseif ($article === null): ?>
+      <section class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h1 class="h4 fw-bold">Artikel tidak ditemukan</h1>
+          <p class="text-body-secondary">Artikel mungkin sudah diarsipkan atau alamatnya tidak valid.</p>
+          <a href="?page=edukasi" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Kembali ke Blog
+          </a>
+        </div>
+      </section>
+    <?php else: ?>
+      <article class="card border-0 shadow-sm">
+        <div class="card-body p-3 p-md-5">
+          <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">
+            <?= escape_html((string) $article['category_name']) ?>
+          </span>
+          <h1 class="h3 fw-bold mt-3"><?= escape_html((string) $article['title']) ?></h1>
+          <?php if ($articleDate !== ''): ?>
             <div class="small text-body-secondary mb-4">
-
-              <i class="fa-regular fa-calendar me-1"></i>
-              28 September 2026
-
-              <span class="mx-2">•</span>
-
-              <i class="fa-regular fa-clock me-1"></i>
-              5 menit membaca
-
+              <i class="fa-regular fa-calendar me-1" aria-hidden="true"></i><?= escape_html($articleDate) ?>
             </div>
+          <?php endif; ?>
 
-            <!-- Cover -->
-            <div class="d-flex align-items-center justify-content-center rounded-3 py-5 mb-4 bg-primary-subtle text-primary">
+          <?php if (!empty($article['thumbnail'])): ?>
+            <img
+              src="<?= escape_html((string) $article['thumbnail']) ?>"
+              alt=""
+              class="img-fluid rounded-3 mb-4"
+            >
+          <?php endif; ?>
 
-              <i class="fa-solid fa-book-open-reader display-3"></i>
-
-            </div>
-
-            <!-- Content -->
-            <div>
-
-              <p>
-                Lingkungan kampus seharusnya menjadi tempat
-                yang aman untuk belajar, bekerja, berinteraksi,
-                dan mengembangkan diri. Namun, kekerasan dapat
-                terjadi dalam berbagai bentuk dan situasi.
-              </p>
-
-              <p>
-                Memahami bentuk kekerasan merupakan langkah awal
-                untuk mengenali perilaku yang tidak pantas,
-                mencari bantuan, dan mendukung terciptanya
-                lingkungan kampus yang lebih aman.
-              </p>
-
-              <h2 class="h4 fw-bold mt-4">1. Kekerasan Fisik</h2>
-
-              <p>
-                Kekerasan fisik merupakan tindakan yang
-                menyebabkan atau berpotensi menyebabkan rasa
-                sakit maupun cedera pada seseorang.
-              </p>
-
-              <p>
-                Contohnya dapat berupa pemukulan, penendangan,
-                atau tindakan fisik lain yang membahayakan
-                keselamatan seseorang.
-              </p>
-
-              <h2 class="h4 fw-bold mt-4">2. Kekerasan Verbal</h2>
-
-              <p>
-                Kekerasan verbal melibatkan penggunaan kata-kata
-                untuk merendahkan, menghina, mengancam, atau
-                menyakiti orang lain.
-              </p>
-
-              <p>
-                Perilaku tersebut dapat berdampak pada rasa aman,
-                kepercayaan diri, dan kondisi emosional seseorang.
-              </p>
-
-              <h2 class="h4 fw-bold mt-4">3. Kekerasan Seksual</h2>
-
-              <p>
-                Kekerasan seksual mencakup tindakan yang bersifat
-                seksual dan tidak dikehendaki, termasuk tindakan
-                yang melanggar batas tubuh, persetujuan, atau
-                martabat seseorang.
-              </p>
-
-              <p>
-                Jika mengalami atau mengetahui dugaan kekerasan
-                seksual, pengguna dapat mencari bantuan melalui
-                layanan resmi kampus atau pihak berwenang.
-              </p>
-
-              <h2 class="h4 fw-bold mt-4">4. Kekerasan Nonverbal dan Cyberbullying</h2>
-
-              <p>
-                Perilaku mengintimidasi, mengancam, mempermalukan,
-                atau menyebarkan konten yang merugikan seseorang
-                melalui media digital juga dapat menimbulkan
-                dampak serius.
-              </p>
-
-              <p>
-                Simpan informasi yang relevan jika aman dilakukan
-                dan mintalah bantuan kepada pihak yang tepat.
-              </p>
-
-              <h2 class="h4 fw-bold mt-4">Apa yang Dapat Dilakukan?</h2>
-
-              <ol>
-
-                <li>
-                  Utamakan keselamatan diri dan cari tempat aman
-                  jika menghadapi ancaman langsung.
-                </li>
-
-                <li>
-                  Ceritakan situasi kepada orang yang dipercaya
-                  atau pihak layanan yang berwenang.
-                </li>
-
-                <li>
-                  Simpan informasi pendukung yang relevan jika
-                  aman dan memungkinkan.
-                </li>
-
-                <li>
-                  Gunakan layanan RuangAman untuk mempelajari
-                  prosedur pelaporan dan mencari bantuan.
-                </li>
-
-              </ol>
-
-              <div class="alert alert-info d-flex gap-3 mt-4 mb-0">
-
-                <i class="fa-solid fa-circle-info fs-4"></i>
-
-                <div>
-
-                  <strong>Anda berhak mendapatkan bantuan.</strong>
-
-                  <p class="mb-0">
-                    Jika membutuhkan bantuan, kunjungi halaman
-                    Kontak Darurat atau gunakan fitur pelaporan
-                    RuangAman sesuai kebutuhan.
-                  </p>
-
-                </div>
-
-              </div>
-
-            </div>
-
-            <!-- Article Actions -->
-            <hr class="my-4">
-
-            <div class="d-flex flex-column flex-sm-row
-                        justify-content-between gap-3">
-
-              <a href="?page=edukasi"
-                 class="btn btn-outline-secondary">
-
-                <i class="fa-solid fa-arrow-left me-2"></i>
-                Kembali ke Blog
-
-              </a>
-
-              <a href="?page=kontak-darurat"
-                 class="btn btn-primary">
-
-                Kontak Darurat
-                <i class="fa-solid fa-arrow-right ms-2"></i>
-
-              </a>
-
-            </div>
-
+          <div class="article-content">
+            <?= nl2br(escape_html((string) $article['content']), false) ?>
           </div>
 
-        </article>
-
-      </div>
-    </div>
+          <hr class="my-4">
+          <div class="d-flex flex-column flex-sm-row justify-content-between gap-3">
+            <a href="?page=edukasi" class="btn btn-outline-secondary">
+              <i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Kembali ke Blog
+            </a>
+            <a href="?page=kontak-darurat" class="btn btn-primary">Kontak Darurat</a>
+          </div>
+        </div>
+      </article>
+    <?php endif; ?>
   </main>
 
-  <!-- Footer reusable -->
   <div id="app-footer"></div>
 </body>
 </html>

@@ -1,3 +1,26 @@
+<?php
+require_once __DIR__ . '/../../backend/includes/database.php';
+require_once __DIR__ . '/../../backend/includes/helpers.php';
+require_once __DIR__ . '/../../backend/includes/request.php';
+
+$homeEducationArticles = [];
+$homeEducationLoadFailed = false;
+
+try {
+    $homeEducationArticles = getDBConnection()->query(
+        "SELECT e.title, e.slug, e.content, e.published_at, e.created_at, ec.category_name
+         FROM education_contents e
+         INNER JOIN education_categories ec ON ec.id_edu_category = e.id_edu_category
+         WHERE e.status = 'published'
+           AND (e.published_at IS NULL OR e.published_at <= CURRENT_TIMESTAMP)
+         ORDER BY COALESCE(e.published_at, e.created_at) DESC, e.id_content DESC
+         LIMIT 2"
+    )->fetchAll();
+} catch (Throwable $exception) {
+    error_log('Load homepage education articles failed: ' . $exception->getMessage());
+    $homeEducationLoadFailed = true;
+}
+?>
 <!doctype html>
 <html lang="id">
 <head>
@@ -137,55 +160,44 @@
         </a>
       </div>
 
-      <div class="row g-3">
-        <div class="col-12 col-md-6">
-          <article class="card h-100 border-0 shadow-sm">
-            <div class="card-body d-flex gap-3">
-              <div class="d-inline-flex rounded-3 p-3 bg-primary-subtle text-primary flex-shrink-0 align-self-start">
-                <i class="fa-solid fa-book-open fa-fw fs-4"></i>
-              </div>
-
-              <div>
-                <h3 class="h6 fw-semibold">Mengenal Bentuk Kekerasan di Kampus</h3>
-
-                <p class="small text-body-secondary">
-                  Pelajari bentuk kekerasan dan cara mengenali perilaku yang
-                  tidak pantas.
-                </p>
-
-                <a href="?page=detail-edukasi" class="link-primary fw-semibold small text-decoration-none">
-                  Baca Selengkapnya
-                  <i class="fa-solid fa-arrow-right ms-1"></i>
-                </a>
-              </div>
+      <?php if ($homeEducationLoadFailed): ?>
+        <div class="alert alert-warning mb-0" role="alert">Informasi edukasi tidak dapat dimuat saat ini.</div>
+      <?php elseif (count($homeEducationArticles) === 0): ?>
+        <p class="small text-body-secondary mb-0">Belum ada artikel edukasi yang diterbitkan.</p>
+      <?php else: ?>
+        <div class="row g-3">
+          <?php foreach ($homeEducationArticles as $article):
+            $excerpt = trim((string) preg_replace('/\s+/', ' ', (string) $article['content']));
+            $excerpt = function_exists('mb_substr')
+                ? mb_substr($excerpt, 0, 180, 'UTF-8')
+                : substr($excerpt, 0, 180);
+            $articleDate = $article['published_at'] ?? $article['created_at'] ?? null;
+            $articleTimestamp = is_string($articleDate) ? strtotime($articleDate) : false;
+          ?>
+            <div class="col-12 col-md-6">
+              <article class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex gap-3">
+                  <div class="d-inline-flex rounded-3 p-3 bg-primary-subtle text-primary flex-shrink-0 align-self-start">
+                    <i class="fa-solid fa-book-open fa-fw fs-4" aria-hidden="true"></i>
+                  </div>
+                  <div>
+                    <div class="small text-body-secondary mb-1"><?= escape_html((string) $article['category_name']) ?></div>
+                    <h3 class="h6 fw-semibold"><?= escape_html((string) $article['title']) ?></h3>
+                    <p class="small text-body-secondary"><?= escape_html($excerpt) ?><?= string_length((string) $article['content']) > 180 ? '…' : '' ?></p>
+                    <?php if ($articleTimestamp !== false): ?>
+                      <div class="small text-body-secondary mb-2"><?= escape_html(date('d-m-Y', $articleTimestamp)) ?></div>
+                    <?php endif; ?>
+                    <a
+                      href="?page=detail-edukasi&amp;slug=<?= rawurlencode((string) $article['slug']) ?>"
+                      class="link-primary fw-semibold small text-decoration-none"
+                    >Baca Selengkapnya <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></a>
+                  </div>
+                </div>
+              </article>
             </div>
-          </article>
+          <?php endforeach; ?>
         </div>
-
-        <div class="col-12 col-md-6">
-          <article class="card h-100 border-0 shadow-sm">
-            <div class="card-body d-flex gap-3">
-              <div class="d-inline-flex rounded-3 p-3 bg-primary-subtle text-primary flex-shrink-0 align-self-start">
-                <i class="fa-solid fa-hand-holding-heart fa-fw fs-4"></i>
-              </div>
-
-              <div>
-                <h3 class="h6 fw-semibold">Langkah Awal Mencari Bantuan</h3>
-
-                <p class="small text-body-secondary">
-                  Ketahui langkah yang bisa dilakukan ketika mengalami atau
-                  menyaksikan kekerasan.
-                </p>
-
-                <a href="?page=detail-edukasi" class="link-primary fw-semibold small text-decoration-none">
-                  Baca Selengkapnya
-                  <i class="fa-solid fa-arrow-right ms-1"></i>
-                </a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
+      <?php endif; ?>
     </section>
 
     <!-- 7. KONTAK DARURAT -->

@@ -232,6 +232,14 @@ function get_route_access_map(): array
             'roles' => ['Admin'],
             'login_redirect' => '?page=login',
         ],
+        'form-kategori-edukasi' => [
+            'roles' => ['Admin'],
+            'login_redirect' => '?page=login',
+        ],
+        'form-edukasi-artikel' => [
+            'roles' => ['Admin'],
+            'login_redirect' => '?page=login',
+        ],
 
         // Halaman khusus Satgas PPKS
         'dashboard-satgas' => [
