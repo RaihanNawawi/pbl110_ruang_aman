@@ -94,12 +94,17 @@ const PAGE_CONFIG = {
 
   "manajemen-konten": {
     title: "Manajemen Konten | RuangAman",
-    description: "Kelola kategori kasus dan konten RuangAman."
+    description: "Kelola kategori, status kasus, dan konten RuangAman."
   },
 
   "form-kategori-kasus": {
     title: "Form Kategori Kasus | RuangAman",
     description: "Tambah atau edit kategori kasus RuangAman."
+  },
+
+  "form-status-kasus": {
+    title: "Form Status Kasus | RuangAman",
+    description: "Tambah atau edit status kasus RuangAman."
   },
 
   "dashboard-pelapor": {
@@ -218,7 +223,7 @@ function setActiveNavigation() {
     } else if (adminNav === "content") {
       isActive =
         navbarRole === "admin" &&
-        ["manajemen-konten", "form-kategori-kasus"].includes(currentPage);
+        ["manajemen-konten", "form-kategori-kasus", "form-status-kasus"].includes(currentPage);
     } else if (adminNav === "profile") {
       isActive =
         navbarRole === "admin" &&

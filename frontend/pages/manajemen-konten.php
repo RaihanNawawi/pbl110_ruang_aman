@@ -12,22 +12,35 @@ require_once __DIR__ . '/../../backend/includes/report_tracking.php';
 
 start_session();
 
+$activeCmsTab = isset($_GET['tab']) && is_string($_GET['tab']) && $_GET['tab'] === 'statuses'
+    ? 'statuses'
+    : 'categories';
+
 $flashSuccess = $_SESSION['category_mgmt_success'] ?? null;
 $flashError = $_SESSION['category_mgmt_error'] ?? null;
+$statusFlashSuccess = $_SESSION['status_mgmt_success'] ?? null;
+$statusFlashError = $_SESSION['status_mgmt_error'] ?? null;
 unset(
     $_SESSION['category_mgmt_success'],
-    $_SESSION['category_mgmt_error']
+    $_SESSION['category_mgmt_error'],
+    $_SESSION['status_mgmt_success'],
+    $_SESSION['status_mgmt_error']
 );
 
 $categories = [];
+$statuses = [];
 $categoryCount = 0;
-$reportCount = 0;
+$statusCount = 0;
+$articleCount = 0;
+$contactCount = 0;
 $categoryLoadFailed = false;
+$statusLoadFailed = false;
 
 try {
     $pdo = getDBConnection();
     $categoryCount = (int) $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn();
-    $reportCount = (int) $pdo->query('SELECT COUNT(*) FROM reports')->fetchColumn();
+    $articleCount = (int) $pdo->query('SELECT COUNT(*) FROM education_contents')->fetchColumn();
+    $contactCount = (int) $pdo->query('SELECT COUNT(*) FROM emergency_contacts')->fetchColumn();
     $categories = $pdo->query(
         'SELECT c.id_category, c.category_name, c.description, COUNT(r.id_report) AS report_count
          FROM categories c
@@ -35,13 +48,24 @@ try {
          GROUP BY c.id_category, c.category_name, c.description
          ORDER BY c.category_name ASC'
     )->fetchAll();
+    $statusCount = (int) $pdo->query('SELECT COUNT(*) FROM status')->fetchColumn();
+    $statuses = $pdo->query(
+        'SELECT s.id_status, s.status_name, s.description, COUNT(r.id_report) AS report_count
+         FROM status s
+         LEFT JOIN reports r ON r.id_status = s.id_status
+         GROUP BY s.id_status, s.status_name, s.description
+         ORDER BY s.id_status ASC'
+    )->fetchAll();
 } catch (Throwable $exception) {
-    error_log('Load CMS case categories failed: ' . $exception->getMessage());
+    error_log('Load CMS master data failed: ' . $exception->getMessage());
     $categoryLoadFailed = true;
-    $flashError = 'Gagal memuat daftar kategori kasus dari database.';
+    $statusLoadFailed = true;
+    $flashError = 'Gagal memuat ringkasan dan daftar CMS dari database.';
+    $statusFlashError = $flashError;
 }
 
 $categoryMgmtAction = tracking_project_base_path() . '/backend/processes/category_management.php';
+$statusMgmtAction = tracking_project_base_path() . '/backend/processes/status_management.php';
 ?>
 <!doctype html>
 <html lang="id">
@@ -58,31 +82,60 @@ $categoryMgmtAction = tracking_project_base_path() . '/backend/processes/categor
     <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
       <div>
         <h1 class="h3 fw-bold mb-1">Manajemen Konten</h1>
-        <p class="text-body-secondary mb-0">Kelola kategori kasus dan konten CMS RuangAman dari satu halaman.</p>
+        <p class="text-body-secondary mb-0">Kelola kategori, status kasus, dan konten CMS RuangAman dari satu halaman.</p>
       </div>
     </header>
 
+    <section class="row g-3 mb-4" aria-label="Ringkasan CMS">
+      <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-body-secondary">Kategori Kasus</div><div class="fs-4 fw-bold text-primary"><?= $categoryCount ?></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-body-secondary">Status Kasus</div><div class="fs-4 fw-bold text-success"><?= $statusCount ?></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-body-secondary">Total Artikel</div><div class="fs-4 fw-bold text-info"><?= $articleCount ?></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-body-secondary">Kontak</div><div class="fs-4 fw-bold text-warning-emphasis"><?= $contactCount ?></div></div></div>
+    </section>
+
+    <ul class="nav nav-tabs mb-3" role="tablist" aria-label="Pilih CMS">
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link<?= $activeCmsTab === 'categories' ? ' active' : '' ?>"
+          id="cms-categories-tab"
+          type="button"
+          role="tab"
+          data-cms-tab="categories"
+          data-bs-toggle="tab"
+          data-bs-target="#cms-categories-panel"
+          aria-controls="cms-categories-panel"
+          aria-selected="<?= $activeCmsTab === 'categories' ? 'true' : 'false' ?>"
+        >Kategori Kasus</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link<?= $activeCmsTab === 'statuses' ? ' active' : '' ?>"
+          id="cms-statuses-tab"
+          type="button"
+          role="tab"
+          data-cms-tab="statuses"
+          data-bs-toggle="tab"
+          data-bs-target="#cms-statuses-panel"
+          aria-controls="cms-statuses-panel"
+          aria-selected="<?= $activeCmsTab === 'statuses' ? 'true' : 'false' ?>"
+        >Status Kasus</button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <div
+        class="tab-pane fade<?= $activeCmsTab === 'categories' ? ' show active' : '' ?>"
+        id="cms-categories-panel"
+        role="tabpanel"
+        aria-labelledby="cms-categories-tab"
+        tabindex="0"
+      >
     <?php if (is_string($flashSuccess) && $flashSuccess !== ''): ?>
       <div class="alert alert-success small" role="alert"><?= escape_html($flashSuccess) ?></div>
     <?php endif; ?>
     <?php if (is_string($flashError) && $flashError !== ''): ?>
       <div class="alert alert-danger small" role="alert"><?= escape_html($flashError) ?></div>
     <?php endif; ?>
-
-    <section class="row g-3 mb-4" aria-label="Ringkasan kategori kasus">
-      <div class="col-6 col-lg-6">
-        <div class="card border-0 shadow-sm rounded-4 p-3">
-          <div class="small text-body-secondary">Total Kategori Kasus</div>
-          <div class="fs-4 fw-bold text-primary"><?= $categoryCount ?></div>
-        </div>
-      </div>
-      <div class="col-6 col-lg-6">
-        <div class="card border-0 shadow-sm rounded-4 p-3">
-          <div class="small text-body-secondary">Total Laporan</div>
-          <div class="fs-4 fw-bold text-success"><?= $reportCount ?></div>
-        </div>
-      </div>
-    </section>
 
     <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="judul-daftar-kategori" data-category-list>
       <div class="card-body p-3 p-md-4 border-bottom">
@@ -145,9 +198,94 @@ $categoryMgmtAction = tracking_project_base_path() . '/backend/processes/categor
         </div>
       <?php endif; ?>
     </section>
+      </div>
+      <div
+        class="tab-pane fade<?= $activeCmsTab === 'statuses' ? ' show active' : '' ?>"
+        id="cms-statuses-panel"
+        role="tabpanel"
+        aria-labelledby="cms-statuses-tab"
+        tabindex="0"
+      >
+    <?php if (is_string($statusFlashSuccess) && $statusFlashSuccess !== ''): ?>
+      <div class="alert alert-success small" role="alert"><?= escape_html($statusFlashSuccess) ?></div>
+    <?php endif; ?>
+    <?php if (is_string($statusFlashError) && $statusFlashError !== ''): ?>
+      <div class="alert alert-danger small" role="alert"><?= escape_html($statusFlashError) ?></div>
+    <?php endif; ?>
+
+    <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="judul-daftar-status" data-status-list>
+      <div class="card-body p-3 p-md-4 border-bottom">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
+          <div>
+            <h2 class="h5 fw-bold mb-1" id="judul-daftar-status">Status Kasus</h2>
+            <p class="small text-body-secondary mb-0">Kelola status yang tersedia pada alur penanganan laporan.</p>
+          </div>
+          <a href="?page=form-status-kasus" class="btn btn-primary text-nowrap flex-shrink-0">
+            <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Tambah Status
+          </a>
+        </div>
+        <div>
+          <label for="q-status" class="visually-hidden">Cari nama atau deskripsi status</label>
+          <input type="search" id="q-status" class="form-control" placeholder="Cari status..." data-status-search>
+        </div>
+      </div>
+
+      <div class="list-group list-group-flush">
+        <?php foreach ($statuses as $status):
+          $searchableStatus = implode(' ', [
+              (string) ($status['status_name'] ?? ''),
+              (string) ($status['description'] ?? ''),
+          ]);
+          $isCoreStatus = in_array(
+              strtolower(trim((string) $status['status_name'])),
+              ['diterima', 'diverifikasi', 'diproses', 'selesai'],
+              true
+          );
+        ?>
+          <article class="list-group-item p-3 p-md-4" data-status-row data-status-search="<?= escape_html($searchableStatus) ?>">
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-sm-7 col-lg-8">
+                <div class="small text-body-secondary mb-1">Status</div>
+                <h3 class="h6 fw-bold mb-1"><?= escape_html((string) $status['status_name']) ?></h3>
+                <p class="small text-body-secondary mb-0"><?= escape_html((string) $status['description']) ?></p>
+              </div>
+              <div class="col-6 col-sm-3 col-lg-2">
+                <div class="small text-body-secondary mb-1">Laporan</div>
+                <span class="badge rounded-pill text-bg-info"><?= (int) $status['report_count'] ?> laporan</span>
+              </div>
+              <div class="col-6 col-sm-2 col-lg-2 d-flex justify-content-end gap-2">
+                <a href="?page=form-status-kasus&amp;id=<?= (int) $status['id_status'] ?>" class="btn btn-sm btn-outline-secondary">
+                  Edit
+                </a>
+                <form action="<?= escape_html($statusMgmtAction) ?>" method="post" data-status-delete>
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="delete_status">
+                  <input type="hidden" name="id_status" value="<?= (int) $status['id_status'] ?>">
+                  <button
+                    type="submit"
+                    class="btn btn-sm btn-outline-danger"
+                    <?= $isCoreStatus ? 'disabled' : '' ?>
+                  >Hapus</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        <?php endforeach; ?>
+      </div>
+      <div class="<?= count($statuses) > 0 ? 'd-none ' : '' ?>p-4 text-center text-body-secondary" data-status-empty>
+        <?= $statusLoadFailed ? 'Daftar status kasus tidak dapat dimuat.' : 'Belum ada status kasus yang tercatat.' ?>
+      </div>
+      <?php if (count($statuses) > 0): ?>
+        <div class="d-none p-4 text-center text-body-secondary" data-status-no-match>
+          Tidak ada status yang cocok dengan pencarian.
+        </div>
+      <?php endif; ?>
+    </section>
+      </div>
+    </div>
   </main>
 
   <div id="app-footer"></div>
-  <script type="module" src="frontend/js/category-list.js"></script>
+  <script type="module" src="frontend/js/cms-list.js"></script>
 </body>
 </html>

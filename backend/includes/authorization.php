@@ -224,6 +224,10 @@ function get_route_access_map(): array
             'roles' => ['Admin'],
             'login_redirect' => '?page=login',
         ],
+        'form-status-kasus' => [
+            'roles' => ['Admin'],
+            'login_redirect' => '?page=login',
+        ],
 
         // Halaman khusus Satgas PPKS
         'dashboard-satgas' => [

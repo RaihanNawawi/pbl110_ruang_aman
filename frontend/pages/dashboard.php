@@ -74,12 +74,16 @@ $selectedCategory = isset($_GET['kategori']) && is_string($_GET['kategori']) ? t
 $reports = [];
 $statistics = dashboard_compute_statistics([]);
 $masterCategories = [];
+$masterStatuses = [];
 $adminRecap = null;
 
 try {
     $reports = dashboard_fetch_reports($pdo, $role, (int) $user['id_user']);
     $statistics = dashboard_compute_statistics($reports);
     $masterCategories = dashboard_fetch_categories($pdo);
+    $masterStatuses = $pdo->query(
+        'SELECT status_name FROM status ORDER BY id_status ASC'
+    )->fetchAll(PDO::FETCH_COLUMN);
 
     if ($role === 'admin') {
         $adminRecap = dashboard_fetch_admin_recap($pdo, $selectedPeriod, $selectedCategory);
@@ -238,10 +242,11 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
                 <label for="filter-status-laporan" class="form-label">Status Laporan</label>
                 <select class="form-select" id="filter-status-laporan" data-report-status>
                   <option value="">Semua Status</option>
-                  <option value="accepted">Diterima</option>
-                  <option value="verified">Diverifikasi</option>
-                  <option value="processing">Diproses</option>
-                  <option value="completed">Selesai</option>
+                  <?php foreach ($masterStatuses as $statusName):
+                    $statusMeta = dashboard_status_meta((string) $statusName);
+                  ?>
+                    <option value="<?= htmlspecialchars($statusMeta['slug'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $statusName, ENT_QUOTES, 'UTF-8') ?></option>
+                  <?php endforeach; ?>
                 </select>
               </div>
               <div class="mb-3">
