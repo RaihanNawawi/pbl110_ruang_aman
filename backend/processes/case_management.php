@@ -5,7 +5,7 @@
  * RuangAman — PHP Native Procedural & PDO
  *
  * Mendukung 2 aksi HTTP POST dengan proteksi CSRF dan RBAC:
- * - admin_update_case  : Admin menugaskan/mengganti Satgas dan mengubah status laporan.
+ * - admin_update_case  : Admin mengelola penugasan, checklist, status, dan catatan penanganan.
  * - satgas_update_case : Satgas mencatat hasil verifikasi, tingkat urgensi, dan status penanganan.
  */
 
@@ -17,14 +17,17 @@ require_once __DIR__ . '/../includes/authorization.php';
 require_once __DIR__ . '/../includes/report_tracking.php';
 
 /**
- * Redirect ke halaman detail kasus sambil membawa parameter ticket jika tersedia.
+ * Redirect ke halaman detail kasus sambil membawa parameter ticket dan tab jika tersedia.
  */
-function case_mgmt_redirect(string $page, ?string $ticket = null): void
+function case_mgmt_redirect(string $page, ?string $ticket = null, ?string $tab = null): void
 {
     $basePath = tracking_project_base_path();
     $query = 'page=' . urlencode($page);
     if ($ticket !== null && trim($ticket) !== '') {
         $query .= '&ticket=' . urlencode(trim($ticket));
+    }
+    if ($tab !== null && $tab !== '') {
+        $query .= '&tab=' . urlencode($tab);
     }
 
     header('Location: ' . $basePath . '/index.php?' . $query, true, 302);
@@ -74,7 +77,14 @@ function case_mgmt_handle_admin_update(): void
     $ticket = is_string(post_input('ticket')) ? trim((string) post_input('ticket')) : '';
     $rawStatusId = post_input('id_status');
     $rawAssigneeId = post_input('id_assignee');
-    $note = is_string(post_input('reason')) ? trim((string) post_input('reason')) : '';
+    $verificationNotes = is_string(post_input('verification_notes')) ? trim((string) post_input('verification_notes')) : '';
+    $checks = post_input('checks', []);
+    if (!is_array($checks)) {
+        $checks = [];
+    }
+    $isInfoComplete = in_array('informasi', $checks, true) ? 1 : 0;
+    $isEvidenceChecked = in_array('bukti', $checks, true) ? 1 : 0;
+    $isConsistencyChecked = in_array('kronologi', $checks, true) ? 1 : 0;
 
     if (!is_valid_int($rawReportId, 1)) {
         $_SESSION['case_mgmt_error'] = 'ID laporan tidak valid.';
@@ -85,7 +95,7 @@ function case_mgmt_handle_admin_update(): void
 
     if (!is_valid_int($rawStatusId, 1)) {
         $_SESSION['case_mgmt_error'] = 'Status laporan tidak valid.';
-        case_mgmt_redirect('detail-laporan', $ticket);
+        case_mgmt_redirect('detail-laporan-admin', $ticket, 'kelola');
     }
     $statusId = (int) $rawStatusId;
 
@@ -93,15 +103,17 @@ function case_mgmt_handle_admin_update(): void
     if (is_filled($rawAssigneeId)) {
         if (!is_valid_int($rawAssigneeId, 1)) {
             $_SESSION['case_mgmt_error'] = 'Pilihan petugas Satgas tidak valid.';
-            case_mgmt_redirect('detail-laporan', $ticket);
+            case_mgmt_redirect('detail-laporan-admin', $ticket, 'kelola');
         }
         $assigneeId = (int) $rawAssigneeId;
     }
 
-    if (string_length($note) > 500) {
-        $_SESSION['case_mgmt_error'] = 'Catatan internal maksimal 500 karakter.';
-        case_mgmt_redirect('detail-laporan', $ticket);
+    if ($verificationNotes === '' || string_length($verificationNotes) > 500) {
+        $_SESSION['case_mgmt_error'] = 'Catatan penanganan wajib diisi (maksimal 500 karakter).';
+        case_mgmt_redirect('detail-laporan-admin', $ticket, 'kelola');
     }
+
+    $redirectTab = 'kelola';
 
     try {
         $pdo = getDBConnection();
@@ -120,7 +132,7 @@ function case_mgmt_handle_admin_update(): void
         $statusCheck->execute(['id' => $statusId]);
         if ($statusCheck->fetchColumn() === false) {
             $_SESSION['case_mgmt_error'] = 'Status laporan tidak terdaftar.';
-            case_mgmt_redirect('detail-laporan', $ticket);
+            case_mgmt_redirect('detail-laporan-admin', $ticket, 'kelola');
         }
 
         if ($assigneeId !== null) {
@@ -136,7 +148,7 @@ function case_mgmt_handle_admin_update(): void
             $satgasCheck->execute(['id_user' => $assigneeId]);
             if ($satgasCheck->fetchColumn() === false) {
                 $_SESSION['case_mgmt_error'] = 'Petugas Satgas tidak ditemukan atau tidak aktif.';
-                case_mgmt_redirect('detail-laporan', $ticket);
+                case_mgmt_redirect('detail-laporan-admin', $ticket, 'kelola');
             }
         }
 
@@ -171,28 +183,49 @@ function case_mgmt_handle_admin_update(): void
                 }
 
                 $insertAssignStmt = $pdo->prepare(
-                    'INSERT INTO assignments (id_report, id_assignee, assigned_by, reason)
-                     VALUES (:id_report, :id_assignee, :assigned_by, :reason)'
+                    'INSERT INTO assignments (id_report, id_assignee, assigned_by)
+                     VALUES (:id_report, :id_assignee, :assigned_by)'
                 );
                 $insertAssignStmt->execute([
                     'id_report' => $reportId,
                     'id_assignee' => $assigneeId,
                     'assigned_by' => $adminId,
-                    'reason' => $note !== '' ? $note : null,
-                ]);
-            } elseif ($note !== '') {
-                $updateNoteStmt = $pdo->prepare(
-                    'UPDATE assignments SET reason = :reason WHERE id_assignment = :id_assignment'
-                );
-                $updateNoteStmt->execute([
-                    'reason' => $note,
-                    'id_assignment' => (int) $currentAssign['id_assignment'],
                 ]);
             }
         }
 
+        $verifyStmt = $pdo->prepare(
+            'INSERT INTO report_verifications (
+                id_report,
+                verified_by,
+                is_info_complete,
+                is_evidence_checked,
+                is_consistency_checked,
+                verification_result,
+                verification_notes
+             ) VALUES (
+                :id_report,
+                :verified_by,
+                :is_info_complete,
+                :is_evidence_checked,
+                :is_consistency_checked,
+                :verification_result,
+                :verification_notes
+             )'
+        );
+        $verifyStmt->execute([
+            'id_report' => $reportId,
+            'verified_by' => $adminId,
+            'is_info_complete' => $isInfoComplete,
+            'is_evidence_checked' => $isEvidenceChecked,
+            'is_consistency_checked' => $isConsistencyChecked,
+            'verification_result' => 'checklist_updated',
+            'verification_notes' => $verificationNotes,
+        ]);
+
         $pdo->commit();
-        $_SESSION['case_mgmt_success'] = 'Perubahan kasus dan penugasan Satgas berhasil disimpan.';
+        $_SESSION['case_mgmt_success'] = 'Perubahan kasus, checklist verifikasi, dan catatan penanganan berhasil disimpan.';
+        $redirectTab = 'riwayat';
     } catch (Throwable $exception) {
         if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
             $pdo->rollBack();
@@ -201,7 +234,7 @@ function case_mgmt_handle_admin_update(): void
         $_SESSION['case_mgmt_error'] = 'Gagal menyimpan perubahan kasus. Silakan coba lagi.';
     }
 
-    case_mgmt_redirect('detail-laporan', $ticket);
+    case_mgmt_redirect('detail-laporan-admin', $ticket, $redirectTab);
 }
 
 /**
@@ -219,14 +252,7 @@ function case_mgmt_handle_satgas_update(): void
     $rawConcernId = post_input('id_concern_level');
     $result = is_string(post_input('verification_result')) ? trim((string) post_input('verification_result')) : 'verified';
     $notes = is_string(post_input('verification_notes')) ? trim((string) post_input('verification_notes')) : '';
-
-    $checks = post_input('checks', []);
-    if (!is_array($checks)) {
-        $checks = [];
-    }
-    $isInfoComplete = in_array('informasi', $checks, true) ? 1 : 0;
-    $isEvidenceChecked = in_array('bukti', $checks, true) ? 1 : 0;
-    $isConsistencyChecked = in_array('kronologi', $checks, true) ? 1 : 0;
+    $redirectTab = 'kelola';
 
     if (!is_valid_int($rawReportId, 1)) {
         $_SESSION['case_mgmt_error'] = 'ID laporan tidak valid.';
@@ -236,7 +262,7 @@ function case_mgmt_handle_satgas_update(): void
 
     if (!is_valid_int($rawStatusId, 1) || !is_valid_int($rawConcernId, 1)) {
         $_SESSION['case_mgmt_error'] = 'Status atau tingkat urgensi tidak valid.';
-        case_mgmt_redirect('detail-laporan', $ticket);
+        case_mgmt_redirect('detail-laporan', $ticket, 'kelola');
     }
 
     if (!in_array($result, ['verified', 'clarification'], true)) {
@@ -245,7 +271,7 @@ function case_mgmt_handle_satgas_update(): void
 
     if ($notes === '' || string_length($notes) > 500) {
         $_SESSION['case_mgmt_error'] = 'Catatan penanganan wajib diisi (maksimal 500 karakter).';
-        case_mgmt_redirect('detail-laporan', $ticket);
+        case_mgmt_redirect('detail-laporan', $ticket, 'kelola');
     }
 
     try {
@@ -283,7 +309,7 @@ function case_mgmt_handle_satgas_update(): void
 
         if ($selectedStatusName === false || $concernCheck->fetchColumn() === false) {
             $_SESSION['case_mgmt_error'] = 'Status atau tingkat urgensi tidak terdaftar di database.';
-            case_mgmt_redirect('detail-laporan', $ticket);
+            case_mgmt_redirect('detail-laporan', $ticket, 'kelola');
         }
 
         // Jika Satgas menyimpan hasil verifikasi ('verified') sementara dropdown masih di "Diterima",
@@ -311,6 +337,17 @@ function case_mgmt_handle_satgas_update(): void
             'id_report' => $reportId,
         ]);
 
+        // Preserve the Admin-managed checklist when Satgas adds a handling note.
+        $latestChecklistStmt = $pdo->prepare(
+            'SELECT is_info_complete, is_evidence_checked, is_consistency_checked
+             FROM report_verifications
+             WHERE id_report = :id_report
+             ORDER BY verified_at DESC, id_verification DESC
+             LIMIT 1'
+        );
+        $latestChecklistStmt->execute(['id_report' => $reportId]);
+        $latestChecklist = $latestChecklistStmt->fetch() ?: [];
+
         $verifyStmt = $pdo->prepare(
             'INSERT INTO report_verifications (
                 id_report,
@@ -333,15 +370,16 @@ function case_mgmt_handle_satgas_update(): void
         $verifyStmt->execute([
             'id_report' => $reportId,
             'verified_by' => $satgasId,
-            'is_info_complete' => $isInfoComplete,
-            'is_evidence_checked' => $isEvidenceChecked,
-            'is_consistency_checked' => $isConsistencyChecked,
+            'is_info_complete' => (int) ($latestChecklist['is_info_complete'] ?? 0),
+            'is_evidence_checked' => (int) ($latestChecklist['is_evidence_checked'] ?? 0),
+            'is_consistency_checked' => (int) ($latestChecklist['is_consistency_checked'] ?? 0),
             'verification_result' => $result,
             'verification_notes' => $notes,
         ]);
 
         $pdo->commit();
         $_SESSION['case_mgmt_success'] = 'Hasil verifikasi dan status penanganan berhasil disimpan.';
+        $redirectTab = 'riwayat';
     } catch (Throwable $exception) {
         if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
             $pdo->rollBack();
@@ -350,7 +388,7 @@ function case_mgmt_handle_satgas_update(): void
         $_SESSION['case_mgmt_error'] = 'Gagal menyimpan verifikasi kasus. Silakan coba lagi.';
     }
 
-    case_mgmt_redirect('detail-laporan', $ticket);
+    case_mgmt_redirect('detail-laporan', $ticket, $redirectTab);
 }
 
 $executedScript = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
