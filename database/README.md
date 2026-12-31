@@ -39,7 +39,8 @@ database/
 │   └── 001_normalize_report_status_and_concern_level.sql
 ├── seeds/
 │   ├── 00_seed.sql
-│   └── 01_add_account-admin-satgas_to_users.sql
+│   ├── 01_add_account-admin-satgas-pelapor_to_users.sql
+│   └── 02_seed_emergency_contacts.sql
 ├── README.md
 └── schema.sql
 ```
@@ -50,7 +51,8 @@ Keterangan:
 - `migrations/`: Menyimpan file SQL untuk perubahan struktur database secara bertahap.
 - `seeds/`: Menyimpan file SQL untuk memasukkan data awal ke dalam tabel.
 - `00_seed.sql`: Berisi data awal untuk tabel master.
-- `01_add_account-admin-satgas_to_users.sql`: Menambahkan akun uji untuk login Admin dan Satgas.
+- `01_add_account-admin-satgas-pelapor_to_users.sql`: Menambahkan akun uji untuk login Admin, Satgas, dan Pelapor.
+- `02_seed_emergency_contacts.sql`: Menambahkan tiga kanal kontak darurat di Batam.
 - `README.md`: Berisi panduan setup dan pengelolaan database.
 
 
@@ -89,6 +91,8 @@ Pada project RuangAman, file `00_seed.sql` berisi data awal untuk enam tabel mas
 | **Total** | **27** |
 
 Data tersebut digunakan sebagai data awal untuk kebutuhan pengelolaan akun, kategori dan lokasi pelaporan, status, tingkat urgensi, serta kategori edukasi.
+
+Seed `02_seed_emergency_contacts.sql` menambahkan Batam Siaga 112 untuk darurat medis/ambulans, Call Center Polri 110, dan kontak umum Polibatam sebagai jalur untuk meminta sambungan ke Satgas PPKS/PPKPT. Nomor Polibatam yang dicantumkan adalah kanal umum kampus, bukan hotline langsung Satgas. Data kontak dapat diimpor ulang tanpa membuat duplikat berdasarkan nama layanan dan tidak menimpa perubahan yang sudah tersimpan.
 
 ## 4. Cara Membuat Database dan Mengimpor Schema
 
@@ -130,7 +134,9 @@ Langkah-langkah:
 8. Tunggu sampai proses selesai.
 9. Periksa tabel `roles`, `categories`, `education_categories`, `locations`, `status`, dan `concern_level`.
 
-Seed data menggunakan `ON DUPLICATE KEY UPDATE` sehingga data dengan ID yang sama tidak dimasukkan ulang sebagai data baru.
+Untuk memasukkan kontak darurat yang ditampilkan pada halaman publik, ulangi langkah import dengan file `database/seeds/02_seed_emergency_contacts.sql`. File ini menggunakan `INSERT ... SELECT ... WHERE NOT EXISTS` dan tidak menimpa informasi kontak yang sudah ada.
+
+Seed `00_seed.sql` menggunakan `ON DUPLICATE KEY UPDATE` sehingga data master dengan ID yang sama tidak dimasukkan ulang sebagai data baru. Seed kontak `02_seed_emergency_contacts.sql` mencegah duplikat berdasarkan nama layanan.
 
 Untuk memastikan data berhasil dimasukkan, buka tab SQL dan jalankan:
 
@@ -144,6 +150,18 @@ SELECT * FROM concern_level;
 ```
 
 Pastikan data awal sudah muncul pada masing-masing tabel.
+
+Periksa kontak seed dengan:
+
+```sql
+SELECT `service_name`, `phone_number`, `location_address`, `is_active`
+FROM `emergency_contacts`
+WHERE `service_name` IN (
+  'Ambulans Darurat - Batam Siaga 112',
+  'Polisi - Call Center Polri 110',
+  'Satgas PPKS/PPKPT Politeknik Negeri Batam'
+);
+```
 
 ## 6. Cara Menjalankan File Migration
 
@@ -226,10 +244,11 @@ Berikut urutan yang perlu dilakukan anggota Tim Execution ketika pertama kali me
 5. Import `database/schema.sql`.
 6. Pilih database `ruang_aman`.
 7. Import `database/seeds/00_seed.sql`.
-8. Opsional, import `database/seeds/01_add_account-admin-satgas_to_users.sql` untuk menyiapkan akun uji Admin dan Satgas.
-9. Periksa seluruh tabel melalui menu Structure.
-10. Periksa data awal melalui masing-masing tabel master.
-11. Pastikan database lokal berhasil dibuat dan siap digunakan.
+8. Import `database/seeds/02_seed_emergency_contacts.sql` untuk mengisi kontak layanan Batam.
+9. Opsional, import `database/seeds/01_add_account-admin-satgas-pelapor_to_users.sql` untuk menyiapkan akun uji Admin, Satgas, dan Pelapor.
+10. Periksa seluruh tabel melalui menu Structure.
+11. Periksa data awal melalui masing-masing tabel master.
+12. Pastikan database lokal berhasil dibuat dan siap digunakan.
 
 Jika sudah memiliki database lokal, anggota tim cukup mengambil perubahan terbaru dan menjalankan migration yang belum diterapkan sesuai kebutuhan.
 
@@ -254,6 +273,7 @@ Hasil pengujian menunjukkan bahwa:
 - Database `ruang_aman` berhasil dibuat.
 - Sebanyak 15 tabel berhasil dibuat sesuai file `schema.sql`.
 - Data awal dari `00_seed.sql` disediakan untuk 6 tabel master.
+- Seed `02_seed_emergency_contacts.sql` menyediakan tiga kanal kontak Batam untuk ambulans, polisi, dan Satgas PPKS/PPKPT Polibatam.
 - Total terdapat 27 data awal yang disediakan.
 
 ### Screenshot Hasil Pengujian

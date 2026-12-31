@@ -1,3 +1,22 @@
+<?php
+require_once __DIR__ . '/../../backend/includes/database.php';
+require_once __DIR__ . '/../../backend/includes/helpers.php';
+
+$contacts = [];
+$contactLoadFailed = false;
+
+try {
+    $contacts = getDBConnection()->query(
+        'SELECT service_name, description, location_address, operational_hours, phone_number, email
+         FROM emergency_contacts
+         WHERE is_active = 1
+         ORDER BY service_name ASC'
+    )->fetchAll();
+} catch (Throwable $exception) {
+    error_log('Load public emergency contacts failed: ' . $exception->getMessage());
+    $contactLoadFailed = true;
+}
+?>
 <!doctype html>
 <html lang="id">
 <head>
@@ -67,125 +86,43 @@
 
           <div class="d-flex flex-column gap-3">
 
-            <!-- Satgas -->
-            <article class="card border-0 shadow-sm">
-              <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center gap-3">
-
-                <div class="d-inline-flex align-self-start align-self-sm-center rounded-3 p-3 bg-success-subtle text-success flex-shrink-0">
-                  <i class="fa-solid fa-shield-halved fa-fw fs-4"></i>
-                </div>
-
-                <div class="flex-grow-1">
-
-                  <h3 class="h6 fw-bold mb-1">
-                    Satgas PPKS Kampus
-                  </h3>
-
-                  <p class="small text-body-secondary mb-2">
-                    Layanan pengaduan dan pendampingan
-                    di lingkungan kampus.
-                  </p>
-
-                  <div class="small text-body-secondary">
-                    Informasi kontak mengikuti data resmi
-                    yang ditetapkan pihak kampus.
-                  </div>
-
-                </div>
-
-                <div class="flex-shrink-0">
-
-                  <a href="?page=detail-kontak&layanan=satgas"
-                     class="btn btn-outline-primary btn-sm">
-
-                    Informasi Layanan
-
-                  </a>
-
-                </div>
-
+            <?php if ($contactLoadFailed): ?>
+              <div class="alert alert-warning mb-0" role="alert">
+                Informasi kontak layanan tidak dapat dimuat saat ini.
               </div>
-            </article>
-
-            <!-- Emergency Services -->
-            <article class="card border-0 shadow-sm">
-              <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center gap-3">
-
-                <div class="d-inline-flex align-self-start align-self-sm-center rounded-3 p-3 bg-danger-subtle text-danger flex-shrink-0">
-                  <i class="fa-solid fa-phone fa-fw fs-4"></i>
-                </div>
-
-                <div class="flex-grow-1">
-
-                  <h3 class="h6 fw-bold mb-1">
-                    Layanan Darurat
-                  </h3>
-
-                  <p class="small text-body-secondary mb-2">
-                    Untuk kondisi yang membutuhkan pertolongan
-                    segera, seperti ancaman keselamatan.
-                  </p>
-
-                  <div class="small text-body-secondary">
-                    Gunakan nomor layanan resmi sesuai
-                    wilayah dan jenis keadaan darurat.
-                  </div>
-
-                </div>
-
-                <div class="flex-shrink-0">
-
-                  <a href="?page=detail-kontak&layanan=darurat"
-                     class="btn btn-outline-primary btn-sm">
-
-                    Lihat Informasi
-
-                  </a>
-
-                </div>
-
+            <?php elseif (count($contacts) === 0): ?>
+              <div class="text-body-secondary">
+                Belum ada kontak layanan aktif yang tersedia.
               </div>
-            </article>
-
-            <!-- Health Services -->
-            <article class="card border-0 shadow-sm">
-              <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center gap-3">
-
-                <div class="d-inline-flex align-self-start align-self-sm-center rounded-3 p-3 bg-primary-subtle text-primary flex-shrink-0">
-                  <i class="fa-solid fa-user-doctor fa-fw fs-4"></i>
-                </div>
-
-                <div class="flex-grow-1">
-
-                  <h3 class="h6 fw-bold mb-1">
-                    Layanan Kesehatan / Konseling
-                  </h3>
-
-                  <p class="small text-body-secondary mb-2">
-                    Informasi bantuan kesehatan dan konseling
-                    bagi pengguna yang membutuhkan dukungan.
-                  </p>
-
-                  <div class="small text-body-secondary">
-                    Hubungi fasilitas kesehatan atau layanan
-                    konseling resmi yang tersedia.
+            <?php else: ?>
+              <?php foreach ($contacts as $contact): ?>
+                <article class="card border-0 shadow-sm">
+                  <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                    <div class="d-inline-flex align-self-start align-self-sm-center rounded-3 p-3 bg-primary-subtle text-primary flex-shrink-0">
+                      <i class="fa-solid fa-phone fa-fw fs-4" aria-hidden="true"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                      <h3 class="h6 fw-bold mb-1"><?= escape_html((string) $contact['service_name']) ?></h3>
+                      <?php if (!empty($contact['description'])): ?>
+                        <p class="small text-body-secondary mb-2"><?= escape_html((string) $contact['description']) ?></p>
+                      <?php endif; ?>
+                      <div class="small text-body-secondary d-flex flex-column gap-1">
+                        <div><span class="fw-semibold">Telepon:</span> <?= escape_html((string) $contact['phone_number']) ?></div>
+                        <?php if (!empty($contact['location_address'])): ?>
+                          <div><span class="fw-semibold">Alamat:</span> <?= escape_html((string) $contact['location_address']) ?></div>
+                        <?php endif; ?>
+                        <?php if (!empty($contact['operational_hours'])): ?>
+                          <div><span class="fw-semibold">Jam operasional:</span> <?= escape_html((string) $contact['operational_hours']) ?></div>
+                        <?php endif; ?>
+                        <?php if (!empty($contact['email'])): ?>
+                          <div><span class="fw-semibold">Email:</span> <?= escape_html((string) $contact['email']) ?></div>
+                        <?php endif; ?>
+                      </div>
+                    </div>
                   </div>
-
-                </div>
-
-                <div class="flex-shrink-0">
-
-                  <a href="?page=detail-kontak&layanan=kesehatan"
-                     class="btn btn-outline-primary btn-sm">
-
-                    Informasi Layanan
-
-                  </a>
-
-                </div>
-
-              </div>
-            </article>
+                </article>
+              <?php endforeach; ?>
+            <?php endif; ?>
 
           </div>
 

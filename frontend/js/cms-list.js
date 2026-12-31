@@ -18,6 +18,16 @@ const listConfigs = [
     searchValue: (row) => row.dataset.statusSearch || "",
     deleteSelector: "[data-status-delete]",
     confirmation: "Yakin ingin menghapus status ini?"
+  },
+  {
+    listSelector: "[data-contact-list]",
+    searchSelector: "[data-contact-search]",
+    rowSelector: "[data-contact-row]",
+    emptySelector: "[data-contact-empty]",
+    noMatchSelector: "[data-contact-no-match]",
+    searchValue: (row) => row.dataset.contactSearch || "",
+    deleteSelector: "[data-contact-delete]",
+    confirmation: "Yakin ingin menghapus kontak ini?"
   }
 ];
 

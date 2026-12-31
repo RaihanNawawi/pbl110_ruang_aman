@@ -65,6 +65,9 @@ ruang-aman/
 │   ├── schema.sql                     # Skema database saat ini
 │   ├── migrations/                    # Migration perubahan skema
 │   ├── seeds/                         # Data master dan akun contoh
+│   │   ├── 00_seed.sql                # Data master
+│   │   ├── 01_add_account-admin-satgas-pelapor_to_users.sql # Akun contoh lokal
+│   │   └── 02_seed_emergency_contacts.sql # Kontak layanan Batam
 │   └── README.md                      # Panduan setup dan migration
 ├── frontend/
 │   ├── css/                           # Gaya global
@@ -99,9 +102,10 @@ Setelah clone repository, jalankan `composer install` dari root proyek untuk mem
 3. Buka phpMyAdmin di `http://localhost/phpmyadmin`.
 4. Import `database/schema.sql` untuk membuat database `ruang_aman` beserta tabel-tabelnya.
 5. Pilih database `ruang_aman`, lalu import `database/seeds/00_seed.sql` untuk mengisi role, kategori laporan, kategori edukasi, lokasi, status, dan tingkat urgensi.
-6. Opsional: import `database/seeds/01_add_account-admin-satgas-pelapor_to_users.sql` untuk membuat akun contoh lokal. Akun tersebut hanya untuk pengembangan.
-7. Periksa `backend/config/database.php` dan sesuaikan koneksi lokal jika diperlukan. Nilai bawaan: host `localhost`, port `3306`, database `ruang_aman`, username `root`, password kosong.
-8. Buka `http://localhost/ruang-aman/`. Tanpa parameter `page`, aplikasi menampilkan halaman login.
+6. Import `database/seeds/02_seed_emergency_contacts.sql` untuk mengisi kontak darurat Batam yang ditampilkan pada halaman Kontak Darurat.
+7. Opsional: import `database/seeds/01_add_account-admin-satgas-pelapor_to_users.sql` untuk membuat akun contoh lokal. Akun tersebut hanya untuk pengembangan.
+8. Periksa `backend/config/database.php` dan sesuaikan koneksi lokal jika diperlukan. Nilai bawaan: host `localhost`, port `3306`, database `ruang_aman`, username `root`, password kosong.
+9. Buka `http://localhost/ruang-aman/`. Tanpa parameter `page`, aplikasi menampilkan halaman login.
 
 ### PHP built-in server
 
@@ -140,7 +144,7 @@ Route `verifikasi-laporan-satgas`, `hasil-verifikasi-laporan-satgas`, `chat-list
 - Laporan dan penanganan: `reports`, `evidences`, `assignments`, `report_verifications`, `messages`, `notifications`.
 - Edukasi dan layanan: `education_categories`, `education_contents`, `emergency_contacts`.
 
-Seed `00_seed.sql` mengisi data master. Seed `01_add_account-admin-satgas-pelapor_to_users.sql` bersifat opsional dan hanya untuk akun pengembangan.
+Seed `00_seed.sql` mengisi data master. Seed `02_seed_emergency_contacts.sql` menambahkan kanal ambulans Batam Siaga 112, Call Center Polri 110, dan kontak umum Polibatam untuk meminta sambungan ke Satgas PPKS/PPKPT. Seed kontak ini aman dijalankan ulang dan tidak menimpa perubahan kontak yang sudah ada. Seed `01_add_account-admin-satgas-pelapor_to_users.sql` bersifat opsional dan hanya untuk akun pengembangan.
 
 Migration `001_normalize_report_status_and_concern_level.sql` memperbarui database yang dibuat dari skema lama: menambah tabel master status/urgensi, menghubungkannya ke laporan, serta menghapus kolom status/urgensi lama dan ketergantungan QR/status history. Jalankan migration ini **satu kali** hanya pada database lama yang belum menerapkannya. Instalasi baru cukup mengimpor `schema.sql` dan seed. Cadangkan database sebelum menjalankan migration. Detail tersedia di [database/README.md](database/README.md).
 

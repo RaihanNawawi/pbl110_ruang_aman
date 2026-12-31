@@ -118,6 +118,10 @@ switch ($page) {
         require_once __DIR__ . '/frontend/pages/form-status-kasus.php';
         break;
 
+    case 'form-kontak-darurat':
+        require_once __DIR__ . '/frontend/pages/form-kontak-darurat.php';
+        break;
+
     default:
         http_response_code(404);
         echo "404 - Page Not Found";

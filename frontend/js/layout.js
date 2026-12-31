@@ -107,6 +107,11 @@ const PAGE_CONFIG = {
     description: "Tambah atau edit status kasus RuangAman."
   },
 
+  "form-kontak-darurat": {
+    title: "Form Kontak Darurat | RuangAman",
+    description: "Tambah atau edit kontak layanan RuangAman."
+  },
+
   "dashboard-pelapor": {
     title: "Dashboard Pelapor | RuangAman",
     description:
@@ -223,7 +228,7 @@ function setActiveNavigation() {
     } else if (adminNav === "content") {
       isActive =
         navbarRole === "admin" &&
-        ["manajemen-konten", "form-kategori-kasus", "form-status-kasus"].includes(currentPage);
+        ["manajemen-konten", "form-kategori-kasus", "form-status-kasus", "form-kontak-darurat"].includes(currentPage);
     } else if (adminNav === "profile") {
       isActive =
         navbarRole === "admin" &&
