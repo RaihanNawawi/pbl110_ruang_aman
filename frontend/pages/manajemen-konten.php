@@ -141,8 +141,8 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
       <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-body-secondary">Kontak</div><div class="fs-4 fw-bold text-warning-emphasis"><?= $contactCount ?></div></div></div>
     </section>
 
-    <ul class="nav nav-tabs mb-3" role="tablist" aria-label="Pilih CMS">
-      <li class="nav-item" role="presentation">
+    <section class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4" aria-label="Manajemen konten">
+      <nav class="nav nav-tabs cms-nav-tabs" role="tablist" aria-label="Manajemen konten">
         <button
           class="nav-link<?= $activeCmsTab === 'categories' ? ' active' : '' ?>"
           id="cms-categories-tab"
@@ -153,9 +153,7 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
           data-bs-target="#cms-categories-panel"
           aria-controls="cms-categories-panel"
           aria-selected="<?= $activeCmsTab === 'categories' ? 'true' : 'false' ?>"
-        >Kategori Kasus</button>
-      </li>
-      <li class="nav-item" role="presentation">
+        ><i class="fa-solid fa-tags" aria-hidden="true"></i><span>Kategori Kasus</span></button>
         <button
           class="nav-link<?= $activeCmsTab === 'statuses' ? ' active' : '' ?>"
           id="cms-statuses-tab"
@@ -166,9 +164,7 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
           data-bs-target="#cms-statuses-panel"
           aria-controls="cms-statuses-panel"
           aria-selected="<?= $activeCmsTab === 'statuses' ? 'true' : 'false' ?>"
-        >Status Kasus</button>
-      </li>
-      <li class="nav-item" role="presentation">
+        ><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>Status Kasus</span></button>
         <button
           class="nav-link<?= $activeCmsTab === 'contacts' ? ' active' : '' ?>"
           id="cms-contacts-tab"
@@ -179,9 +175,7 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
           data-bs-target="#cms-contacts-panel"
           aria-controls="cms-contacts-panel"
           aria-selected="<?= $activeCmsTab === 'contacts' ? 'true' : 'false' ?>"
-        >Kontak Darurat</button>
-      </li>
-      <li class="nav-item" role="presentation">
+        ><i class="fa-solid fa-phone" aria-hidden="true"></i><span>Kontak Darurat</span></button>
         <button
           class="nav-link<?= $activeCmsTab === 'education' ? ' active' : '' ?>"
           id="cms-education-tab"
@@ -192,11 +186,10 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
           data-bs-target="#cms-education-panel"
           aria-controls="cms-education-panel"
           aria-selected="<?= $activeCmsTab === 'education' ? 'true' : 'false' ?>"
-        >Edukasi</button>
-      </li>
-    </ul>
+        ><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Edukasi</span></button>
+      </nav>
 
-    <div class="tab-content">
+    <div class="tab-content cms-tab-content">
       <div
         class="tab-pane fade<?= $activeCmsTab === 'categories' ? ' show active' : '' ?>"
         id="cms-categories-panel"
@@ -211,7 +204,7 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
       <div class="alert alert-danger small" role="alert"><?= escape_html($flashError) ?></div>
     <?php endif; ?>
 
-    <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="judul-daftar-kategori" data-category-list>
+    <section aria-labelledby="judul-daftar-kategori" data-category-list>
       <div class="card-body p-3 p-md-4 border-bottom">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
           <div>
@@ -287,7 +280,7 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
       <div class="alert alert-danger small" role="alert"><?= escape_html($statusFlashError) ?></div>
     <?php endif; ?>
 
-    <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="judul-daftar-status" data-status-list>
+    <section aria-labelledby="judul-daftar-status" data-status-list>
       <div class="card-body p-3 p-md-4 border-bottom">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
           <div>
@@ -370,7 +363,7 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
       <div class="alert alert-danger small" role="alert"><?= escape_html($contactFlashError) ?></div>
     <?php endif; ?>
 
-    <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="judul-daftar-kontak" data-contact-list>
+    <section aria-labelledby="judul-daftar-kontak" data-contact-list>
       <div class="card-body p-3 p-md-4 border-bottom">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
           <div>
@@ -468,7 +461,7 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
       <div class="alert alert-danger small" role="alert"><?= escape_html($educationContentFlashError) ?></div>
     <?php endif; ?>
 
-    <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="judul-daftar-kategori-edukasi" data-education-category-list>
+    <section class="mb-4" aria-labelledby="judul-daftar-kategori-edukasi" data-education-category-list>
       <div class="card-body p-3 p-md-4 border-bottom">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
           <div>
@@ -524,7 +517,7 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
       <?php endif; ?>
     </section>
 
-    <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="judul-daftar-artikel-edukasi" data-education-content-list>
+    <section aria-labelledby="judul-daftar-artikel-edukasi" data-education-content-list>
       <div class="card-body p-3 p-md-4 border-bottom">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
           <div>
@@ -599,6 +592,7 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
     </section>
       </div>
     </div>
+    </section>
   </main>
 
   <div id="app-footer"></div>
