@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../backend/includes/database.php';
 require_once __DIR__ . '/../../backend/includes/helpers.php';
 require_once __DIR__ . '/../../backend/includes/request.php';
+require_once __DIR__ . '/../../backend/includes/report_tracking.php';
 
 $homeEducationArticles = [];
 $homeEducationLoadFailed = false;
@@ -185,7 +186,7 @@ try {
                     <h3 class="h6 fw-semibold"><?= escape_html((string) $article['title']) ?></h3>
                     <p class="small text-body-secondary"><?= escape_html($excerpt) ?><?= string_length((string) $article['content']) > 180 ? '…' : '' ?></p>
                     <?php if ($articleTimestamp !== false): ?>
-                      <div class="small text-body-secondary mb-2"><?= escape_html(date('d-m-Y', $articleTimestamp)) ?></div>
+                      <div class="small text-body-secondary mb-2"><?= escape_html(tracking_format_indonesian_date((string) $articleDate)) ?></div>
                     <?php endif; ?>
                     <a
                       href="?page=detail-edukasi&amp;slug=<?= rawurlencode((string) $article['slug']) ?>"

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../backend/includes/database.php';
 require_once __DIR__ . '/../../backend/includes/helpers.php';
 require_once __DIR__ . '/../../backend/includes/request.php';
+require_once __DIR__ . '/../../backend/includes/report_tracking.php';
 
 $rawSlug = get_input('slug');
 $slug = is_string($rawSlug) ? trim($rawSlug) : '';
@@ -38,7 +39,7 @@ if (is_array($article)) {
     $rawDate = $article['published_at'] ?? $article['created_at'] ?? null;
     $timestamp = is_string($rawDate) ? strtotime($rawDate) : false;
     if ($timestamp !== false) {
-        $articleDate = date('d-m-Y', $timestamp);
+        $articleDate = tracking_format_indonesian_date($rawDate);
     }
 }
 ?>

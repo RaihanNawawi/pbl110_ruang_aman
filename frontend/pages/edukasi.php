@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../backend/includes/database.php';
 require_once __DIR__ . '/../../backend/includes/helpers.php';
 require_once __DIR__ . '/../../backend/includes/request.php';
+require_once __DIR__ . '/../../backend/includes/report_tracking.php';
 
 $query = get_input('q', '');
 $query = is_string($query) ? trim($query) : '';
@@ -53,7 +54,7 @@ try {
 $displayDate = static function (array $article): string {
     $date = $article['published_at'] ?? $article['created_at'] ?? null;
     $timestamp = is_string($date) ? strtotime($date) : false;
-    return $timestamp === false ? '' : date('d-m-Y', $timestamp);
+    return $timestamp === false ? '' : tracking_format_indonesian_date($date);
 };
 
 $featuredArticle = $articles[0] ?? null;

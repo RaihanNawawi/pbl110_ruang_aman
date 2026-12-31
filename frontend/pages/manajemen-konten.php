@@ -568,7 +568,7 @@ $educationContentMgmtAction = tracking_project_base_path() . '/backend/processes
                   <?= escape_html((string) $educationContent['category_name']) ?>
                   <span class="mx-1">·</span><?= escape_html((string) $educationContent['slug']) ?>
                   <?php if ($educationContent['published_at'] !== null): ?>
-                    <span class="mx-1">·</span>Terbit <?= escape_html(date('d-m-Y', strtotime((string) $educationContent['published_at']))) ?>
+                    <span class="mx-1">·</span>Terbit <?= escape_html(tracking_format_indonesian_date((string) $educationContent['published_at'])) ?>
                   <?php endif; ?>
                 </div>
               </div>
