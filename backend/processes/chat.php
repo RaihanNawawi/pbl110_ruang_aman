@@ -5,6 +5,7 @@ require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/authorization.php';
 require_once __DIR__ . '/../includes/report_tracking.php';
+require_once __DIR__ . '/../includes/notifications.php';
 
 start_session();
 
@@ -262,6 +263,7 @@ try {
     }
 
     $senderId = $user === null ? null : (int) $user['id_user'];
+    $pdo->beginTransaction();
     $insertMessage = $pdo->prepare(
         'INSERT INTO messages (id_report, id_sender, sender_role, message)
          VALUES (:id_report, :id_sender, :sender_role, :message)'
@@ -272,8 +274,26 @@ try {
         'sender_role' => $senderRole,
         'message' => $message,
     ]);
-
     $messageId = (int) $pdo->lastInsertId();
+
+    if ($senderRole === 'pelapor') {
+        notification_create_for_assignees(
+            $pdo,
+            $reportId,
+            'new_message',
+            'Pesan baru pada laporan',
+            'Ada pesan baru pada laporan ' . $ticket . '.'
+        );
+    } else {
+        notification_create_for_reporter(
+            $pdo,
+            $reportId,
+            'new_message',
+            'Pesan baru dari Satgas',
+            'Satgas mengirim pesan baru pada laporan ' . $ticket . '.'
+        );
+    }
+
     $savedMessageStmt = $pdo->prepare(
         'SELECT id_message, id_sender, sender_role, message, sent_at
          FROM messages
@@ -288,6 +308,7 @@ try {
     if ($savedMessage === false) {
         throw new RuntimeException('Pesan yang disimpan tidak dapat dimuat.');
     }
+    $pdo->commit();
 
     if ($wantsJson) {
         $savedMessage['is_own'] = true;
@@ -295,6 +316,9 @@ try {
     }
     $redirectToConversation();
 } catch (RuntimeException $exception) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log('Chat message action failed: ' . $exception->getMessage());
     $failureMessage = $action === 'edit'
         ? 'Pesan gagal diedit. Silakan coba kembali.'

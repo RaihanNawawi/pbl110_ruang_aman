@@ -18,6 +18,7 @@ require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/request.php';
 require_once __DIR__ . '/../includes/evidence_upload.php';
+require_once __DIR__ . '/../includes/notifications.php';
 
 $storageConfig = require __DIR__ . '/../config/storage.php';
 
@@ -603,6 +604,25 @@ function report_store_submission(
         ]);
 
         $reportId = (int) $pdo->lastInsertId();
+
+        if ($userId !== null) {
+            notification_create(
+                $pdo,
+                $userId,
+                $reportId,
+                'report_received',
+                'Laporan diterima',
+                'Laporan ' . $ticketCode . ' berhasil dikirim dan sedang menunggu verifikasi.'
+            );
+        }
+        notification_create_for_role(
+            $pdo,
+            'admin',
+            $reportId,
+            'new_report',
+            'Laporan baru masuk',
+            'Laporan ' . $ticketCode . ' baru diterima dan menunggu peninjauan.'
+        );
 
         // Simpan file bukti dan metadata ke database.
         evidence_store_uploads(

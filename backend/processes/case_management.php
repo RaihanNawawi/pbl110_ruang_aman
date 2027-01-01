@@ -15,6 +15,7 @@ require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/request.php';
 require_once __DIR__ . '/../includes/authorization.php';
 require_once __DIR__ . '/../includes/report_tracking.php';
+require_once __DIR__ . '/../includes/notifications.php';
 
 /**
  * Redirect ke halaman detail kasus sambil membawa parameter ticket dan tab jika tersedia.
@@ -119,7 +120,13 @@ function case_mgmt_handle_admin_update(): void
         $pdo = getDBConnection();
 
         // Verifikasi laporan dan status tersedia di database.
-        $reportStmt = $pdo->prepare('SELECT id_report, ticket_code FROM reports WHERE id_report = :id LIMIT 1');
+        $reportStmt = $pdo->prepare(
+            'SELECT r.id_report, r.ticket_code, r.id_status, s.status_name
+             FROM reports r
+             INNER JOIN status s ON s.id_status = r.id_status
+             WHERE r.id_report = :id
+             LIMIT 1'
+        );
         $reportStmt->execute(['id' => $reportId]);
         $reportRow = $reportStmt->fetch();
         if ($reportRow === false) {
@@ -128,9 +135,10 @@ function case_mgmt_handle_admin_update(): void
         }
         $ticket = (string) $reportRow['ticket_code'];
 
-        $statusCheck = $pdo->prepare('SELECT 1 FROM status WHERE id_status = :id LIMIT 1');
+        $statusCheck = $pdo->prepare('SELECT status_name FROM status WHERE id_status = :id LIMIT 1');
         $statusCheck->execute(['id' => $statusId]);
-        if ($statusCheck->fetchColumn() === false) {
+        $statusName = $statusCheck->fetchColumn();
+        if ($statusName === false) {
             $_SESSION['case_mgmt_error'] = 'Status laporan tidak terdaftar.';
             case_mgmt_redirect('detail-laporan-admin', $ticket, 'kelola');
         }
@@ -162,6 +170,17 @@ function case_mgmt_handle_admin_update(): void
             'id_report' => $reportId,
         ]);
 
+        if ((int) $reportRow['id_status'] !== $statusId) {
+            notification_create_for_reporter(
+                $pdo,
+                $reportId,
+                'status_updated',
+                'Status laporan diperbarui',
+                'Status laporan ' . $ticket . ' berubah dari '
+                    . (string) $reportRow['status_name'] . ' menjadi ' . (string) $statusName . '.'
+            );
+        }
+
         if ($assigneeId !== null) {
             // Cek penugasan aktif saat ini.
             $currentAssignStmt = $pdo->prepare(
@@ -191,6 +210,14 @@ function case_mgmt_handle_admin_update(): void
                     'id_assignee' => $assigneeId,
                     'assigned_by' => $adminId,
                 ]);
+                notification_create(
+                    $pdo,
+                    $assigneeId,
+                    $reportId,
+                    'report_assigned',
+                    'Laporan ditugaskan',
+                    'Laporan ' . $ticket . ' ditugaskan kepada Anda.'
+                );
             }
         }
 
@@ -279,9 +306,10 @@ function case_mgmt_handle_satgas_update(): void
 
         // Pastikan Satgas ini benar-benar ditugaskan aktif pada laporan tersebut.
         $assignCheck = $pdo->prepare(
-            'SELECT r.ticket_code
+            'SELECT r.ticket_code, r.id_status, s.status_name
              FROM assignments a
              INNER JOIN reports r ON r.id_report = a.id_report
+             INNER JOIN status s ON s.id_status = r.id_status
              WHERE a.id_report = :id_report
                AND a.id_assignee = :id_assignee
                AND a.unassigned_at IS NULL
@@ -291,35 +319,37 @@ function case_mgmt_handle_satgas_update(): void
             'id_report' => $reportId,
             'id_assignee' => $satgasId,
         ]);
-        $assignedTicket = $assignCheck->fetchColumn();
+        $assignedReport = $assignCheck->fetch();
 
-        if ($assignedTicket === false) {
+        if ($assignedReport === false) {
             render_forbidden('Anda tidak ditugaskan untuk menangani laporan ini.');
         }
-        $ticket = (string) $assignedTicket;
+        $ticket = (string) $assignedReport['ticket_code'];
 
         $statusId = (int) $rawStatusId;
         $concernId = (int) $rawConcernId;
 
-        $statusCheck = $pdo->prepare('SELECT status_name FROM status WHERE id_status = :id LIMIT 1');
+        $statusCheck = $pdo->prepare('SELECT id_status, status_name FROM status WHERE id_status = :id LIMIT 1');
         $statusCheck->execute(['id' => $statusId]);
-        $selectedStatusName = $statusCheck->fetchColumn();
+        $selectedStatus = $statusCheck->fetch();
         $concernCheck = $pdo->prepare('SELECT 1 FROM concern_level WHERE id_concern_level = :id LIMIT 1');
         $concernCheck->execute(['id' => $concernId]);
 
-        if ($selectedStatusName === false || $concernCheck->fetchColumn() === false) {
+        if ($selectedStatus === false || $concernCheck->fetchColumn() === false) {
             $_SESSION['case_mgmt_error'] = 'Status atau tingkat urgensi tidak terdaftar di database.';
             case_mgmt_redirect('detail-laporan', $ticket, 'kelola');
         }
+        $selectedStatusName = (string) $selectedStatus['status_name'];
 
         // Jika Satgas menyimpan hasil verifikasi ('verified') sementara dropdown masih di "Diterima",
         // otomatis naikkan status ke "Diverifikasi" agar progres laporan langsung ter-update.
         if ($result === 'verified' && strcasecmp((string) $selectedStatusName, 'Diterima') === 0) {
-            $verifiedStatusId = $pdo->query(
-                "SELECT id_status FROM status WHERE LOWER(status_name) = 'diverifikasi' LIMIT 1"
-            )->fetchColumn();
-            if ($verifiedStatusId !== false) {
-                $statusId = (int) $verifiedStatusId;
+            $verifiedStatus = $pdo->query(
+                "SELECT id_status, status_name FROM status WHERE LOWER(status_name) = 'diverifikasi' LIMIT 1"
+            )->fetch();
+            if ($verifiedStatus !== false) {
+                $statusId = (int) $verifiedStatus['id_status'];
+                $selectedStatusName = (string) $verifiedStatus['status_name'];
             }
         }
 
@@ -336,6 +366,17 @@ function case_mgmt_handle_satgas_update(): void
             'id_concern_level' => $concernId,
             'id_report' => $reportId,
         ]);
+
+        if ((int) $assignedReport['id_status'] !== $statusId) {
+            notification_create_for_reporter(
+                $pdo,
+                $reportId,
+                'status_updated',
+                'Status laporan diperbarui',
+                'Status laporan ' . $ticket . ' berubah dari '
+                    . (string) $assignedReport['status_name'] . ' menjadi ' . $selectedStatusName . '.'
+            );
+        }
 
         // Preserve the Admin-managed checklist when Satgas adds a handling note.
         $latestChecklistStmt = $pdo->prepare(
