@@ -207,11 +207,16 @@ $assigneeName = is_array($report['assignee']) && is_string($report['assignee']['
 $currentStatusId = (int) $report['id_status'];
 $caseMgmtAction = tracking_project_base_path() . '/backend/processes/case_management.php';
 $latestVerif = $verifications[0] ?? null;
-$activeDetailTab = in_array($role, ['admin', 'satgas'], true)
-    && isset($_GET['tab'])
-    && is_string($_GET['tab'])
-    && in_array($_GET['tab'], ['kelola', 'riwayat'], true)
-    ? $_GET['tab']
+$canViewConversation = in_array($role, ['', 'pelapor', 'satgas'], true);
+$allowedDetailTabs = in_array($role, ['admin', 'satgas'], true)
+    ? ['kelola', 'riwayat']
+    : [];
+if ($canViewConversation) {
+    $allowedDetailTabs[] = 'percakapan';
+}
+$requestedDetailTab = $_GET['tab'] ?? null;
+$activeDetailTab = is_string($requestedDetailTab) && in_array($requestedDetailTab, $allowedDetailTabs, true)
+    ? $requestedDetailTab
     : 'info';
 $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
 ?>
@@ -329,8 +334,9 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
           <button class="nav-link <?= $activeDetailTab === 'riwayat' ? 'active ' : '' ?>text-nowrap" id="riwayat-tab" data-bs-toggle="tab" data-bs-target="#riwayat" type="button" role="tab" aria-controls="riwayat" aria-selected="<?= $activeDetailTab === 'riwayat' ? 'true' : 'false' ?>">
             <i class="fa-solid fa-clock-rotate-left me-1" aria-hidden="true"></i>Riwayat
           </button>
-        <?php else: ?>
-          <button class="nav-link text-nowrap" id="percakapan-tab" data-bs-toggle="tab" data-bs-target="#percakapan" type="button" role="tab" aria-controls="percakapan" aria-selected="false">
+        <?php endif; ?>
+        <?php if ($canViewConversation): ?>
+          <button class="nav-link <?= $activeDetailTab === 'percakapan' ? 'active ' : '' ?>text-nowrap" id="percakapan-tab" data-bs-toggle="tab" data-bs-target="#percakapan" type="button" role="tab" aria-controls="percakapan" aria-selected="<?= $activeDetailTab === 'percakapan' ? 'true' : 'false' ?>">
             <i class="fa-regular fa-message me-1" aria-hidden="true"></i>Percakapan
           </button>
         <?php endif; ?>
@@ -621,19 +627,63 @@ $pageTitle = 'Detail Laporan' . ($role !== '' ? ' ' . $roleNames[$role] : '');
               </div>
             <?php endif; ?>
           </div>
-        <?php else: ?>
-          <div class="tab-pane fade" id="percakapan" role="tabpanel" aria-labelledby="percakapan-tab" tabindex="0">
-            <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-3">
-              <span class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center p-3">
-                <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
-              </span>
-              <div>
-                <h2 class="h6 fw-bold mb-1">Petugas PPKS</h2>
-                <span class="small text-body-secondary">
-                  <?= $assigneeName !== null ? 'Ditangani oleh ' . escape_html($assigneeName) : 'Menunggu penugasan petugas' ?>
-                </span>
+        <?php endif; ?>
+        <?php if ($canViewConversation):
+          $conversationContactName = $role === 'satgas'
+              ? (is_string($report['reporter_name'] ?? null) && $report['reporter_name'] !== ''
+                  ? $report['reporter_name']
+                  : 'Pelapor anonim')
+              : 'Petugas PPKS';
+          $conversationContactRole = $role === 'satgas'
+              ? 'Pelapor'
+              : ($assigneeName !== null
+                  ? 'Ditangani oleh ' . $assigneeName
+                  : 'Menunggu penugasan petugas');
+          $conversationContactIcon = $role === 'satgas' ? 'fa-user' : 'fa-user-shield';
+        ?>
+          <div class="tab-pane fade <?= $activeDetailTab === 'percakapan' ? 'show active' : '' ?>" id="percakapan" role="tabpanel" aria-labelledby="percakapan-tab" tabindex="0">
+            <section aria-labelledby="conversation-title">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom pb-3 mb-3">
+                <div class="d-flex align-items-center gap-3">
+                  <span class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                    <i class="fa-solid <?= escape_html($conversationContactIcon) ?>" aria-hidden="true"></i>
+                  </span>
+                  <div>
+                    <h2 class="h6 fw-bold mb-1" id="conversation-title"><?= escape_html($conversationContactName) ?></h2>
+                    <span class="small text-body-secondary"><?= escape_html($conversationContactRole) ?></span>
+                  </div>
+                </div>
               </div>
-            </div>
+
+              <div class="border rounded-4 bg-body-tertiary p-3 p-md-4 mb-3" aria-label="Contoh tampilan pesan chat">
+                <div class="d-flex justify-content-start mb-3">
+                  <article class="bg-white border rounded-4 rounded-bottom-start-0 px-3 py-2" style="max-width: min(85%, 32rem);">
+                    <p class="small mb-1"><?php if ($role === 'satgas'): ?>Apakah ada informasi tambahan yang perlu saya ketahui terkait laporan ini?<?php else: ?>Kami sedang meninjau laporan Anda. Jika ada informasi tambahan, silakan sampaikan di sini.<?php endif; ?></p>
+                    <time class="d-block text-end text-body-secondary" style="font-size: .75rem;">09.30</time>
+                  </article>
+                </div>
+                <div class="d-flex justify-content-end">
+                  <article class="bg-primary text-white rounded-4 rounded-bottom-end-0 px-3 py-2" style="max-width: min(85%, 32rem);">
+                    <p class="small mb-1"><?php if ($role === 'satgas'): ?>Terima kasih, saya akan menindaklanjuti laporan ini dan memberi kabar melalui percakapan ini.<?php else: ?>Terima kasih atas informasinya. Saya akan mengirimkan detail tambahan jika diperlukan.<?php endif; ?></p>
+                    <time class="d-block text-end text-white-50" style="font-size: .75rem;">09.32</time>
+                  </article>
+                </div>
+              </div>
+
+              <div class="alert alert-info d-flex gap-2 small mb-3" role="note">
+                <i class="fa-solid fa-circle-info mt-1" aria-hidden="true"></i>
+                <span>Pesan di atas hanya contoh tampilan. Pengiriman dan penyimpanan pesan belum tersedia.</span>
+              </div>
+
+              <div class="input-group">
+                <label class="visually-hidden" for="conversation-message">Tulis pesan</label>
+                <input class="form-control" id="conversation-message" type="text" placeholder="Tulis pesan..." disabled aria-describedby="conversation-status">
+                <button class="btn btn-primary" type="button" disabled aria-label="Kirim pesan">
+                  <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                </button>
+              </div>
+              <p class="small text-body-secondary mt-2 mb-0" id="conversation-status">Kolom pesan akan dapat digunakan setelah fitur chat aktif.</p>
+            </section>
           </div>
         <?php endif; ?>
       </div>
