@@ -137,6 +137,174 @@ function report_pdf_render_html(
     </html>';
 }
 
+/**
+ * @param array<int, array<string, mixed>> $reports
+ * @param array<string, mixed> $summary
+ */
+function report_pdf_render_admin_recap_html(
+    array $reports,
+    array $summary,
+    string $periodLabel,
+    string $categoryLabel,
+    string $generatedAt,
+    string $logoPath
+): string {
+    $logoContents = file_get_contents($logoPath);
+    if ($logoContents === false) {
+        throw new RuntimeException('Logo RuangAman tidak dapat dibaca untuk PDF.');
+    }
+
+    $logoDataUri = 'data:image/jpeg;base64,' . base64_encode($logoContents);
+    $statusRows = '';
+    foreach (($summary['status_distribution'] ?? []) as $item) {
+        $statusRows .= '<tr>
+          <td>' . report_pdf_escape((string) ($item['label'] ?? '')) . '</td>
+          <td class="number">' . (int) ($item['count'] ?? 0) . '</td>
+          <td class="number">' . report_pdf_escape((string) ($item['percent'] ?? 0)) . '%</td>
+        </tr>';
+    }
+    if ($statusRows === '') {
+        $statusRows = '<tr><td colspan="3" class="empty">Tidak ada data status.</td></tr>';
+    }
+
+    $categoryRows = '';
+    foreach (($summary['category_distribution'] ?? []) as $item) {
+        $categoryRows .= '<tr>
+          <td>' . report_pdf_escape((string) ($item['label'] ?? '')) . '</td>
+          <td class="number">' . (int) ($item['count'] ?? 0) . '</td>
+          <td class="number">' . report_pdf_escape((string) ($item['percent'] ?? 0)) . '%</td>
+        </tr>';
+    }
+    if ($categoryRows === '') {
+        $categoryRows = '<tr><td colspan="3" class="empty">Tidak ada data kategori.</td></tr>';
+    }
+
+    $trendRows = '';
+    foreach (($summary['monthly_trend'] ?? []) as $item) {
+        $trendRows .= '<tr>
+          <td>' . report_pdf_escape((string) ($item['label'] ?? '')) . '</td>
+          <td class="number">' . (int) ($item['count'] ?? 0) . '</td>
+        </tr>';
+    }
+    if ($trendRows === '') {
+        $trendRows = '<tr><td colspan="2" class="empty">Tidak ada data tren.</td></tr>';
+    }
+
+    $satgasRows = '';
+    foreach (($summary['satgas_distribution'] ?? []) as $item) {
+        $satgasRows .= '<tr>
+          <td>' . report_pdf_escape((string) ($item['name'] ?? '')) . '</td>
+          <td class="number">' . (int) ($item['total_assigned'] ?? 0) . '</td>
+          <td class="number">' . (int) ($item['active_cases'] ?? 0) . '</td>
+          <td class="number">' . (int) ($item['completed_cases'] ?? 0) . '</td>
+          <td class="number">' . (int) ($item['completion_percent'] ?? 0) . '%</td>
+        </tr>';
+    }
+    if ($satgasRows === '') {
+        $satgasRows = '<tr><td colspan="5" class="empty">Belum ada data penugasan Satgas.</td></tr>';
+    }
+
+    $reportRows = '';
+    foreach ($reports as $report) {
+        $createdAt = (string) ($report['created_at'] ?? '');
+        $createdTimestamp = $createdAt !== '' ? strtotime($createdAt) : false;
+        $formattedCreatedAt = $createdTimestamp === false ? '-' : date('d-m-Y H:i', $createdTimestamp);
+        $urgencyValue = trim((string) ($report['urgency'] ?? ''));
+        $urgencyLabel = $urgencyValue !== '' ? $urgencyValue . ' / 5' : '-';
+        $reportRows .= '<tr>
+          <td class="code">' . report_pdf_escape((string) ($report['ticket'] ?? '')) . '</td>
+          <td>' . report_pdf_escape((string) ($report['category'] ?? '')) . '</td>
+          <td>' . report_pdf_escape((string) ($report['status'] ?? '')) . '</td>
+          <td>' . report_pdf_escape($urgencyLabel) . '</td>
+          <td>' . report_pdf_escape($formattedCreatedAt) . '</td>
+        </tr>';
+    }
+    if ($reportRows === '') {
+        $reportRows = '<tr><td colspan="5" class="empty">Tidak ada laporan pada filter yang dipilih.</td></tr>';
+    }
+
+    return '<!doctype html>
+    <html lang="id">
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          @page { margin: 28px 34px; }
+          body { font-family: "DejaVu Sans", sans-serif; color: #172033; font-size: 9px; line-height: 1.45; }
+          .header { width: 100%; border-bottom: 1px solid #1769aa; padding-bottom: 7px; }
+          .logo-cell { width: 45px; }
+          .logo { width: 38px; height: 40px; vertical-align: middle; }
+          .brand { vertical-align: middle; padding-left: 7px; }
+          .brand-name { color: #145da0; font-size: 16px; font-weight: bold; }
+          h1 { font-size: 15px; margin: 14px 0 3px; color: #172033; }
+          h2 { font-size: 11px; margin: 14px 0 5px; color: #145da0; }
+          .subtitle { color: #536176; margin: 0 0 10px; }
+          .metadata, .summary, .details { width: 100%; border-collapse: collapse; }
+          .metadata td { padding: 2px 0; }
+          .summary { margin: 10px 0; }
+          .summary td { width: 20%; border: 1px solid #d5deea; background: #f8fafc; padding: 7px; vertical-align: top; }
+          .summary-label { color: #536176; font-size: 8px; }
+          .summary-value { color: #172033; font-size: 13px; font-weight: bold; margin-top: 2px; }
+          .details th, .details td { text-align: left; vertical-align: top; border: 1px solid #d5deea; padding: 5px; }
+          .details th { background: #f1f5f9; color: #334155; }
+          .details thead { display: table-header-group; }
+          .details tr { page-break-inside: avoid; }
+          .number { text-align: right !important; }
+          .code { font-family: "DejaVu Sans Mono", monospace; font-weight: bold; color: #145da0; }
+          .empty { color: #536176; text-align: center !important; padding: 10px !important; }
+          .notice { margin-top: 12px; color: #536176; font-size: 8px; }
+        </style>
+      </head>
+      <body>
+        <table class="header">
+          <tr>
+            <td class="logo-cell"><img class="logo" src="' . $logoDataUri . '" alt="Logo RuangAman"></td>
+            <td class="brand"><div class="brand-name">RuangAman</div></td>
+          </tr>
+        </table>
+        <h1>Rekapitulasi Kasus</h1>
+        <table class="metadata">
+          <tr><td><strong>Waktu unduh:</strong> ' . report_pdf_escape($generatedAt) . '</td></tr>
+        </table>
+        <table class="summary">
+          <tr>
+            <td><div class="summary-label">Total laporan</div><div class="summary-value">' . (int) ($summary['total'] ?? 0) . '</div></td>
+            <td><div class="summary-label">Diterima</div><div class="summary-value">' . (int) ($summary['diterima'] ?? 0) . '</div></td>
+            <td><div class="summary-label">Diverifikasi</div><div class="summary-value">' . (int) ($summary['diverifikasi'] ?? 0) . '</div></td>
+            <td><div class="summary-label">Diproses</div><div class="summary-value">' . (int) ($summary['diproses'] ?? 0) . '</div></td>
+            <td><div class="summary-label">Selesai</div><div class="summary-value">' . (int) ($summary['selesai'] ?? 0) . '</div></td>
+          </tr>
+        </table>
+        <h2>Distribusi Status</h2>
+        <table class="details">
+          <thead><tr><th>Status</th><th>Jumlah</th><th>Persentase</th></tr></thead>
+          <tbody>' . $statusRows . '</tbody>
+        </table>
+        <h2>Distribusi Kategori</h2>
+        <table class="details">
+          <thead><tr><th>Kategori</th><th>Jumlah</th><th>Persentase</th></tr></thead>
+          <tbody>' . $categoryRows . '</tbody>
+        </table>
+        <h2>Tren Laporan Bulanan (6 bulan terakhir)</h2>
+        <table class="details">
+          <thead><tr><th>Bulan</th><th>Jumlah laporan</th></tr></thead>
+          <tbody>' . $trendRows . '</tbody>
+        </table>
+        <h2>Distribusi Penugasan Satgas Saat Ini</h2>
+        <p class="subtitle">Bagian ini merangkum penugasan aktif dan tidak mengikuti filter periode/kategori di atas.</p>
+        <table class="details">
+          <thead><tr><th>Satgas</th><th>Total tugas</th><th>Dalam penanganan</th><th>Selesai</th><th>Tingkat penyelesaian</th></tr></thead>
+          <tbody>' . $satgasRows . '</tbody>
+        </table>
+        <h2>Rincian Laporan</h2>
+        <table class="details">
+          <thead><tr><th>Kode tiket</th><th>Kategori</th><th>Status</th><th>Urgensi</th><th>Waktu laporan</th></tr></thead>
+          <tbody>' . $reportRows . '</tbody>
+        </table>
+        <p class="notice">Dokumen ini berisi informasi laporan yang bersifat rahasia. Simpan dan bagikan hanya kepada pihak yang berwenang.</p>
+      </body>
+    </html>';
+}
+
 function report_pdf_generate_bytes(string $html): string
 {
     $options = new \Dompdf\Options();

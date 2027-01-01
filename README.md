@@ -38,9 +38,9 @@ RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkun
 
 ### Prototype atau belum terintegrasi penuh
 
-- Dashboard mengambil profil pengguna dari database, tetapi statistik dan daftar laporan yang ditampilkan masih menggunakan data contoh.
+- Dashboard mengambil profil, daftar laporan, dan rekap statistik dari database. Hanya Admin yang dapat melihat rekapitulasi kasus dan mengunduh PDF sesuai filter periode/kategori. PDF memuat ringkasan serta kode tiket, kategori, status, urgensi, dan waktu laporan tanpa identitas pelapor atau kronologi.
 - Halaman lacak menerima kode tiket/kode akses dan mengarahkan pengguna ke halaman detail, tetapi pencarian dan verifikasi laporan dari database belum menjadi alur yang terintegrasi.
-- Halaman detail laporan, verifikasi, chat, serta sebagian besar statistik dashboard belum seluruhnya membaca atau mengubah data melalui backend.
+- Halaman detail laporan, verifikasi, dan chat belum seluruhnya membaca atau mengubah data melalui backend.
 - QR dan halaman magic-link tidak lagi menjadi bagian dari alur aktif.
 
 ## Teknologi

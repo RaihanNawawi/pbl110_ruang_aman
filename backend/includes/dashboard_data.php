@@ -177,16 +177,14 @@ function dashboard_fetch_categories(PDO $pdo): array
 }
 
 /**
- * Mengambil data rekapitulasi kasus, tren 6 bulan terakhir, dan distribusi Satgas untuk Admin.
- *
- * @return array<string, mixed>
+ * @return array{where_sql: string, where_clauses: array<int, string>, params: array<string, string>}
  */
-function dashboard_fetch_admin_recap(PDO $pdo, string $periode = 'semua', string $kategori = ''): array
+function dashboard_admin_recap_filters(string $periode, string $kategori): array
 {
     $whereClauses = [];
     $params = [];
-
     $now = new DateTimeImmutable('now');
+
     if ($periode === 'bulan-ini') {
         $whereClauses[] = 'r.created_at >= :start_date';
         $params['start_date'] = $now->format('Y-m-01 00:00:00');
@@ -210,7 +208,24 @@ function dashboard_fetch_admin_recap(PDO $pdo, string $periode = 'semua', string
         $params['category_name'] = $normalizedCategory;
     }
 
-    $whereSql = count($whereClauses) > 0 ? ' WHERE ' . implode(' AND ', $whereClauses) : '';
+    return [
+        'where_sql' => count($whereClauses) > 0 ? ' WHERE ' . implode(' AND ', $whereClauses) : '',
+        'where_clauses' => $whereClauses,
+        'params' => $params,
+    ];
+}
+
+/**
+ * Mengambil data rekapitulasi kasus, tren 6 bulan terakhir, dan distribusi Satgas untuk Admin.
+ *
+ * @return array<string, mixed>
+ */
+function dashboard_fetch_admin_recap(PDO $pdo, string $periode = 'semua', string $kategori = ''): array
+{
+    $filters = dashboard_admin_recap_filters($periode, $kategori);
+    $whereSql = $filters['where_sql'];
+    $params = $filters['params'];
+    $now = new DateTimeImmutable('now');
 
     $stmt = $pdo->prepare(
         'SELECT c.category_name, s.status_name
@@ -286,10 +301,17 @@ function dashboard_fetch_admin_recap(PDO $pdo, string $periode = 'semua', string
         ];
     }
 
+    $trendClauses = $filters['where_clauses'];
+    $trendClauses[] = 'r.created_at >= :trend_start_date';
+    $trendParams = $params;
+    $trendParams['trend_start_date'] = $startSixMonths->format('Y-m-d H:i:s');
     $trendStmt = $pdo->prepare(
-        'SELECT created_at FROM reports WHERE created_at >= :start_date'
+        'SELECT r.created_at
+         FROM reports r
+         INNER JOIN categories c ON c.id_category = r.id_category
+         WHERE ' . implode(' AND ', $trendClauses)
     );
-    $trendStmt->execute(['start_date' => $startSixMonths->format('Y-m-d H:i:s')]);
+    $trendStmt->execute($trendParams);
     foreach ($trendStmt->fetchAll(PDO::FETCH_COLUMN) as $createdAt) {
         $ym = substr((string) $createdAt, 0, 7);
         if (isset($trendBuckets[$ym])) {
@@ -322,7 +344,8 @@ function dashboard_fetch_admin_recap(PDO $pdo, string $periode = 'semua', string
             u.id_user,
             u.name,
             COUNT(a.id_assignment) AS total_assigned,
-            SUM(CASE WHEN s.status_name IN ('Diterima', 'Diverifikasi', 'Diproses') THEN 1 ELSE 0 END) AS active_cases
+            SUM(CASE WHEN s.status_name IN ('Diterima', 'Diverifikasi', 'Diproses') THEN 1 ELSE 0 END) AS active_cases,
+            SUM(CASE WHEN s.status_name = 'Selesai' THEN 1 ELSE 0 END) AS completed_cases
          FROM users u
          INNER JOIN roles r ON r.id_role = u.id_role
          LEFT JOIN assignments a ON a.id_assignee = u.id_user AND a.unassigned_at IS NULL
@@ -339,12 +362,14 @@ function dashboard_fetch_admin_recap(PDO $pdo, string $periode = 'semua', string
     foreach ($satgasRows as $idx => $sRow) {
         $assigned = (int) ($sRow['total_assigned'] ?? 0);
         $active = (int) ($sRow['active_cases'] ?? 0);
-        $pct = $assigned > 0 ? (int) round(($active / $assigned) * 100) : 0;
+        $completed = (int) ($sRow['completed_cases'] ?? 0);
+        $completionPercent = $assigned > 0 ? (int) round(($completed / $assigned) * 100) : 0;
         $satgasDistribution[] = [
             'name' => trim((string) ($sRow['name'] ?? '')) !== '' ? (string) $sRow['name'] : 'Satgas #' . (int) $sRow['id_user'],
             'total_assigned' => $assigned,
             'active_cases' => $active,
-            'percent' => $pct,
+            'completed_cases' => $completed,
+            'completion_percent' => $completionPercent,
             'color' => $satgasColors[$idx % count($satgasColors)],
         ];
     }
@@ -360,4 +385,32 @@ function dashboard_fetch_admin_recap(PDO $pdo, string $periode = 'semua', string
         'monthly_trend' => $monthlyTrend,
         'satgas_distribution' => $satgasDistribution,
     ];
+}
+
+/**
+ * Mengambil baris laporan Admin sesuai filter rekapitulasi yang dipilih.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function dashboard_fetch_admin_recap_reports(PDO $pdo, string $periode = 'semua', string $kategori = ''): array
+{
+    $filters = dashboard_admin_recap_filters($periode, $kategori);
+    $stmt = $pdo->prepare(
+        'SELECT
+            r.ticket_code AS ticket,
+            c.category_name AS category,
+            s.status_name AS status,
+            cl.level_value AS urgency,
+            r.created_at
+         FROM reports r
+         INNER JOIN categories c ON c.id_category = r.id_category
+         INNER JOIN status s ON s.id_status = r.id_status
+         INNER JOIN concern_level cl ON cl.id_concern_level = r.id_concern_level'
+        . $filters['where_sql']
+        . ' ORDER BY r.created_at DESC, r.id_report DESC'
+    );
+    $stmt->execute($filters['params']);
+    $rows = $stmt->fetchAll();
+
+    return is_array($rows) ? $rows : [];
 }

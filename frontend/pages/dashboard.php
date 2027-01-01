@@ -79,14 +79,16 @@ $selectedPeriod = isset($_GET['periode']) && is_string($_GET['periode']) && in_a
 $selectedCategory = isset($_GET['kategori']) && is_string($_GET['kategori']) ? trim($_GET['kategori']) : '';
 
 $reports = [];
-$statistics = dashboard_compute_statistics([]);
+$statistics = $role === 'satgas' ? [] : dashboard_compute_statistics([]);
 $masterCategories = [];
 $masterStatuses = [];
 $adminRecap = null;
 
 try {
     $reports = dashboard_fetch_reports($pdo, $role, (int) $user['id_user']);
-    $statistics = dashboard_compute_statistics($reports);
+    if ($role !== 'satgas') {
+        $statistics = dashboard_compute_statistics($reports);
+    }
     $masterCategories = dashboard_fetch_categories($pdo);
     $masterStatuses = $pdo->query(
         'SELECT status_name FROM status ORDER BY id_status ASC'
@@ -99,16 +101,6 @@ try {
     error_log('Unable to load dashboard reports: ' . $exception->getMessage());
 }
 
-if ($role === 'satgas') {
-    $statistics = array_values(array_filter(
-        $statistics,
-        static function (array $statistic): bool {
-            return $statistic['label'] !== 'Diterima';
-        }
-    ));
-}
-
-$statisticsColumnClass = $role === 'satgas' ? 'col-6 col-lg-4' : 'col-6 col-lg-3';
 $reportCount = count($reports);
 $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
 ?>
@@ -164,9 +156,10 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
       </div>
     </section>
 
+    <?php if ($role !== 'satgas'): ?>
     <section class="row g-3 mb-4" aria-label="Statistik laporan">
       <?php foreach ($statistics as $statistic): ?>
-        <div class="<?= htmlspecialchars($statisticsColumnClass, ENT_QUOTES, 'UTF-8') ?>">
+        <div class="col-6 col-lg-3">
           <article class="card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-3 d-flex align-items-center gap-3">
               <span class="rounded-circle bg-<?= htmlspecialchars($statistic['color'], ENT_QUOTES, 'UTF-8') ?>-subtle text-<?= htmlspecialchars($statistic['color'], ENT_QUOTES, 'UTF-8') ?> d-flex align-items-center justify-content-center fs-5 flex-shrink-0" style="width: 44px; height: 44px;">
@@ -181,7 +174,7 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
         </div>
       <?php endforeach; ?>
     </section>
-
+    <?php endif; ?>
     <section class="card border-0 shadow-sm rounded-4 mb-4" id="daftar-laporan" aria-labelledby="judul-daftar-laporan" data-report-list>
       <div class="card-body p-3 p-md-4 border-bottom">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
@@ -308,49 +301,21 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
           <div>
             <h2 class="h4 fw-bold text-dark mb-1" id="judul-rekapitulasi">Rekapitulasi Kasus</h2>
-            <p class="text-muted small mb-0">Ringkasan laporan, distribusi kasus, dan kinerja penanganan dari database.</p>
+            <p class="text-muted small mb-0">Ringkasan laporan, distribusi kasus, dan kinerja penanganan satgas.</p>
           </div>
+          <a
+            href="<?= htmlspecialchars(
+                tracking_project_base_path()
+                . '/backend/processes/admin_recap_pdf.php?periode=' . rawurlencode($selectedPeriod)
+                . '&kategori=' . rawurlencode($selectedCategory),
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>"
+            class="btn btn-outline-primary flex-shrink-0"
+          >
+            <i class="fa-solid fa-download me-2" aria-hidden="true"></i>Unduh Rekap PDF
+          </a>
         </div>
-        <section class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4" aria-label="Filter rekapitulasi">
-          <form action="#rekapitulasi" method="get">
-            <input type="hidden" name="page" value="dashboard-admin">
-            <div class="row g-3 align-items-end">
-              <div class="col-12 col-md-4">
-                <label for="periode-rekap" class="form-label small fw-semibold">Periode laporan</label>
-                <select id="periode-rekap" name="periode" class="form-select bg-light border-0">
-                  <option value="semua"<?= $selectedPeriod === 'semua' ? ' selected' : '' ?>>Semua Periode</option>
-                  <option value="bulan-ini"<?= $selectedPeriod === 'bulan-ini' ? ' selected' : '' ?>>Bulan Ini</option>
-                  <option value="bulan-lalu"<?= $selectedPeriod === 'bulan-lalu' ? ' selected' : '' ?>>Bulan Lalu</option>
-                  <option value="3-bulan"<?= $selectedPeriod === '3-bulan' ? ' selected' : '' ?>>3 Bulan Terakhir</option>
-                  <option value="tahun-ini"<?= $selectedPeriod === 'tahun-ini' ? ' selected' : '' ?>>Tahun Ini</option>
-                </select>
-              </div>
-              <div class="col-12 col-md-4">
-                <label for="kategori-rekap" class="form-label small fw-semibold">Kategori kasus</label>
-                <select id="kategori-rekap" name="kategori" class="form-select bg-light border-0">
-                  <option value="">Semua Kategori</option>
-                  <?php foreach ($masterCategories as $catName):
-                    $catSlug = strtolower($catName);
-                  ?>
-                    <option value="<?= htmlspecialchars($catSlug, ENT_QUOTES, 'UTF-8') ?>"<?= strtolower($selectedCategory) === $catSlug ? ' selected' : '' ?>><?= htmlspecialchars($catName, ENT_QUOTES, 'UTF-8') ?></option>
-                  <?php endforeach; ?>
-                </select>
-              </div>
-              <div class="col-12 col-md-4">
-                <button type="submit" class="btn btn-primary w-100">
-                  <i class="fa-solid fa-filter me-2" aria-hidden="true"></i>Terapkan Filter
-                </button>
-              </div>
-            </div>
-          </form>
-        </section>
-
-        <section class="row g-3 mb-4" aria-label="Ringkasan laporan berdasarkan status">
-          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Total Laporan</div><div class="fs-4 fw-bold"><?= (int) $adminRecap['total'] ?></div></div></div>
-          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Diproses</div><div class="fs-4 fw-bold text-primary"><?= (int) $adminRecap['diproses'] ?></div></div></div>
-          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Diverifikasi</div><div class="fs-4 fw-bold text-warning-emphasis"><?= (int) $adminRecap['diverifikasi'] ?></div></div></div>
-          <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm rounded-4 p-3 h-100"><div class="small text-muted">Selesai</div><div class="fs-4 fw-bold text-success"><?= (int) $adminRecap['selesai'] ?></div></div></div>
-        </section>
 
         <section class="row g-3 mb-4" aria-label="Distribusi laporan">
           <div class="col-12 col-lg-6">
@@ -409,7 +374,7 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
       </section>
 
       <section class="row g-3 mb-4" aria-labelledby="distribusi-satgas">
-        <div class="col-12 col-lg-6">
+        <div class="col-12">
           <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 h-100">
             <h2 class="h5 fw-bold mb-4" id="distribusi-satgas">Distribusi Laporan Satgas</h2>
             <?php if (count($adminRecap['satgas_distribution']) === 0): ?>
@@ -420,10 +385,12 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
                   <div class="rounded-circle bg-<?= htmlspecialchars($satgasItem['color'], ENT_QUOTES, 'UTF-8') ?>-subtle text-<?= htmlspecialchars($satgasItem['color'], ENT_QUOTES, 'UTF-8') ?> d-flex align-items-center justify-content-center" style="width:40px;height:40px;min-width:40px"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
                   <div class="flex-grow-1">
                     <div class="fw-semibold small"><?= htmlspecialchars($satgasItem['name'], ENT_QUOTES, 'UTF-8') ?></div>
-                    <div class="text-muted small"><?= (int) $satgasItem['total_assigned'] ?> laporan · <?= (int) $satgasItem['active_cases'] ?> dalam proses</div>
-                    <div class="progress mt-2" style="height:6px"><div class="progress-bar bg-<?= htmlspecialchars($satgasItem['color'], ENT_QUOTES, 'UTF-8') ?>" style="width:<?= (int) $satgasItem['percent'] ?>%"></div></div>
+                    <div class="text-muted small"><?= (int) $satgasItem['active_cases'] ?> sedang ditangani · <?= (int) $satgasItem['completed_cases'] ?> selesai dari <?= (int) $satgasItem['total_assigned'] ?> laporan</div>
+                    <div class="small text-body-secondary mt-2">Tingkat penyelesaian: <strong><?= (int) $satgasItem['completion_percent'] ?>%</strong></div>
+                    <div class="progress mt-1" style="height:8px" role="progressbar" aria-label="Tingkat penyelesaian laporan <?= htmlspecialchars($satgasItem['name'], ENT_QUOTES, 'UTF-8') ?>" aria-valuenow="<?= (int) $satgasItem['completion_percent'] ?>" aria-valuemin="0" aria-valuemax="100">
+                      <div class="progress-bar bg-success" style="width:<?= (int) $satgasItem['completion_percent'] ?>%"></div>
+                    </div>
                   </div>
-                  <span class="small fw-semibold"><?= (int) $satgasItem['percent'] ?>%</span>
                 </div>
               <?php endforeach; ?>
             <?php endif; ?>
