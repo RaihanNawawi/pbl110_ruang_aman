@@ -1,12 +1,13 @@
 <?php
 
 /**
- * Handler Manajemen Pengguna (Admin CRUD Users)
+ * Handler Manajemen Pengguna (Admin CRUD dan edit profil sendiri)
  * RuangAman — PHP Native Procedural & PDO
  *
  * Mendukung aksi HTTP POST dengan proteksi CSRF dan RBAC (khusus Admin):
  * - create_user   : Membuat akun baru (Admin / Satgas / Pelapor) dengan password di-hash.
  * - update_user   : Memperbarui nama, email, role, NIM/NIP, status, dan (opsional) password.
+ * - update_profile: Memperbarui data profil akun yang sedang login.
  * - delete_user   : Menghapus akun yang tidak sedang digunakan dalam riwayat penanganan.
  * - toggle_status : Mengaktifkan atau menonaktifkan akun pengguna.
  */
@@ -36,9 +37,19 @@ function user_mgmt_handle_request(): void
 
     start_session();
     csrf_require_valid_request();
-    require_role('Admin', tracking_project_base_path() . '/index.php?page=login-admin');
 
     $action = is_string($_POST['action'] ?? null) ? trim($_POST['action']) : '';
+
+    if ($action === 'update_profile') {
+        require_role(
+            ['Admin', 'Satgas', 'Pelapor'],
+            tracking_project_base_path() . '/index.php?page=login'
+        );
+        user_mgmt_update_profile();
+        return;
+    }
+
+    require_role('Admin', tracking_project_base_path() . '/index.php?page=login-admin');
 
     if ($action === 'create_user') {
         user_mgmt_create();
@@ -141,6 +152,179 @@ function user_mgmt_create(): void
         $_SESSION['user_mgmt_errors'] = ['_general' => 'Gagal menyimpan pengguna baru.'];
         $_SESSION['user_mgmt_old'] = $old;
         user_mgmt_redirect('form-pengguna');
+    }
+}
+
+function user_mgmt_update_profile(): void
+{
+    $input = post_all();
+    $user = get_authenticated_user();
+    $userId = (int) ($user['id_user'] ?? 0);
+    $newPasswordProvided = is_filled($input['password'] ?? null);
+
+    $rules = [
+        'name' => ['required', 'string', 'min:2', 'max:100'],
+        'email' => ['required', 'string', 'email', 'max:100'],
+        'identity_number' => ['string', 'max:50'],
+        'password' => ['string', 'min:8', 'max:100'],
+        'current_password' => ['string', 'max:100'],
+        'confirm_password' => ['string', 'max:100'],
+    ];
+
+    if ($newPasswordProvided) {
+        $rules['current_password'][] = 'required';
+        $rules['confirm_password'][] = 'required';
+    }
+
+    $validation = validate_request($input, $rules, [
+        'name' => 'Nama lengkap',
+        'email' => 'Email',
+        'identity_number' => 'NIM / NIP',
+        'password' => 'Password baru',
+        'current_password' => 'Password saat ini',
+        'confirm_password' => 'Konfirmasi password baru',
+    ]);
+
+    $old = [
+        'name' => is_string($input['name'] ?? null) ? trim($input['name']) : '',
+        'email' => is_string($input['email'] ?? null) ? strtolower(trim($input['email'])) : '',
+        'identity_number' => is_string($input['identity_number'] ?? null)
+            ? trim($input['identity_number'])
+            : '',
+    ];
+
+    if (!$validation['valid']) {
+        $_SESSION['user_mgmt_errors'] = $validation['errors'];
+        $_SESSION['user_mgmt_old'] = $old;
+        user_mgmt_redirect('edit-profil');
+    }
+
+    $newPassword = $newPasswordProvided && is_string($input['password'] ?? null)
+        ? $input['password']
+        : '';
+    $currentPassword = is_string($input['current_password'] ?? null)
+        ? $input['current_password']
+        : '';
+    $confirmPassword = is_string($input['confirm_password'] ?? null)
+        ? $input['confirm_password']
+        : '';
+
+    if ($newPasswordProvided && !hash_equals($newPassword, $confirmPassword)) {
+        $_SESSION['user_mgmt_errors'] = ['confirm_password' => 'Konfirmasi password baru tidak cocok.'];
+        $_SESSION['user_mgmt_old'] = $old;
+        user_mgmt_redirect('edit-profil');
+    }
+
+    $email = $old['email'];
+    $name = $old['name'];
+    $identityNumber = $old['identity_number'];
+
+    try {
+        $pdo = getDBConnection();
+        $pdo->beginTransaction();
+
+        $currentUserStatement = $pdo->prepare(
+            'SELECT u.password, u.account_status, r.role_name
+             FROM users u
+             INNER JOIN roles r ON r.id_role = u.id_role
+             WHERE u.id_user = :id_user
+             FOR UPDATE'
+        );
+        $currentUserStatement->execute(['id_user' => $userId]);
+        $currentUser = $currentUserStatement->fetch();
+
+        if (
+            !$currentUser
+            || (string) $currentUser['account_status'] !== 'active'
+            || strcasecmp((string) $currentUser['role_name'], (string) ($user['role'] ?? '')) !== 0
+        ) {
+            $pdo->rollBack();
+            unset($_SESSION['user']);
+            $_SESSION['auth_error'] = 'Akun tidak lagi aktif. Silakan masuk kembali.';
+            user_mgmt_redirect('login');
+        }
+
+        $emailCheck = $pdo->prepare(
+            'SELECT 1 FROM users WHERE email = :email AND id_user <> :id_user LIMIT 1'
+        );
+        $emailCheck->execute(['email' => $email, 'id_user' => $userId]);
+        if ($emailCheck->fetchColumn() !== false) {
+            $pdo->rollBack();
+            $_SESSION['user_mgmt_errors'] = ['email' => 'Email sudah digunakan oleh pengguna lain.'];
+            $_SESSION['user_mgmt_old'] = $old;
+            user_mgmt_redirect('edit-profil');
+        }
+
+        if ($newPasswordProvided) {
+            $storedPassword = $currentUser['password'] ?? null;
+            if (!is_string($storedPassword) || !password_verify($currentPassword, $storedPassword)) {
+                $pdo->rollBack();
+                $_SESSION['user_mgmt_errors'] = ['current_password' => 'Password saat ini tidak sesuai.'];
+                $_SESSION['user_mgmt_old'] = $old;
+                user_mgmt_redirect('edit-profil');
+            }
+
+            if (password_verify($newPassword, $storedPassword)) {
+                $pdo->rollBack();
+                $_SESSION['user_mgmt_errors'] = ['password' => 'Password baru harus berbeda dari password saat ini.'];
+                $_SESSION['user_mgmt_old'] = $old;
+                user_mgmt_redirect('edit-profil');
+            }
+
+            $updateStatement = $pdo->prepare(
+                'UPDATE users
+                 SET name = :name,
+                     email = :email,
+                     identity_number = :identity_number,
+                     password = :password
+                 WHERE id_user = :id_user'
+            );
+            $updateStatement->execute([
+                'name' => $name,
+                'email' => $email,
+                'identity_number' => $identityNumber !== '' ? $identityNumber : null,
+                'password' => password_hash($newPassword, PASSWORD_DEFAULT),
+                'id_user' => $userId,
+            ]);
+        } else {
+            $updateStatement = $pdo->prepare(
+                'UPDATE users
+                 SET name = :name,
+                     email = :email,
+                     identity_number = :identity_number
+                 WHERE id_user = :id_user'
+            );
+            $updateStatement->execute([
+                'name' => $name,
+                'email' => $email,
+                'identity_number' => $identityNumber !== '' ? $identityNumber : null,
+                'id_user' => $userId,
+            ]);
+        }
+
+        $pdo->commit();
+        $_SESSION['user']['name'] = $name;
+        $_SESSION['user']['email'] = $email;
+        $_SESSION['user']['identity_number'] = $identityNumber;
+
+        if ($newPasswordProvided && !session_regenerate_id(true)) {
+            error_log('Failed to regenerate session after profile password change.');
+            $_SESSION = [];
+            session_destroy();
+            http_response_code(500);
+            exit('Profil diperbarui, tetapi sesi tidak dapat diamankan. Silakan masuk kembali.');
+        }
+
+        $_SESSION['profile_update_success'] = 'Profil berhasil diperbarui.';
+        user_mgmt_redirect('dashboard');
+    } catch (RuntimeException | PDOException $exception) {
+        if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Update profile failed: ' . $exception->getMessage());
+        $_SESSION['user_mgmt_errors'] = ['_general' => 'Gagal memperbarui profil. Silakan coba lagi.'];
+        $_SESSION['user_mgmt_old'] = $old;
+        user_mgmt_redirect('edit-profil');
     }
 }
 

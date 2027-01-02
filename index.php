@@ -103,6 +103,7 @@ switch ($page) {
         break;
 
     case 'form-pengguna':
+    case 'edit-profil':
         require_once __DIR__ . '/frontend/pages/form-pengguna.php';
         break;
 

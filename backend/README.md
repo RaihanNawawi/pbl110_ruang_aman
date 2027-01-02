@@ -56,6 +56,10 @@ $user = $stmt->fetch();
 
 Pengaturan koneksi berada di `config/database.php`. File tersebut harus mengembalikan array dengan kunci `host`, `port`, `database`, `username`, `password`, dan `charset`. Sesuaikan nilainya untuk lingkungan lokal. Jangan memasukkan kredensial produksi ke repository.
 
+## Edit profil dan perubahan password
+
+Pengguna yang sudah login dapat membuka Edit Profil dari dashboard melalui `form-pengguna.php`. Form hanya mengizinkan perubahan nama, email, NIM/NIP, dan password; role serta status akun tidak dapat diubah sendiri. Password tidak pernah dibaca atau ditampilkan dari database, hanya placeholder. Perubahan password memerlukan password saat ini dan konfirmasi password baru, lalu disimpan menggunakan `password_hash(..., PASSWORD_DEFAULT)`. Handler memvalidasi CSRF dan mengambil ID pengguna dari session. Fitur menggunakan tabel `users` yang sudah ada dan tidak membutuhkan migration database.
+
 ## Menggunakan session PHP
 
 `includes/session.php` menyediakan satu fungsi `start_session()`. Memuat file dengan `require_once` tidak otomatis memulai session; panggil fungsi secara eksplisit sebelum mengirim output HTML atau header.

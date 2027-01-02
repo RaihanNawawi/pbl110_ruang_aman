@@ -10,7 +10,12 @@ start_session();
 
 $reportMgmtSuccess = $_SESSION['report_mgmt_success'] ?? null;
 $reportMgmtError = $_SESSION['report_mgmt_error'] ?? null;
-unset($_SESSION['report_mgmt_success'], $_SESSION['report_mgmt_error']);
+$profileUpdateSuccess = $_SESSION['profile_update_success'] ?? null;
+unset(
+    $_SESSION['report_mgmt_success'],
+    $_SESSION['report_mgmt_error'],
+    $_SESSION['profile_update_success']
+);
 
 $loginUrl = defined('RUANG_AMAN_ENTRY') ? '?page=login' : '../../?page=login';
 $allowedRoles = ['Admin', 'Satgas', 'Pelapor'];
@@ -66,6 +71,7 @@ $identityNumber = $identityNumber !== '' ? $identityNumber : '-';
 $profileColumnClass = $role === 'pelapor' ? 'col-12 col-md-3' : 'col-12 col-md-4';
 $roleName = $roleNames[$role];
 $reportMgmtAction = tracking_project_base_path() . '/backend/processes/report_management.php';
+$profileEditUrl = '?page=edit-profil';
 $dashboardDescriptions = [
     'admin' => 'Kelola laporan, tetapkan Satgas, dan pantau perkembangan penanganan kasus RuangAman.',
     'satgas' => 'Pantau kasus yang ditugaskan dan tindak lanjuti laporan dari satu halaman.',
@@ -132,7 +138,15 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
 
     <section class="card border-0 shadow-sm rounded-4 mb-4" aria-labelledby="profil-pengguna">
       <div class="card-body p-3 p-md-4">
-        <h2 class="h5 fw-bold mb-3" id="profil-pengguna">Profil Pengguna</h2>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+          <h2 class="h5 fw-bold mb-0" id="profil-pengguna">Profil Pengguna</h2>
+          <a href="<?= htmlspecialchars($profileEditUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-primary btn-sm align-self-start align-self-sm-auto">
+            <i class="fa-regular fa-pen-to-square me-1" aria-hidden="true"></i>Edit Profil
+          </a>
+        </div>
+        <?php if (is_string($profileUpdateSuccess) && $profileUpdateSuccess !== ''): ?>
+          <div class="alert alert-success small" role="status"><?= htmlspecialchars($profileUpdateSuccess, ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endif; ?>
         <dl class="row g-3 mb-0 small">
           <div class="<?= htmlspecialchars($profileColumnClass, ENT_QUOTES, 'UTF-8') ?>">
             <dt class="text-body-secondary fw-normal mb-1">Nama</dt>
@@ -152,6 +166,10 @@ $pageTitle = 'Dashboard ' . $roleName . ' | RuangAman';
               <dd class="mb-0 fw-semibold"><?= htmlspecialchars($identityNumber, ENT_QUOTES, 'UTF-8') ?></dd>
             </div>
           <?php endif; ?>
+          <div class="<?= htmlspecialchars($profileColumnClass, ENT_QUOTES, 'UTF-8') ?>">
+            <dt class="text-body-secondary fw-normal mb-1">Password</dt>
+            <dd class="mb-0 fw-semibold" aria-label="Password disembunyikan">••••••••</dd>
+          </div>
         </dl>
       </div>
     </section>

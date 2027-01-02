@@ -25,6 +25,7 @@ RuangAman adalah aplikasi web untuk pelaporan kekerasan dan pelecehan di lingkun
 ### Alur yang sudah terhubung ke backend
 
 - Login menggunakan email dan password; role Admin, Satgas, atau Pelapor menentukan dashboard tujuan.
+- Pengguna yang sudah login dapat mengedit profil dari dashboard; password ditampilkan sebagai placeholder dan perubahan password memerlukan verifikasi password saat ini.
 - Logout, PHP session, dan pemeriksaan akses berbasis role (RBAC) untuk route yang dilindungi.
 - Formulir laporan empat tahap mendukung mode anonim maupun teridentifikasi.
 - Handler laporan memvalidasi input dan token CSRF, memeriksa kategori/lokasi/urgensi dari data master, dan menyimpan laporan beserta bukti dalam transaksi PDO.
@@ -132,7 +133,7 @@ Route halaman ditentukan oleh parameter `page` pada `index.php`. Contoh: `http:/
 | Login | `login`, `login-pelapor`, `login-satgas`, `login-admin` (semuanya menampilkan form login yang sama) |
 | Informasi publik | `beranda`, `edukasi`, `detail-edukasi`, `kontak-darurat`, `detail-kontak` |
 | Pelaporan dan pelacakan | `report-form`, `berhasil`, `lacak-laporan`, `detail-laporan` |
-| Dashboard umum | `dashboard` (Admin, Satgas, dan Pelapor yang sudah login) |
+| Dashboard umum | `dashboard` (Admin, Satgas, dan Pelapor yang sudah login), `edit-profil` |
 | Dashboard Pelapor | `dashboard-pelapor` |
 | Dashboard dan halaman Admin | `dashboard-admin`, `detail-laporan-admin`, `manajemen-pengguna`, `detail-pengguna`, `form-pengguna`, `manajemen-konten`, `form-kategori-edukasi`, `form-edukasi-artikel` |
 | Dashboard dan halaman Satgas | `dashboard-satgas`, `detail-laporan-satgas` |

@@ -194,6 +194,10 @@ function get_route_access_map(): array
             'roles' => ['Pelapor'],
             'login_redirect' => '?page=login',
         ],
+        'edit-profil' => [
+            'roles' => ['Admin', 'Satgas', 'Pelapor'],
+            'login_redirect' => '?page=login',
+        ],
 
         // Halaman khusus Admin
         'dashboard-admin' => [
